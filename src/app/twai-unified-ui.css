@@ -1,0 +1,424 @@
+/* TRADER WORLD AI — UNIFIED GLOBAL UI SYSTEM V26
+   One shared control palette across public pages, auth screens and dashboard.
+   Layout, routes, handlers and page-specific composition remain owned by components. */
+:root {
+  --twai-ui-bg: #f5f7f9;
+  --twai-ui-surface: #ffffff;
+  --twai-ui-surface-soft: #f7fafb;
+  --twai-ui-surface-hover: #edf4f7;
+  --twai-ui-ink: #203744;
+  --twai-ui-muted: #657d8b;
+  --twai-ui-faint: #8498a3;
+  --twai-ui-border: #d8e4e9;
+  --twai-ui-border-strong: #bfd2dc;
+  --twai-ui-primary: #294957;
+  --twai-ui-primary-hover: #203d4a;
+  --twai-ui-accent: #3c7e89;
+  --twai-ui-focus: rgba(60, 126, 137, .22);
+  --twai-ui-shadow: 0 8px 22px rgba(37, 67, 82, .08);
+  --twai-ui-shadow-hover: 0 12px 28px rgba(37, 67, 82, .13);
+  --twai-ui-radius: 13px;
+  --twai-ui-control-height: 42px;
+}
+
+html[data-theme="dark"] .workspace.workspace-full {
+  --twai-ui-bg: #10171d;
+  --twai-ui-surface: #18232b;
+  --twai-ui-surface-soft: #1c2932;
+  --twai-ui-surface-hover: #243640;
+  --twai-ui-ink: #eaf1f4;
+  --twai-ui-muted: #adbec7;
+  --twai-ui-faint: #8fa4af;
+  --twai-ui-border: rgba(205, 226, 236, .16);
+  --twai-ui-border-strong: rgba(205, 226, 236, .28);
+  --twai-ui-primary: #dcecf1;
+  --twai-ui-primary-hover: #ffffff;
+  --twai-ui-accent: #8dc2c8;
+  --twai-ui-focus: rgba(141, 194, 200, .25);
+  --twai-ui-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+  --twai-ui-shadow-hover: 0 12px 28px rgba(0, 0, 0, .26);
+}
+
+/* Shared baseline: keep each component's layout, but normalize interaction. */
+html body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: .18s;
+  transition-timing-function: ease;
+}
+html body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus-visible,
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, [contenteditable="true"]):focus-visible {
+  outline: 3px solid var(--twai-ui-focus) !important;
+  outline-offset: 2px !important;
+}
+html body :is(button, [role="button"]):disabled,
+html body :is(input[type="button"], input[type="submit"], input[type="reset"]):disabled {
+  opacity: .52;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+@media (hover: hover) {
+  html body :is(button, [role="button"]):not(:disabled):hover {
+    transition-duration: .16s;
+  }
+}
+html body :is(button, [role="button"]):not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* Primary actions share one solid Trader World teal. No purple/blue gradients. */
+html body :is(
+  .button-primary,
+  a.button-primary,
+  .auth-submit,
+  .twai-contact-submit,
+  .nav-cta,
+  .assistant-send-button,
+  .intelligence-ask-form button,
+  .auth-form button[type="submit"],
+  .twai-contact-form button[type="submit"],
+  .workspace-full form button[type="submit"]
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: var(--twai-ui-primary) !important;
+  background-color: var(--twai-ui-primary) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-primary) !important;
+  box-shadow: 0 7px 18px rgba(41, 73, 87, .14) !important;
+  font-weight: 650 !important;
+}
+html body :is(
+  .button-primary,
+  a.button-primary,
+  .auth-submit,
+  .twai-contact-submit,
+  .nav-cta,
+  .assistant-send-button,
+  .intelligence-ask-form button,
+  .auth-form button[type="submit"],
+  .twai-contact-form button[type="submit"],
+  .workspace-full form button[type="submit"]
+):not(:disabled):hover {
+  color: #ffffff !important;
+  background: var(--twai-ui-primary-hover) !important;
+  background-color: var(--twai-ui-primary-hover) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-primary-hover) !important;
+  box-shadow: var(--twai-ui-shadow-hover) !important;
+}
+html[data-theme="dark"] .workspace.workspace-full :is(
+  .button-primary,
+  .assistant-send-button,
+  .intelligence-ask-form button,
+  form button[type="submit"]
+) {
+  color: #17262e !important;
+  -webkit-text-fill-color: #17262e !important;
+  background: #dcecf1 !important;
+  background-image: none !important;
+  border-color: #dcecf1 !important;
+}
+
+/* Secondary actions share a pale, lightly bordered glass control. */
+html body :is(
+  .button-secondary,
+  .auth-back,
+  .twai-contact-back,
+  .ai-pricing-button,
+  .workspace-full .dashboard-hero-actions button:not(:first-child),
+  .ai-suggestions button,
+  .ai-refined-chat .assistant-starters button
+) {
+  color: var(--twai-ui-ink) !important;
+  -webkit-text-fill-color: var(--twai-ui-ink) !important;
+  background: var(--twai-ui-surface) !important;
+  background-color: var(--twai-ui-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-border) !important;
+  box-shadow: 0 4px 13px rgba(37, 67, 82, .045) !important;
+  font-weight: 600 !important;
+}
+html body :is(
+  .button-secondary,
+  .auth-back,
+  .twai-contact-back,
+  .ai-pricing-button,
+  .workspace-full .dashboard-hero-actions button:not(:first-child),
+  .ai-suggestions button,
+  .ai-refined-chat .assistant-starters button
+):not(:disabled):hover {
+  color: var(--twai-ui-primary) !important;
+  -webkit-text-fill-color: var(--twai-ui-primary) !important;
+  background: var(--twai-ui-surface-hover) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-border-strong) !important;
+  box-shadow: var(--twai-ui-shadow) !important;
+}
+
+/* Named CTA components used by the homepage, dashboard modules and AI surfaces. */
+html body :is(
+  .dashboard-hero-primary,
+  .intelligence-new-action,
+  .sidebar-ask-action,
+  .floating-ai-trigger,
+  .ai-send
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: var(--twai-ui-primary) !important;
+  background-color: var(--twai-ui-primary) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-primary) !important;
+  box-shadow: 0 7px 18px rgba(41, 73, 87, .14) !important;
+}
+html body :is(
+  .dashboard-hero-primary,
+  .intelligence-new-action,
+  .sidebar-ask-action,
+  .floating-ai-trigger,
+  .ai-send
+):not(:disabled):hover {
+  color: #ffffff !important;
+  background: var(--twai-ui-primary-hover) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-primary-hover) !important;
+  box-shadow: var(--twai-ui-shadow-hover) !important;
+}
+html body :is(
+  .dashboard-hero-secondary,
+  .ai-attach,
+  .explore-pill,
+  .hero-shortcuts > a,
+  .selected-modules > button
+) {
+  color: var(--twai-ui-muted) !important;
+  -webkit-text-fill-color: var(--twai-ui-muted) !important;
+  background: var(--twai-ui-surface) !important;
+  background-color: var(--twai-ui-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-border) !important;
+  box-shadow: 0 4px 13px rgba(37, 67, 82, .045) !important;
+}
+html body :is(
+  .dashboard-hero-secondary,
+  .ai-attach,
+  .explore-pill,
+  .hero-shortcuts > a,
+  .selected-modules > button
+):not(:disabled):hover {
+  color: var(--twai-ui-primary) !important;
+  background: var(--twai-ui-surface-hover) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-border-strong) !important;
+}
+
+/* Small/icon controls use the same neutral surface rather than mixed colors. */
+html body :is(
+  .menu-toggle,
+  .mobile-menu-trigger,
+  .sidebar-toggle,
+  .topbar-icon-action,
+  .topbar-profile-action,
+  .sidebar-close,
+  .modal-close,
+  .ai-mobile-toggle
+) {
+  color: var(--twai-ui-muted) !important;
+  background-color: var(--twai-ui-surface-soft) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-border) !important;
+  box-shadow: none !important;
+}
+html body :is(
+  .menu-toggle,
+  .mobile-menu-trigger,
+  .sidebar-toggle,
+  .topbar-icon-action,
+  .topbar-profile-action,
+  .sidebar-close,
+  .modal-close,
+  .ai-mobile-toggle
+):not(:disabled):hover {
+  color: var(--twai-ui-primary) !important;
+  background-color: var(--twai-ui-surface-hover) !important;
+  border-color: var(--twai-ui-border-strong) !important;
+}
+
+/* Text actions remain lightweight, but share the site's teal link color. */
+html body :is(
+  .intelligence-inline-action,
+  .intelligence-view-all,
+  .ai-personalize-link,
+  .text-button,
+  .policy-action,
+  .footer-links button,
+  .faq-item h3 > button,
+  .signin-button,
+  .signup-skip
+) {
+  color: var(--twai-ui-accent) !important;
+  -webkit-text-fill-color: var(--twai-ui-accent) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html body :is(
+  .intelligence-inline-action,
+  .intelligence-view-all,
+  .ai-personalize-link,
+  .text-button,
+  .policy-action,
+  .footer-links button,
+  .faq-item h3 > button,
+  .signin-button,
+  .signup-skip
+):not(:disabled):hover {
+  color: var(--twai-ui-primary) !important;
+  -webkit-text-fill-color: var(--twai-ui-primary) !important;
+  text-decoration-color: currentColor;
+}
+
+/* Filter pills, segmented controls and tabs use the same neutral/active states. */
+html body :is(
+  .tool-tabs button,
+  .segments button,
+  .billing-toggle button,
+  .ai-library-filter button,
+  .workspace-full .timeframes button,
+  .workspace-full .market-filters button,
+  .workspace-full .prompt-list button,
+  .workspace-full .intelligence-ask-prompts button,
+  .workspace-full .dashboard-page-switcher button
+) {
+  color: var(--twai-ui-muted) !important;
+  -webkit-text-fill-color: var(--twai-ui-muted) !important;
+  background: var(--twai-ui-surface-soft) !important;
+  background-color: var(--twai-ui-surface-soft) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-border) !important;
+  box-shadow: none !important;
+}
+html body :is(
+  .tool-tabs button,
+  .segments button,
+  .billing-toggle button,
+  .ai-library-filter button,
+  .workspace-full .timeframes button,
+  .workspace-full .market-filters button,
+  .workspace-full .prompt-list button,
+  .workspace-full .intelligence-ask-prompts button,
+  .workspace-full .dashboard-page-switcher button
+):is(.active, [aria-pressed="true"], [aria-selected="true"]) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: var(--twai-ui-primary) !important;
+  background-image: none !important;
+  border-color: var(--twai-ui-primary) !important;
+  box-shadow: 0 5px 14px rgba(41, 73, 87, .12) !important;
+}
+
+/* Icon-only controls keep a calm square hit area and centered icon. */
+html body :is(.icon-button, .auth-password button, .ai-file-pill button, .ai-library-search button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--twai-ui-muted) !important;
+  background: var(--twai-ui-surface-soft) !important;
+  background-image: none !important;
+  border: 1px solid var(--twai-ui-border) !important;
+  box-shadow: none !important;
+}
+html body :is(.icon-button, .auth-password button, .ai-file-pill button, .ai-library-search button):not(:disabled):hover {
+  color: var(--twai-ui-primary) !important;
+  background: var(--twai-ui-surface-hover) !important;
+  border-color: var(--twai-ui-border-strong) !important;
+}
+
+/* Shared input, select and textarea treatment across public + dashboard forms. */
+html body :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"]
+) {
+  color: var(--twai-ui-ink);
+  background-color: var(--twai-ui-surface-soft);
+  border-color: var(--twai-ui-border);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(37, 67, 82, .025);
+}
+html body :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"]
+)::placeholder {
+  color: var(--twai-ui-faint);
+  opacity: 1;
+}
+html body :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [role="textbox"]
+):focus {
+  border-color: var(--twai-ui-border-strong) !important;
+  background-color: var(--twai-ui-surface) !important;
+  box-shadow: 0 0 0 3px var(--twai-ui-focus) !important;
+}
+html body select option {
+  color: #203744;
+  background: #ffffff;
+}
+
+/* Shared card edges and shadows without changing each page's layout. */
+html body :is(
+  .glass,
+  .auth-card,
+  .twai-contact-info-card,
+  .twai-contact-form-card,
+  .workspace-full .summary-card,
+  .workspace-full .chart-panel,
+  .workspace-full .ai-panel,
+  .workspace-full .markets-panel,
+  .workspace-full .overview-feed-panel,
+  .workspace-full .overview-policy-panel,
+  .workspace-full .overview-modules-panel,
+  .workspace-full .intelligence-card
+) {
+  border-color: var(--twai-ui-border) !important;
+  box-shadow: var(--twai-ui-shadow) !important;
+}
+
+/* Shared muted copy and small labels use one readable hierarchy. */
+html body :is(.muted, .text-muted, .field-hint, .form-hint, .helper-text) {
+  color: var(--twai-ui-muted);
+}
+html body :is(button, a, input, select, textarea) {
+  accent-color: var(--twai-ui-accent);
+}
+
+@media (max-width: 760px) {
+  html body :is(.button, .button-primary, .button-secondary, .auth-submit, .twai-contact-submit, .nav-cta) {
+    min-height: 42px;
+  }
+  html body :is(.button-primary, .button-secondary, .auth-submit, .twai-contact-submit, .nav-cta):focus-visible {
+    outline-offset: 3px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(button, [role="button"], a, input, select, textarea) {
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html body :is(button, [role="button"]):not(:disabled):active {
+    transform: none !important;
+  }
+}
+/* END TRADER WORLD AI — UNIFIED GLOBAL UI SYSTEM V26 */

@@ -1,0 +1,1750 @@
+/*
+ * Trader World AI — permanent neutral public theme
+ * Overrides legacy purple/mint gradients and dark public-page experiments.
+ * Dashboard component surfaces and all application logic remain untouched.
+ */
+
+:root {
+  color-scheme: light;
+  --twai-public-bg: #f5f7f9;
+  --twai-public-surface: rgba(255, 255, 255, 0.94);
+  --twai-public-ink: #192c39;
+  --twai-public-muted: #647b89;
+  --twai-public-border: #dce6eb;
+}
+
+html,
+body {
+  background: #f5f7f9 !important;
+  background-image: none !important;
+}
+
+body::before,
+body::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+/* Public routes: one neutral background in both light and dark preferences. */
+body:has(.ai-landing),
+body:has(.auth-page),
+body:has(.twai-contact-page) {
+  background: var(--twai-public-bg) !important;
+  background-image: none !important;
+  color: var(--twai-public-ink) !important;
+  color-scheme: light !important;
+}
+
+body:has(.ai-landing)::before,
+body:has(.ai-landing)::after,
+body:has(.auth-page)::before,
+body:has(.auth-page)::after,
+body:has(.twai-contact-page)::before,
+body:has(.twai-contact-page)::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
+/* Home and AI Tools page */
+.ai-landing,
+.ai-landing.ai-tools-public {
+  color: var(--twai-public-ink) !important;
+  background: #f5f7f9 !important;
+  background-image: none !important;
+  isolation: isolate;
+}
+
+.ai-landing::before,
+.ai-landing::after,
+.ai-home-main::before,
+.ai-home-main::after,
+.ai-tools-public::before,
+.ai-tools-public::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+.ai-landing .market-illustrative-label {
+  color: #738894 !important;
+}
+
+.ai-landing .ai-intro-label,
+.ai-landing .ai-home-center h1,
+.ai-landing .ai-home-center p,
+.ai-landing .ai-pricing-section,
+.ai-landing .ai-footer {
+  color: var(--twai-public-ink) !important;
+}
+
+.ai-landing .ai-home-center h1 span,
+.ai-landing .gradient-text {
+  color: #587583 !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Login, registration and forgot-password */
+.auth-page {
+  color: var(--twai-public-ink) !important;
+  background: #f5f7f9 !important;
+  background-image: none !important;
+}
+
+.auth-page::before,
+.auth-page::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+.auth-page .auth-story h1,
+.auth-page .auth-card-head h2 {
+  color: #192c39 !important;
+  text-shadow: none !important;
+}
+
+.auth-page .auth-story h1 span {
+  color: #587583 !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.auth-page .auth-story p,
+.auth-page .auth-card-head > p:last-child,
+.auth-page .auth-trust {
+  color: #647b89 !important;
+}
+
+.auth-page .auth-card {
+  background: rgba(255,255,255,.96) !important;
+  border: 1px solid #dce6eb !important;
+  box-shadow: 0 16px 48px rgba(25,44,57,.07) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Contact page */
+.twai-contact-page {
+  color: var(--twai-public-ink) !important;
+  background: #f5f7f9 !important;
+  background-image: none !important;
+}
+
+.twai-contact-page::before,
+.twai-contact-page::after,
+.twai-contact-page .twai-contact-orb,
+.twai-contact-page .twai-contact-orb-one,
+.twai-contact-page .twai-contact-orb-two {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+.twai-contact-page .twai-contact-eyebrow {
+  color: #476c7a !important;
+  background: #ffffff !important;
+  border-color: #dce6eb !important;
+  box-shadow: 0 4px 16px rgba(25,44,57,.04) !important;
+}
+
+.twai-contact-page h1,
+.twai-contact-page h2,
+.twai-contact-page h3 {
+  color: #192c39 !important;
+  text-shadow: none !important;
+}
+
+.twai-contact-page h1 span {
+  color: #587583 !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.twai-contact-page p,
+.twai-contact-page label {
+  color: #647b89 !important;
+}
+
+.twai-contact-page :is(.twai-contact-card, .twai-contact-panel, .twai-contact-form-card, .twai-contact-info-card, form) {
+  background-color: #ffffff !important;
+  border-color: #dce6eb !important;
+  box-shadow: 0 12px 36px rgba(25,44,57,.06) !important;
+}
+
+/* One shared navbar appearance on every public route. */
+.site-header.twai-shared-site-header,
+body:has(.ai-landing) .site-header.twai-shared-site-header,
+body:has(.auth-page) .site-header.twai-shared-site-header,
+body:has(.twai-contact-page) .site-header.twai-shared-site-header {
+  background: rgba(255,255,255,.94) !important;
+  background-image: none !important;
+  border: 1px solid #dce6eb !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(25,44,57,.08) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+.site-header.twai-shared-site-header :is(.brand, .nav-item > a, .signin-button) {
+  color: #294657 !important;
+}
+
+.site-header.twai-shared-site-header .brand-icon {
+  color: #376b7b !important;
+  background: #eaf3f5 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.site-header.twai-shared-site-header .brand-ai {
+  color: #587583 !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Remove cryptocurrency logos only. Preserve the original homepage market
+   atmosphere, animated chart, analysis cards, auth artwork and contact visuals. */
+.crypto-float-layer,
+.crypto-float-icon,
+.crypto-coin-face,
+.crypto-brand-svg,
+.floating-crypto-icon {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Avoid expensive decorative motion and large blur effects on public pages. */
+body:has(.ai-landing) .ai-landing *,
+body:has(.auth-page) .auth-page *,
+body:has(.twai-contact-page) .twai-contact-page * {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.ai-landing) *,
+  body:has(.auth-page) *,
+  body:has(.twai-contact-page) *,
+  body:has(.ai-landing) *::before,
+  body:has(.ai-landing) *::after,
+  body:has(.auth-page) *::before,
+  body:has(.auth-page) *::after,
+  body:has(.twai-contact-page) *::before,
+  body:has(.twai-contact-page) *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Respect explicit dark-mode selection without reintroducing any gradients. */
+html[data-theme="dark"] body:has(.ai-landing),
+html[data-theme="dark"] body:has(.auth-page),
+html[data-theme="dark"] body:has(.twai-contact-page) {
+  color-scheme: dark !important;
+  background: #111820 !important;
+  color: #edf3f6 !important;
+}
+
+html[data-theme="dark"] .ai-landing,
+html[data-theme="dark"] .auth-page,
+html[data-theme="dark"] .twai-contact-page {
+  color: #edf3f6 !important;
+  background: #111820 !important;
+  background-image: none !important;
+}
+
+html[data-theme="dark"] .site-header.twai-shared-site-header {
+  background: rgba(27,38,47,.94) !important;
+  border-color: #344752 !important;
+}
+
+html[data-theme="dark"] .site-header.twai-shared-site-header :is(.brand, .nav-item > a, .signin-button),
+html[data-theme="dark"] .ai-landing .ai-home-center h1,
+html[data-theme="dark"] .twai-contact-page h1,
+html[data-theme="dark"] .twai-contact-page h2,
+html[data-theme="dark"] .auth-page .auth-story h1 {
+  color: #edf3f6 !important;
+}
+
+html[data-theme="dark"] .auth-page .auth-card,
+html[data-theme="dark"] .twai-contact-page :is(.twai-contact-card, .twai-contact-panel, .twai-contact-form-card, .twai-contact-info-card, form) {
+  background: #1b2731 !important;
+  border-color: #344752 !important;
+}
+
+
+/* ===== CONTACT PAGE: APPLE LIGHT GLASS FINAL OVERRIDE =====
+   Explicitly wins over the legacy obsidian-glass.css contact experiment.
+   Scoped only to .twai-contact-page; homepage animation and other routes are untouched.
+*/
+html body .twai-contact-page {
+  color: #203744 !important;
+  background: #f5f8fa !important;
+  background-color: #f5f8fa !important;
+  background-image: none !important;
+  padding-top: 112px !important;
+}
+html body .twai-contact-page .twai-contact-hero {
+  margin: 28px auto 42px !important;
+  max-width: 900px !important;
+}
+html body .twai-contact-page .twai-contact-eyebrow {
+  color: #476c7a !important;
+  background: rgba(255,255,255,.92) !important;
+  background-image: none !important;
+  border: 1px solid #dce7ec !important;
+  box-shadow: 0 6px 20px rgba(31,58,72,.055) !important;
+}
+html body .twai-contact-page .twai-contact-hero h1,
+html body .twai-contact-page .twai-contact-info-card h2,
+html body .twai-contact-page .twai-contact-form-heading h2 {
+  color: #203744 !important;
+  text-shadow: none !important;
+}
+html body .twai-contact-page .twai-contact-hero h1 span {
+  color: #668895 !important;
+  background: none !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #668895 !important;
+}
+html body .twai-contact-page .twai-contact-lede,
+html body .twai-contact-page .twai-contact-info-card p,
+html body .twai-contact-page .twai-contact-note,
+html body .twai-contact-page .twai-contact-footer,
+html body .twai-contact-page .twai-contact-submit-row p {
+  color: #6d8490 !important;
+}
+
+/* Replace dark charcoal cards with restrained white glass surfaces. */
+html body .twai-contact-page .twai-contact-info-card,
+html body .twai-contact-page .twai-contact-form-card {
+  color: #203744 !important;
+  background: rgba(255,255,255,.92) !important;
+  background-color: rgba(255,255,255,.92) !important;
+  background-image: none !important;
+  border: 1px solid #dce7ec !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 38px rgba(31,58,72,.075), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+  backdrop-filter: blur(18px) saturate(125%) !important;
+}
+html body .twai-contact-page .twai-contact-info-card h2,
+html body .twai-contact-page .twai-contact-form-heading h2 {
+  color: #203744 !important;
+}
+html body .twai-contact-page .twai-contact-info-icon,
+html body .twai-contact-page .twai-contact-form-spark {
+  color: #477887 !important;
+  background: #edf5f6 !important;
+  background-image: none !important;
+  border: 1px solid #dce9ec !important;
+  box-shadow: none !important;
+}
+html body .twai-contact-page .twai-contact-form-heading > div > span {
+  color: #718894 !important;
+}
+
+/* Remove the white rectangle behind the form controls. */
+html body .twai-contact-page .twai-contact-form-card form.twai-contact-form,
+html body .twai-contact-page form.twai-contact-form {
+  display: grid !important;
+  gap: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #203744 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html body .twai-contact-page .twai-contact-form label {
+  display: grid !important;
+  gap: 8px !important;
+  color: #355463 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+}
+html body .twai-contact-page .twai-contact-form label > span {
+  color: #355463 !important;
+  background: transparent !important;
+}
+html body .twai-contact-page .twai-contact-form :is(input, select, textarea) {
+  width: 100% !important;
+  min-height: 49px !important;
+  padding: 13px 15px !important;
+  color: #203744 !important;
+  -webkit-text-fill-color: #203744 !important;
+  background: #f7fafb !important;
+  background-color: #f7fafb !important;
+  background-image: none !important;
+  border: 1px solid #d7e3e9 !important;
+  border-radius: 14px !important;
+  box-shadow: inset 0 1px 2px rgba(30,58,72,.025) !important;
+  font: inherit !important;
+  font-size: 13px !important;
+}
+html body .twai-contact-page .twai-contact-form textarea {
+  min-height: 145px !important;
+  resize: vertical !important;
+}
+html body .twai-contact-page .twai-contact-form :is(input, select, textarea)::placeholder {
+  color: #8a9da7 !important;
+  -webkit-text-fill-color: #8a9da7 !important;
+}
+html body .twai-contact-page .twai-contact-form :is(input, select, textarea):focus {
+  outline: none !important;
+  border-color: #8aabb8 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(92,139,157,.12) !important;
+}
+html body .twai-contact-page .twai-contact-form select option {
+  color: #203744 !important;
+  background: #fff !important;
+}
+html body .twai-contact-page .twai-contact-submit {
+  color: #fff !important;
+  background: #294957 !important;
+  background-image: none !important;
+  border: 1px solid #294957 !important;
+  box-shadow: 0 8px 20px rgba(41,73,87,.14) !important;
+}
+html body .twai-contact-page .twai-contact-submit:hover {
+  background: #203d4a !important;
+}
+html body .twai-contact-page .twai-contact-error {
+  color: #b54755 !important;
+}
+html body .twai-contact-page .twai-contact-success {
+  color: #203744 !important;
+  background: transparent !important;
+}
+html body .twai-contact-page .twai-contact-success p {
+  color: #6d8490 !important;
+}
+html body .twai-contact-page .twai-contact-footer a {
+  color: #476c7a !important;
+}
+@media (max-width: 760px) {
+  html body .twai-contact-page {
+    padding: 96px 14px 24px !important;
+  }
+  html body .twai-contact-page .twai-contact-hero {
+    margin: 24px auto 30px !important;
+  }
+}
+/* ===== END CONTACT PAGE APPLE LIGHT GLASS OVERRIDE ===== */
+
+
+
+/* ===== V61 DASHBOARD SIDEBAR: COMPACT CHATGPT-STYLE NAV ===== */
+html body .workspace.workspace-full > aside.workspace-sidebar {
+  transition: width .28s cubic-bezier(.2,.75,.25,1),
+              min-width .28s cubic-bezier(.2,.75,.25,1),
+              max-width .28s cubic-bezier(.2,.75,.25,1),
+              flex-basis .28s cubic-bezier(.2,.75,.25,1),
+              padding .28s ease !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-brand-row {
+  min-height: 46px !important;
+  margin: 0 2px 12px !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-brand-row .sidebar-new-chat {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(181,207,221,.7) !important;
+  border-radius: 13px !important;
+  color: #36566a !important;
+  background: rgba(255,255,255,.72) !important;
+  box-shadow: 0 5px 15px rgba(39,75,103,.045), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-brand-row .sidebar-new-chat:hover {
+  background: #fff !important;
+  border-color: #9bbdce !important;
+  transform: translateY(-1px);
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-brand-row .sidebar-new-chat svg {
+  flex: 0 0 18px !important;
+  color: #4b8996 !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar > nav {
+  gap: 0 !important;
+  padding: 0 2px 12px !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-section {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  margin: 0 0 9px !important;
+  padding: 0 0 10px !important;
+  border-bottom: 1px solid rgba(126,157,177,.17) !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-heading {
+  display: flex !important;
+  min-width: 0 !important;
+  margin: 0 0 5px !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-toggle {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-height: 34px !important;
+  padding: 6px 9px !important;
+  color: #637e91 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: .025em !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-toggle:hover {
+  background: rgba(255,255,255,.45) !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-toggle svg:last-child {
+  margin-left: auto !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-list {
+  display: grid !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-empty {
+  margin: 5px 9px 8px !important;
+  color: #8b9eaa !important;
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  border-radius: 9px !important;
+  transition: background .16s ease !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-row:hover,
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-row.is-active {
+  background: rgba(255,255,255,.64) !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-open {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 33px !important;
+  padding: 6px 8px !important;
+  color: #607a8c !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 10px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-open svg {
+  flex: 0 0 14px !important;
+  color: #8299a8 !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-open span {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-remove {
+  display: grid !important;
+  flex: 0 0 27px !important;
+  width: 27px !important;
+  height: 27px !important;
+  place-items: center !important;
+  margin-right: 3px !important;
+  color: #8a9ba7 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  opacity: .58 !important;
+  cursor: pointer !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-row:hover .sidebar-recent-remove {
+  opacity: 1 !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-recent-remove:hover {
+  color: #b84c5a !important;
+  background: rgba(184,76,90,.08) !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-group-label {
+  margin-top: 13px !important;
+  padding-top: 8px !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-caption,
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-ask-action,
+html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-nav-search {
+  display: none !important;
+}
+/* Compact desktop rail; smooth width change from 238px to 70px. */
+@media (min-width: 1101px) {
+  html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed) {
+    width: 238px !important; min-width: 238px !important; max-width: 238px !important;
+    flex: 0 0 238px !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed {
+    width: 70px !important; min-width: 70px !important; max-width: 70px !important;
+    flex: 0 0 70px !important; padding-inline: 9px !important;
+  }
+}
+@media (min-width: 761px) {
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-new-chat {
+    justify-content: center !important;
+    width: 42px !important; min-width: 42px !important; max-width: 42px !important;
+    height: 42px !important; padding: 0 !important; margin: 0 auto !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-new-chat span,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-toggle span,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-toggle svg:last-child,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-open span,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-remove,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-group-label,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-nav-item > button > span,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom .demo-label,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom > button span,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom .profile > div,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom .profile > svg {
+    display: none !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-section {
+    padding-bottom: 8px !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-toggle,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-recent-open {
+    justify-content: center !important;
+    padding-inline: 0 !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed > nav .sidebar-nav-item > button {
+    justify-content: center !important;
+    padding-inline: 0 !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom > button,
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed .sidebar-bottom .profile {
+    justify-content: center !important;
+    padding-inline: 0 !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed) {
+    width: 218px !important; min-width: 218px !important; max-width: 218px !important;
+    flex: 0 0 218px !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed {
+    width: 68px !important; min-width: 68px !important; max-width: 68px !important;
+    flex: 0 0 68px !important;
+  }
+}
+@media (max-width: 760px) {
+  html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-brand-row {
+    margin: 0 2px 10px !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar .sidebar-new-chat {
+    min-height: 42px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace.workspace-full > aside.workspace-sidebar {
+    transition: none !important;
+  }
+}
+/* ===== END V61 DASHBOARD SIDEBAR NAV ===== */
+
+/* TWAI V16: reduce homepage hero whitespace */
+/* Scoped to the public homepage AI hero; dashboard and other routes are untouched. */
+.ai-landing .ai-home-main {
+  min-height: min(740px, calc(100svh - 88px)) !important;
+  padding: 48px 24px 44px !important;
+}
+.ai-landing .ai-home-center h1 {
+  margin-top: 18px !important;
+}
+.ai-landing .ai-home-center .ai-hero-subtitle {
+  margin-top: 14px !important;
+}
+.ai-landing .ai-home-center .ai-prompt {
+  margin-top: 28px !important;
+  min-height: 164px !important;
+}
+.ai-landing .ai-home-center .ai-prompt textarea {
+  min-height: 82px !important;
+}
+.ai-landing .ai-home-center .ai-try-label {
+  margin-top: 22px !important;
+}
+.ai-landing .ai-home-center .ai-suggestions {
+  margin-top: 12px !important;
+}
+.ai-landing .ai-home-center .ai-hero-bottom {
+  margin-top: 28px !important;
+}
+
+@media (max-width: 720px) {
+  .ai-landing .ai-home-main {
+    min-height: calc(100svh - 80px) !important;
+    padding: 36px 18px 42px !important;
+  }
+  .ai-landing .ai-home-center h1 {
+    margin-top: 16px !important;
+  }
+  .ai-landing .ai-home-center .ai-hero-subtitle {
+    margin-top: 10px !important;
+  }
+  .ai-landing .ai-home-center .ai-prompt {
+    margin-top: 22px !important;
+    min-height: 148px !important;
+    padding: 15px 14px 13px !important;
+  }
+  .ai-landing .ai-home-center .ai-prompt textarea {
+    min-height: 70px !important;
+  }
+  .ai-landing .ai-home-center .ai-try-label {
+    margin-top: 20px !important;
+  }
+  .ai-landing .ai-home-center .ai-suggestions {
+    margin-top: 11px !important;
+  }
+  .ai-landing .ai-home-center .ai-hero-bottom {
+    margin-top: 22px !important;
+  }
+}
+
+/* TWAI V17 FIXED: balance tools pricing and contact page spacing */
+/* Scope: public Tools, Pricing and Contact routes only. */
+
+/* Tools library: reduce the blank area below the shared navbar. */
+.ai-landing.ai-tools-public .ai-tools-container {
+  padding: 42px 28px 76px !important;
+}
+.ai-landing.ai-tools-public .ai-library-heading {
+  margin-bottom: 24px !important;
+  gap: 20px !important;
+}
+.ai-landing.ai-tools-public .ai-library-heading h1 {
+  margin: 8px 0 8px !important;
+}
+.ai-landing.ai-tools-public .ai-library-controls {
+  margin-top: 18px !important;
+}
+.ai-landing.ai-tools-public .ai-library-filter {
+  margin-top: 15px !important;
+}
+.ai-landing.ai-tools-public .ai-library-results {
+  margin: 20px 0 12px !important;
+}
+
+/* Pricing: override route padding and section spacing. */
+.pricing-route {
+  padding-top: 36px !important;
+}
+.pricing-route > #pricing.section {
+  padding-top: 42px !important;
+  padding-bottom: 54px !important;
+}
+.pricing-route > #faq.section {
+  padding-top: 54px !important;
+  padding-bottom: 68px !important;
+}
+.pricing-route .section-heading {
+  margin-bottom: 26px !important;
+}
+.pricing-route .section-heading h2 {
+  margin: 14px 0 10px !important;
+}
+.pricing-route .billing-wrap {
+  margin-top: 8px !important;
+  margin-bottom: 26px !important;
+}
+.pricing-route .pricing-grid {
+  padding-top: 8px !important;
+}
+
+/* Contact: reduce the excess gap below the shared fixed navbar. */
+html body .twai-contact-page {
+  padding-top: 54px !important;
+}
+html body .twai-contact-page .twai-contact-hero {
+  margin: 18px auto 30px !important;
+}
+html body .twai-contact-page .twai-contact-hero h1 {
+  margin: 18px 0 12px !important;
+}
+html body .twai-contact-page .twai-contact-lede {
+  line-height: 1.65 !important;
+}
+html body .twai-contact-page .twai-contact-layout {
+  gap: 18px !important;
+}
+
+@media (max-width: 1000px) {
+  .ai-landing.ai-tools-public .ai-tools-container {
+    padding: 36px 24px 64px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .ai-landing.ai-tools-public .ai-tools-container {
+    padding: 30px 17px 56px !important;
+  }
+  .ai-landing.ai-tools-public .ai-library-heading {
+    margin-bottom: 20px !important;
+  }
+  .ai-landing.ai-tools-public .ai-library-controls {
+    margin-top: 15px !important;
+  }
+  .pricing-route {
+    padding-top: 28px !important;
+  }
+  .pricing-route > #pricing.section {
+    padding-top: 34px !important;
+    padding-bottom: 42px !important;
+  }
+  .pricing-route > #faq.section {
+    padding-top: 42px !important;
+    padding-bottom: 54px !important;
+  }
+  .pricing-route .section-heading {
+    margin-bottom: 22px !important;
+  }
+  .pricing-route .billing-wrap {
+    margin-bottom: 20px !important;
+  }
+  html body .twai-contact-page {
+    padding: 76px 14px 24px !important;
+  }
+  html body .twai-contact-page .twai-contact-hero {
+    margin: 16px auto 24px !important;
+  }
+  html body .twai-contact-page .twai-contact-hero h1 {
+    margin: 15px 0 10px !important;
+  }
+}
+/* END TWAI V17 FIXED PUBLIC PAGE SPACING */
+
+
+/* TWAI AUTH PAGES COMPACT APPLE FIT V18 */
+/* Applies to /login, /register and the forgot-password state in AuthPage. */
+.auth-page {
+  min-height: calc(100svh - 96px) !important;
+  height: auto !important;
+  padding: 10px clamp(16px, 4vw, 56px) 12px !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  box-sizing: border-box !important;
+}
+
+.auth-page .auth-layout {
+  width: 100% !important;
+  max-width: 1160px !important;
+  margin: 4px auto 0 !important;
+  padding: 12px 0 10px !important;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 440px) !important;
+  gap: clamp(24px, 5vw, 68px) !important;
+  align-items: center !important;
+}
+
+.auth-page .auth-story {
+  max-width: 510px !important;
+  min-width: 0 !important;
+}
+
+.auth-page .auth-kicker {
+  margin-bottom: 13px !important;
+  font-size: 9px !important;
+  letter-spacing: .12em !important;
+}
+
+.auth-page .auth-story h1 {
+  max-width: 560px !important;
+  font-size: clamp(38px, 4.7vw, 60px) !important;
+  line-height: 1.015 !important;
+  letter-spacing: -.058em !important;
+}
+
+.auth-page .auth-story > p {
+  max-width: 420px !important;
+  margin-top: 14px !important;
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+}
+
+.auth-page .auth-trust {
+  max-width: 390px !important;
+  margin-top: 18px !important;
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+
+.auth-page .auth-security-float {
+  margin-top: 13px !important;
+  padding: 7px 11px 7px 7px !important;
+}
+
+.auth-page .auth-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: clamp(19px, 2.1vw, 28px) !important;
+  border-radius: 25px !important;
+  background: rgba(255, 255, 255, .94) !important;
+  border: 1px solid #dce6eb !important;
+  box-shadow: 0 14px 42px rgba(25, 44, 57, .075), inset 0 1px 0 rgba(255,255,255,.96) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+.auth-page .auth-card::before {
+  content: none !important;
+  display: none !important;
+}
+
+.auth-page .auth-icon {
+  width: 38px !important;
+  height: 38px !important;
+  margin-bottom: 9px !important;
+  border-radius: 12px !important;
+  color: #376b7b !important;
+  background: #eaf3f5 !important;
+  border: 1px solid #dce6eb !important;
+  box-shadow: none !important;
+}
+
+.auth-page .auth-card-head .eyebrow {
+  font-size: 8px !important;
+  color: #476c7a !important;
+  letter-spacing: .14em !important;
+}
+
+.auth-page .auth-card-head h2 {
+  margin-top: 6px !important;
+  font-size: 25px !important;
+  line-height: 1.14 !important;
+  letter-spacing: -.045em !important;
+  color: #192c39 !important;
+}
+
+.auth-page .auth-card-head > p:last-child {
+  margin-top: 6px !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  color: #647b89 !important;
+}
+
+.auth-page .auth-form {
+  gap: 10px !important;
+  margin-top: 17px !important;
+}
+
+.auth-page .auth-form > label {
+  gap: 5px !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
+.auth-page .auth-form input:not([type=checkbox]) {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  background: #fafdfe !important;
+  border-color: #d6e2e8 !important;
+  box-shadow: none !important;
+}
+
+.auth-page .auth-form input:not([type=checkbox]):focus {
+  background: #fff !important;
+  border-color: #83aebb !important;
+  box-shadow: 0 0 0 3px rgba(71, 135, 151, .12) !important;
+}
+
+.auth-page .auth-terms {
+  gap: 7px !important;
+  font-size: 10px !important;
+}
+
+.auth-page .auth-terms input {
+  margin-top: 1px !important;
+}
+
+.auth-page .auth-forgot {
+  margin-top: -3px !important;
+}
+
+.auth-page .auth-forgot button,
+.auth-page .auth-switch button {
+  color: #376b7b !important;
+  font-size: 10px !important;
+}
+
+.auth-page .auth-submit {
+  min-height: 40px !important;
+  margin-top: 0 !important;
+  border-radius: 11px !important;
+}
+
+.auth-page .auth-switch {
+  margin-top: 13px !important;
+  padding-top: 11px !important;
+  font-size: 10px !important;
+  color: #647b89 !important;
+  border-color: #e5edf0 !important;
+}
+
+.auth-page .auth-footer {
+  margin-top: 7px !important;
+  padding-bottom: 2px !important;
+  font-size: 9px !important;
+}
+
+@media (max-height: 820px) and (min-width: 761px) {
+  .auth-page {
+    min-height: calc(100svh - 90px) !important;
+    padding-top: 6px !important;
+    padding-bottom: 8px !important;
+  }
+  .auth-page .auth-layout {
+    margin-top: 0 !important;
+    padding-top: 7px !important;
+    padding-bottom: 6px !important;
+    gap: clamp(20px, 4vw, 54px) !important;
+  }
+  .auth-page .auth-story h1 {
+    font-size: clamp(36px, 4.1vw, 54px) !important;
+  }
+  .auth-page .auth-card {
+    padding: 17px 22px !important;
+  }
+  .auth-page .auth-form {
+    gap: 8px !important;
+    margin-top: 13px !important;
+  }
+  .auth-page .auth-form input:not([type=checkbox]) {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  .auth-page .auth-switch {
+    margin-top: 10px !important;
+    padding-top: 9px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .auth-page {
+    min-height: auto !important;
+    padding: 10px 16px 18px !important;
+  }
+  .auth-page .auth-layout {
+    max-width: 480px !important;
+    margin: 8px auto 0 !important;
+    padding: 10px 0 8px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+  }
+  .auth-page .auth-story {
+    text-align: center !important;
+    margin: 0 auto !important;
+  }
+  .auth-page .auth-story h1 {
+    max-width: 100% !important;
+    font-size: clamp(35px, 8vw, 46px) !important;
+  }
+  .auth-page .auth-story > p {
+    margin: 11px auto 0 !important;
+    font-size: 12px !important;
+  }
+  .auth-page .auth-trust {
+    margin: 13px auto 0 !important;
+    text-align: left !important;
+  }
+  .auth-page .auth-security-float {
+    display: none !important;
+  }
+  .auth-page .auth-card {
+    padding: 20px 18px !important;
+  }
+  .auth-page .auth-footer {
+    margin-top: 10px !important;
+    line-height: 1.4 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-page .auth-layout {
+    gap: 14px !important;
+  }
+  .auth-page .auth-story h1 {
+    font-size: 34px !important;
+  }
+  .auth-page .auth-card {
+    padding: 18px 15px !important;
+  }
+}
+
+
+/* TWAI AUTH VERTICAL BALANCE APPLE V19 */
+/* Centers the complete auth composition vertically without clipping longer register forms. */
+.auth-page {
+  min-height: calc(100svh - 84px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  padding-top: 12px !important;
+  padding-bottom: 14px !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+@media (min-width: 761px) {
+  .auth-page .auth-layout {
+    width: 100% !important;
+    max-width: 1160px !important;
+    margin: auto !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+    align-items: center !important;
+  }
+
+  .auth-page .auth-story,
+  .auth-page .auth-card {
+    align-self: center !important;
+  }
+
+  .auth-page .auth-footer {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    padding-bottom: 2px !important;
+    text-align: center !important;
+  }
+}
+
+@media (max-height: 820px) and (min-width: 761px) {
+  .auth-page {
+    min-height: calc(100svh - 84px) !important;
+    padding-top: 8px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .auth-page .auth-layout {
+    margin: auto !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .auth-page {
+    min-height: auto !important;
+    padding: 10px 16px 18px !important;
+  }
+
+  .auth-page .auth-layout {
+    margin: 8px auto 12px !important;
+    padding: 10px 0 8px !important;
+  }
+
+  .auth-page .auth-footer {
+    margin-top: 8px !important;
+    padding-bottom: 2px !important;
+  }
+}
+
+
+/* TWAI MOBILE RESPONSIVE + APPLE MENU MOTION V21 */
+/* Consistent responsive spacing and touch feedback for every public route. */
+
+@keyframes twai-v21-mobile-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes twai-v21-mobile-panel-in {
+  0% { opacity: 0; transform: translate3d(0, -12px, 0) scale(.975); }
+  72% { opacity: 1; transform: translate3d(0, 2px, 0) scale(1.003); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes twai-v21-mobile-link-in {
+  from { opacity: 0; transform: translate3d(0, -7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes twai-v21-mobile-fade-up {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Keep the shared public header usable on narrow phones. */
+.site-header.twai-shared-site-header,
+.site-header.twai-shared-site-header > .nav-shell,
+.site-header.twai-shared-site-header .nav-actions,
+.site-header.twai-shared-site-header .brand {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+
+.site-header.twai-shared-site-header .menu-toggle {
+  border: 1px solid #dce7ec !important;
+  border-radius: 12px !important;
+  color: #315a6b !important;
+  background: #f3f8fa !important;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), background-color .2s ease, box-shadow .2s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.site-header.twai-shared-site-header .menu-toggle[aria-expanded="true"] {
+  color: #244554 !important;
+  background: #e9f2f5 !important;
+  box-shadow: inset 0 1px 2px rgba(27,55,69,.08) !important;
+}
+
+.site-header.twai-shared-site-header .menu-toggle:active,
+.site-header.twai-shared-site-header .nav-cta:active {
+  transform: scale(.96) !important;
+}
+
+/* The conditional mobile panel animates in when the hamburger is tapped. */
+@media (max-width: 980px) {
+  .twai-mobile-menu-backdrop {
+    animation: twai-v21-mobile-backdrop-in .2s ease-out both !important;
+    background: rgba(24, 42, 53, .30) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  .twai-mobile-nav-portal {
+    transform-origin: top center !important;
+    animation: twai-v21-mobile-panel-in .34s cubic-bezier(.2,.82,.2,1) both !important;
+    background: rgba(255,255,255,.985) !important;
+    background-color: #fbfdfe !important;
+    background-image: none !important;
+    border: 1px solid #dce7ec !important;
+    border-radius: 20px !important;
+    box-shadow: 0 20px 55px rgba(29,55,68,.18), inset 0 1px 0 rgba(255,255,255,.98) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(125%) !important;
+    backdrop-filter: blur(22px) saturate(125%) !important;
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom)) !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+  }
+
+  .twai-mobile-nav-portal > a,
+  .twai-mobile-nav-portal > button {
+    min-height: 52px !important;
+    padding: 13px 12px !important;
+    margin: 2px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #edf2f4 !important;
+    border-radius: 12px !important;
+    color: #294957 !important;
+    background: transparent !important;
+    background-image: none !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+    letter-spacing: -.01em !important;
+    transition: transform .18s ease, background-color .18s ease, color .18s ease !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  .twai-mobile-nav-portal > a:nth-child(1) { animation: twai-v21-mobile-link-in .25s .025s both; }
+  .twai-mobile-nav-portal > a:nth-child(2) { animation: twai-v21-mobile-link-in .25s .055s both; }
+  .twai-mobile-nav-portal > a:nth-child(3) { animation: twai-v21-mobile-link-in .25s .085s both; }
+  .twai-mobile-nav-portal > a:nth-child(4) { animation: twai-v21-mobile-link-in .25s .115s both; }
+  .twai-mobile-nav-portal > a:nth-child(5) { animation: twai-v21-mobile-link-in .25s .145s both; }
+
+  .twai-mobile-nav-portal > a:active,
+  .twai-mobile-nav-portal > button:active {
+    transform: scale(.985) !important;
+    background: #edf5f7 !important;
+  }
+
+  .twai-mobile-nav-portal > button {
+    min-height: 50px !important;
+    margin-top: 10px !important;
+    border: 1px solid #294957 !important;
+    border-radius: 13px !important;
+    color: #fff !important;
+    background: #294957 !important;
+    background-image: none !important;
+    box-shadow: 0 7px 18px rgba(41,73,87,.13) !important;
+  }
+}
+
+/* Mobile layout shared by Home, AI Tools, Pricing, Contact, Login and Register. */
+@media (max-width: 760px) {
+  body:has(.ai-landing),
+  body:has(.auth-page),
+  body:has(.twai-contact-page),
+  body:has(.pricing-route) {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  .twai-shared-nav-spacer {
+    height: max(70px, calc(env(safe-area-inset-top) + 62px)) !important;
+    min-height: max(70px, calc(env(safe-area-inset-top) + 62px)) !important;
+    flex-basis: max(70px, calc(env(safe-area-inset-top) + 62px)) !important;
+  }
+
+  .site-header.twai-shared-site-header {
+    width: calc(100vw - 16px) !important;
+    max-width: 680px !important;
+    top: max(8px, env(safe-area-inset-top)) !important;
+    border-radius: 16px !important;
+  }
+
+  .site-header.twai-shared-site-header > .nav-shell {
+    padding-inline: 10px !important;
+    gap: 7px !important;
+  }
+
+  .site-header.twai-shared-site-header .brand {
+    max-width: calc(100% - 132px) !important;
+    flex: 0 1 auto !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .site-header.twai-shared-site-header .nav-actions {
+    gap: 6px !important;
+  }
+
+  .site-header.twai-shared-site-header .nav-cta {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding-inline: 10px !important;
+    font-size: 11px !important;
+  }
+
+  .site-header.twai-shared-site-header .menu-toggle {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+
+  /* Authentication: compact but naturally scrollable, never clip long forms. */
+  .auth-page {
+    width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    padding: 8px 14px max(22px, env(safe-area-inset-bottom)) !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+
+  .auth-page .auth-layout {
+    display: grid !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+    margin: 6px auto 12px !important;
+    padding: 8px 0 10px !important;
+    align-items: start !important;
+  }
+
+  .auth-page .auth-story {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    text-align: center !important;
+    animation: twai-v21-mobile-fade-up .32s ease-out both;
+  }
+
+  .auth-page .auth-story h1 {
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    font-size: clamp(30px, 8.2vw, 37px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.055em !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .auth-page .auth-story > p {
+    max-width: 36ch !important;
+    margin: 11px auto 0 !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+
+  .auth-page .auth-trust {
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 13px auto 0 !important;
+    padding: 11px 12px !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+  }
+
+  .auth-page .auth-security-float {
+    margin: 10px auto 0 !important;
+    animation: none !important;
+  }
+
+  .auth-page .auth-card {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 21px 17px !important;
+    border-radius: 22px !important;
+    animation: twai-v21-mobile-fade-up .36s .04s ease-out both;
+  }
+
+  .auth-page .auth-card-head h2 {
+    font-size: clamp(23px, 6vw, 27px) !important;
+    line-height: 1.15 !important;
+  }
+
+  .auth-page .auth-form {
+    display: grid !important;
+    gap: 12px !important;
+    margin-top: 15px !important;
+  }
+
+  .auth-page .auth-form > label {
+    min-width: 0 !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+  }
+
+  .auth-page .auth-form input:not([type="checkbox"]),
+  .auth-page .auth-password input {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    height: 46px !important;
+    box-sizing: border-box !important;
+    padding-inline: 12px !important;
+    font-size: 16px !important;
+  }
+
+  .auth-page .auth-submit {
+    min-height: 48px !important;
+    width: 100% !important;
+  }
+
+  .auth-page .auth-switch,
+  .auth-page .auth-footer {
+    text-align: center !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  /* AI Tools page: fit the search and category controls to phone width. */
+  .ai-landing.ai-tools-public,
+  .ai-landing.ai-tools-public .ai-tools-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .ai-landing.ai-tools-public .ai-tools-container {
+    padding-inline: 14px !important;
+    margin-inline: auto !important;
+  }
+
+  /* Home / AI assistant landing page: readable headline and non-overflowing prompt. */
+  .ai-landing .ai-home-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding-inline: 14px !important;
+  }
+
+  .ai-landing .ai-home-center {
+    width: 100% !important;
+    max-width: 620px !important;
+    margin-inline: auto !important;
+  }
+
+  .ai-landing .ai-home-center h1 {
+    font-size: clamp(31px, 8.6vw, 42px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.055em !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .ai-landing .ai-hero-subtitle {
+    max-width: 36ch !important;
+    margin-inline: auto !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+
+  .ai-landing .ai-prompt {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .ai-landing .ai-suggestions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .ai-landing .ai-suggestions > button {
+    min-height: 44px !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+  }
+
+  /* Pricing cards stack instead of compressing into narrow columns. */
+  .pricing-route {
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 78px 14px 28px !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+
+  .pricing-route .pricing-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin-inline: auto !important;
+    gap: 14px !important;
+  }
+
+  .pricing-route .pricing-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Contact page: one-column cards with safe gutters and full-width fields. */
+  .twai-contact-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 82px 14px 24px !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+
+  .twai-contact-page .twai-contact-hero {
+    width: 100% !important;
+    max-width: 620px !important;
+    margin: 14px auto 22px !important;
+    padding-inline: 0 !important;
+  }
+
+  .twai-contact-page .twai-contact-hero h1 {
+    font-size: clamp(34px, 9vw, 46px) !important;
+    line-height: 1.02 !important;
+    letter-spacing: -.055em !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .twai-contact-page .twai-contact-lede {
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+  }
+
+  .twai-contact-page .twai-contact-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 640px !important;
+    gap: 14px !important;
+    margin-inline: auto !important;
+  }
+
+  .twai-contact-page :is(.twai-contact-info-card, .twai-contact-form-card) {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 18px !important;
+    border-radius: 20px !important;
+  }
+
+  .twai-contact-page .twai-contact-form :is(input, select, textarea) {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important;
+  }
+
+  .twai-contact-page .twai-contact-submit {
+    width: 100% !important;
+    min-height: 48px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .site-header.twai-shared-site-header .brand {
+    max-width: calc(100% - 124px) !important;
+    font-size: 13px !important;
+  }
+  .site-header.twai-shared-site-header .nav-cta {
+    padding-inline: 8px !important;
+    font-size: 10px !important;
+  }
+  .auth-page {
+    padding-inline: 11px !important;
+  }
+  .auth-page .auth-layout {
+    gap: 14px !important;
+  }
+  .auth-page .auth-story h1 {
+    font-size: clamp(28px, 8.4vw, 33px) !important;
+  }
+  .auth-page .auth-card {
+    padding: 18px 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twai-mobile-menu-backdrop,
+  .twai-mobile-nav-portal,
+  .twai-mobile-nav-portal > a,
+  .twai-mobile-nav-portal > button,
+  .auth-page .auth-story,
+  .auth-page .auth-card {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* ===== END TWAI MOBILE RESPONSIVE + APPLE MENU MOTION V21 ===== */
+
+/* TWAI PUBLIC MOBILE GET STARTED BUTTON FIX V22 */
+/* Keep the CTA label visible and its existing /register click action intact. */
+@media (max-width: 760px) {
+  .twai-mobile-nav-portal {
+    background: #fbfdfe !important;
+    background-color: #fbfdfe !important;
+    background-image: none !important;
+    border: 1px solid #dce7ec !important;
+    box-shadow: 0 22px 58px rgba(30, 57, 70, .18) !important;
+  }
+
+  .twai-mobile-nav-portal > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    height: auto !important;
+    margin: 10px 0 0 !important;
+    padding: 14px 16px !important;
+    border: 1px solid #294957 !important;
+    border-radius: 13px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #294957 !important;
+    background-color: #294957 !important;
+    background-image: none !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+    text-indent: 0 !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    box-shadow: 0 7px 18px rgba(41, 73, 87, .16) !important;
+  }
+
+  .twai-mobile-nav-portal > button > span:first-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .twai-mobile-nav-portal > button > svg {
+    display: block !important;
+    flex: 0 0 17px !important;
+    width: 17px !important;
+    height: 17px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .twai-mobile-nav-portal > button:active {
+    transform: scale(.985) !important;
+    background: #203f4d !important;
+  }
+
+  .site-header.twai-shared-site-header .nav-cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: #294957 !important;
+    background-image: none !important;
+    font-family: inherit !important;
+    font-weight: 750 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+}

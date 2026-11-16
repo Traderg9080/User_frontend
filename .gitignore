@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env
+.env.local
+*.tsbuildinfo
+.DS_Store
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.*
+!.env.example
+*.pem
+*.key

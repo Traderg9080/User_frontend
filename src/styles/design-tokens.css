@@ -1,0 +1,22 @@
+/*
+ * Trader World AI design-system aliases.
+ * Obsidian Glass theme: dark graphite surfaces and neutral silver accents.
+ * Existing component functionality and module data are unchanged.
+ */
+:root {
+  --twai-font-body: var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --twai-radius-sm: 10px;
+  --twai-radius-md: 16px;
+  --twai-radius-lg: 24px;
+  --twai-radius-pill: 999px;
+  --twai-space-1: 4px;
+  --twai-space-2: 8px;
+  --twai-space-3: 12px;
+  --twai-space-4: 16px;
+  --twai-space-5: 20px;
+  --twai-space-6: 24px;
+  --twai-space-8: 32px;
+  --twai-glass-blur: 28px;
+  --twai-glass-border: rgba(234, 244, 255, 0.16);
+  --twai-focus-ring: 0 0 0 3px rgba(209, 230, 241, 0.27);
+}
