@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { Brand } from "@/components/ui";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 type SiteNavbarProps = {
   currentPage?: "home" | "tools" | "pricing" | "contact" | "login" | "register";
@@ -13,7 +12,7 @@ type SiteNavbarProps = {
 const links = [
   { label: "Home", href: "/" },
   { label: "AI Tools", href: "/tools" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Plans & Billing", href: "/pricing" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -48,7 +47,7 @@ export function SiteNavbar({ currentPage }: SiteNavbarProps) {
     <>
       <header id="twai-shared-site-header" className={`site-header twai-shared-site-header${menuOpen ? " is-menu-open" : ""}`} data-twai-shared-navbar="true">
         <div className="nav-shell">
-          <Brand />
+          <Brand publicNav />
           <nav className="desktop-nav" aria-label="Main navigation">
             {links.map((link) => (
               <div className="nav-item" key={link.href}>
@@ -63,7 +62,6 @@ export function SiteNavbar({ currentPage }: SiteNavbarProps) {
             ))}
           </nav>
           <div className="nav-actions">
-            <ThemeToggle compact />
             <a className="signin-button" href="/login" aria-current={currentPage === "login" ? "page" : undefined}>Sign In</a>
             <button className="button button-primary nav-cta" type="button" onClick={started}>Get Started</button>
             <button

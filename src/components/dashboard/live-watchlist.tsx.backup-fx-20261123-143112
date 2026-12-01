@@ -1,0 +1,74 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BookmarkPlus, Star } from "lucide-react";
+import { apiRequest } from "@/services/api-client";
+import { formatNumber } from "@/lib/fx";
+import { useLiveMarkets } from "@/lib/use-live-fx";
+
+type Saved = { id: string; symbol: string; name: string; isCustom?: boolean };
+type Props = {
+  selectedCurrency: string;
+  onSetAlert: (symbol: string) => void;
+  onOpenOverview: () => void;
+  onRemoved: (symbol: string) => void;
+};
+
+function Spark({ points, up }: { points: number[]; up: boolean }) {
+  if (points.length < 2) return <svg className="finance-ticker-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="120" y1="18" y2="18" stroke="currentColor" strokeDasharray="3 4" opacity=".3"/></svg>;
+  const min = Math.min(...points), max = Math.max(...points), spread = max - min || 1;
+  const d = points.map((v, i) => `${i ? "L" : "M"}${(i * 120 / (points.length - 1)).toFixed(1)} ${(32 - ((v - min) / spread) * 28).toFixed(1)}`).join(" ");
+  return <svg className="finance-ticker-spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true"><path d={d} fill="none" stroke={up ? "#42ad98" : "#d47c80"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/></svg>;
+}
+
+/** The user's real saved instruments with live prices, converted to the currency chosen in the top bar. */
+export function LiveWatchlist({ selectedCurrency, onSetAlert, onOpenOverview, onRemoved }: Props) {
+  const { ticker, updatedAt, loaded, convert } = useLiveMarkets(selectedCurrency, true);
+  const [saved, setSaved] = useState<Saved[]>([]);
+  const [loadingSaved, setLoadingSaved] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadSaved = useCallback(async () => {
+    try {
+      const res = await apiRequest<{ data: Saved[] }>("/user/market-data/watchlist");
+      setSaved(res.data ?? []); setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load your watchlist."); }
+    finally { setLoadingSaved(false); }
+  }, []);
+  useEffect(() => { void loadSaved(); }, [loadSaved]);
+
+  async function remove(item: Saved) {
+    try {
+      await apiRequest(item.isCustom ? `/user/market-data/custom-instruments/${encodeURIComponent(item.id)}` : `/user/market-data/watchlist/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      setSaved((list) => list.filter((entry) => entry.id !== item.id));
+      onRemoved(item.symbol);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update your watchlist."); }
+  }
+
+  return <section className="finance-panel finance-watchlist-page" aria-label="Your watchlist">
+    <div className="finance-panel-header">
+      <div><span className="finance-kicker">PERSONAL TRACKING</span><h2>Your watchlist</h2></div>
+      <span className="finance-ticker-live"><i/> {updatedAt ? `Live · ${updatedAt.toLocaleTimeString()} · in ${selectedCurrency}` : "Connecting…"}</span>
+    </div>
+    {error && <p className="finance-chart-warning" role="alert">{error}</p>}
+    {saved.length ? <div className="finance-user-ticker-list" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 12, overflow: "visible" }}>
+      {saved.map((item) => {
+        const live = ticker.find((t) => t.id === item.id) ?? ticker.find((t) => t.symbol === item.symbol);
+        const price = live ? convert(live.lastPrice, live.priceUnit) : null;
+        const change = live?.percentChange24h ?? null;
+        const up = (change ?? 0) >= 0;
+        return <div className={`finance-user-ticker-card ${live && live.freshness !== "FRESH" ? "is-stale-card" : ""}`} key={item.id}>
+          <span className="finance-tk-top"><span className="finance-tk-name"><strong>{live?.name || item.name || item.symbol}</strong><small>{item.symbol}{live ? ` · ${live.kind === "PAIR" ? "Pair" : "Single"} · in ${price?.unit ?? selectedCurrency}` : ""}</small></span>
+            <span className={`finance-change ${change == null ? "" : up ? "is-up" : "is-down"}`}>{change == null ? "—" : <>{up ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}{`${up ? "+" : ""}${change.toFixed(2)}%`}</>}</span></span>
+          <span className="finance-tk-body"><b>{price?.value != null ? formatNumber(price.value) : loaded ? "No price" : "…"}</b><Spark points={live?.spark ?? []} up={up}/></span>
+          {live && live.freshness !== "FRESH" && <em className="finance-tk-flag">{live.freshness === "STALE" ? "Delayed price" : "No price yet"}</em>}
+          <span style={{ display: "flex", gap: 8, marginTop: 4 }}>
+            <button type="button" className="finance-outline-button" onClick={() => onSetAlert(item.symbol)}><Bell size={13}/> Set alert</button>
+            <button type="button" className="finance-outline-button" aria-label={`Remove ${item.symbol} from watchlist`} onClick={() => void remove(item)}><Star size={13} fill="currentColor"/> Remove</button>
+          </span>
+        </div>;
+      })}
+    </div> : <div className="finance-empty-watchlist"><BookmarkPlus size={21}/><p>{loadingSaved ? "Loading your watchlist…" : "Your watchlist is empty. Star an instrument in Overview → Explore markets."}</p></div>}
+    <button className="finance-side-action" type="button" onClick={onOpenOverview}>Open market overview <ArrowRight size={15}/></button>
+  </section>;
+}

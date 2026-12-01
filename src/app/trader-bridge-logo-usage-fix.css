@@ -1,0 +1,104 @@
+/* Trader Bridge focused polish: sidebar wordmark + compact brand mark + AI quota clarity. */
+html body .workspace.workspace-full > aside.workspace-sidebar > .sidebar-brand-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex: 0 0 56px !important;
+  min-height: 56px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 2px 9px !important;
+  padding: 0 2px 8px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
+  background: transparent !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar > .sidebar-brand-row > a.brand.trader-bridge-single-brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: calc(100% - 4px) !important;
+  min-width: 0 !important;
+  height: 46px !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(148, 163, 184, .24) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar > .sidebar-brand-row .trader-bridge-single-logo {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 36px !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+/* The collapsed rail shows the mark only, not a tiny unreadable wordmark. */
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row {
+  justify-content: center !important;
+  flex-basis: 48px !important;
+  min-height: 48px !important;
+  margin: 0 0 8px !important;
+  padding: 0 0 7px !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row > a.brand.trader-bridge-single-brand {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row .trader-bridge-single-logo {
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: none !important;
+  height: 38px !important;
+  object-fit: cover !important;
+  object-position: left center !important;
+}
+
+/* On a mobile drawer, the panel opens fully even if its desktop rail is collapsed. */
+@media (max-width: 760px) {
+  html body .workspace.workspace-full > aside.workspace-sidebar.mobile-open > .sidebar-brand-row > a.brand.trader-bridge-single-brand {
+    max-width: calc(100% - 46px) !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed.mobile-open > .sidebar-brand-row > a.brand.trader-bridge-single-brand {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 46px) !important;
+    height: 46px !important;
+    padding: 4px 8px !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed.mobile-open > .sidebar-brand-row .trader-bridge-single-logo {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+  }
+}
+
+/* Readable usage semantics: a request consumes one analysis, and remaining is explicit. */
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-pill {
+  gap: 5px !important;
+  padding: 5px 10px !important;
+  font-size: 10px !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-pill strong {
+  font-variant-numeric: tabular-nums !important;
+}

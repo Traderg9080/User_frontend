@@ -1,0 +1,163 @@
+/* Trader Bridge V15 — Global dashboard semantic market colors.
+   Applies only inside .workspace.workspace-full, so public pages are untouched.
+   Green = positive/profit, red = negative/loss, amber = risk/warning, gray = neutral. */
+
+/* Theme-aware semantic tokens. */
+html[data-theme="dark"] body .workspace.workspace-full {
+  --twai-market-positive: #32d583;
+  --twai-market-negative: #ff647a;
+  --twai-market-warning: #f3b85b;
+  --twai-market-neutral: #d1d5db;
+  --twai-market-muted: #a3a3a3;
+  --finance-up: #32d583;
+  --finance-down: #ff647a;
+  --px-green: #32d583;
+  --px-red: #ff647a;
+  --analysis-positive: #32d583;
+  --analysis-negative: #ff647a;
+  --analysis-warning: #f3b85b;
+}
+html[data-theme="light"] body .workspace.workspace-full {
+  --twai-market-positive: #15803d;
+  --twai-market-negative: #dc2626;
+  --twai-market-warning: #a16207;
+  --twai-market-neutral: #404040;
+  --twai-market-muted: #737373;
+  --finance-up: #15803d;
+  --finance-down: #dc2626;
+  --px-green: #15803d;
+  --px-red: #dc2626;
+  --analysis-positive: #15803d;
+  --analysis-negative: #dc2626;
+  --analysis-warning: #a16207;
+}
+
+/* Positive movement, gains, winners, bullish sentiment and profitable results. */
+html[data-theme] body .workspace.workspace-full :is(
+  .positive,
+  .tool-pos,
+  .finance-change.is-up,
+  .finance-chart-stats b.is-up,
+  .cal-actual.is-better,
+  .news-badge.is-bullish,
+  .tool-pill.is-good,
+  .finance-overview .finance-ticker-live
+) {
+  color: var(--twai-market-positive) !important;
+  -webkit-text-fill-color: var(--twai-market-positive) !important;
+}
+html[data-theme] body .workspace.workspace-full .intel-live :is(em, span, b, strong).is-up {
+  color: var(--twai-market-positive) !important;
+  -webkit-text-fill-color: var(--twai-market-positive) !important;
+}
+html[data-theme] body .workspace.workspace-full .tool-stat.is-good b,
+html[data-theme] body .workspace.workspace-full .tool-flag.is-good {
+  color: var(--twai-market-positive) !important;
+  -webkit-text-fill-color: var(--twai-market-positive) !important;
+}
+
+/* Negative movement, losses, drawdowns, losers, bearish sentiment and errors. */
+html[data-theme] body .workspace.workspace-full :is(
+  .negative,
+  .tool-neg,
+  .finance-change.is-down,
+  .finance-chart-stats b.is-down,
+  .cal-actual.is-worse,
+  .news-badge.is-bearish,
+  .tool-pill.is-bad,
+  .news-error,
+  .form-error,
+  .intelligence-risk-error
+) {
+  color: var(--twai-market-negative) !important;
+  -webkit-text-fill-color: var(--twai-market-negative) !important;
+}
+html[data-theme] body .workspace.workspace-full .intel-live :is(em, span, b, strong).is-down {
+  color: var(--twai-market-negative) !important;
+  -webkit-text-fill-color: var(--twai-market-negative) !important;
+}
+html[data-theme] body .workspace.workspace-full .tool-stat.is-bad b,
+html[data-theme] body .workspace.workspace-full .tool-flag.is-bad,
+html[data-theme] body .workspace.workspace-full .cal-live .news-error,
+html[data-theme] body .workspace.workspace-full .intel-live .news-error {
+  color: var(--twai-market-negative) !important;
+  -webkit-text-fill-color: var(--twai-market-negative) !important;
+}
+
+/* Risk and caution states. */
+html[data-theme] body .workspace.workspace-full :is(.tool-pill.is-warn, .tool-stat.is-warn b, .tool-flag.is-warn, .finance-tk-flag, .finance-chart-warning, .cal-impact.is-high) {
+  color: var(--twai-market-warning) !important;
+  -webkit-text-fill-color: var(--twai-market-warning) !important;
+}
+
+/* Give semantic chips a restrained tint without changing the dashboard's black surfaces. */
+html[data-theme] body .workspace.workspace-full .news-badge.is-bullish,
+html[data-theme] body .workspace.workspace-full .tool-pill.is-good {
+  background: color-mix(in srgb, var(--twai-market-positive) 11%, transparent) !important;
+  border-color: color-mix(in srgb, var(--twai-market-positive) 38%, transparent) !important;
+}
+html[data-theme] body .workspace.workspace-full .news-badge.is-bearish,
+html[data-theme] body .workspace.workspace-full .tool-pill.is-bad {
+  background: color-mix(in srgb, var(--twai-market-negative) 11%, transparent) !important;
+  border-color: color-mix(in srgb, var(--twai-market-negative) 38%, transparent) !important;
+}
+html[data-theme] body .workspace.workspace-full .tool-pill.is-warn {
+  background: color-mix(in srgb, var(--twai-market-warning) 11%, transparent) !important;
+  border-color: color-mix(in srgb, var(--twai-market-warning) 38%, transparent) !important;
+}
+html[data-theme] body .workspace.workspace-full .tool-stat.is-good { border-color: color-mix(in srgb, var(--twai-market-positive) 28%, var(--finance-border)) !important; }
+html[data-theme] body .workspace.workspace-full .tool-stat.is-bad { border-color: color-mix(in srgb, var(--twai-market-negative) 28%, var(--finance-border)) !important; }
+html[data-theme] body .workspace.workspace-full .tool-stat.is-warn { border-color: color-mix(in srgb, var(--twai-market-warning) 28%, var(--finance-border)) !important; }
+html[data-theme] body .workspace.workspace-full .tool-flag.is-good { border-color: color-mix(in srgb, var(--twai-market-positive) 38%, transparent) !important; }
+html[data-theme] body .workspace.workspace-full .tool-flag.is-bad { border-color: color-mix(in srgb, var(--twai-market-negative) 38%, transparent) !important; }
+html[data-theme] body .workspace.workspace-full .tool-flag.is-warn { border-color: color-mix(in srgb, var(--twai-market-warning) 38%, transparent) !important; }
+
+/* Status dots and sentiment bars follow the same palette. */
+html[data-theme] body .workspace.workspace-full .tool-flag.is-good i { background: var(--twai-market-positive) !important; }
+html[data-theme] body .workspace.workspace-full .tool-flag.is-bad i { background: var(--twai-market-negative) !important; }
+html[data-theme] body .workspace.workspace-full .tool-flag.is-warn i { background: var(--twai-market-warning) !important; }
+html[data-theme] body .workspace.workspace-full .finance-ticker-live i { background: var(--twai-market-positive) !important; }
+html[data-theme] body .workspace.workspace-full .news-pulse-bar > i:first-child { background: var(--twai-market-positive) !important; }
+html[data-theme] body .workspace.workspace-full .news-pulse-bar > i:last-child { background: var(--twai-market-negative) !important; }
+html[data-theme] body .workspace.workspace-full .finance-sentiment-bars > i { background: var(--twai-market-positive) !important; }
+html[data-theme] body .workspace.workspace-full .finance-sentiment-bars > i:nth-child(4n) { background: var(--twai-market-negative) !important; }
+
+/* SVG market curves and equity lines: normalize legacy green/red literals throughout the dashboard. */
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#42ad98"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#47b89c"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#2e9e87"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#3fbf6f"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#32d583"] {
+  stroke: var(--twai-market-positive) !important;
+}
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#d47c80"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#d57a7d"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#ff647a"],
+html[data-theme] body .workspace.workspace-full svg :is(path, line, polyline, circle)[stroke="#f06a6a"] {
+  stroke: var(--twai-market-negative) !important;
+}
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#42ad98"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#47b89c"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#3fbf6f"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#32d583"] {
+  fill: var(--twai-market-positive) !important;
+}
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#d47c80"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#d57a7d"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#ff647a"],
+html[data-theme] body .workspace.workspace-full svg :is(path, polygon, circle)[fill="#f06a6a"] {
+  fill: var(--twai-market-negative) !important;
+}
+
+/* Legend swatches can be inline-styled by JSX; keep their original meaning but normalize shades. */
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#42ad98"],
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#3fbf6f"],
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#32d583"] { background: var(--twai-market-positive) !important; }
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#d47c80"],
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#ff647a"] { background: var(--twai-market-negative) !important; }
+html[data-theme] body .workspace.workspace-full .tool-legend i[style*="#e0a145"] { background: var(--twai-market-warning) !important; }
+
+/* Numerals stay aligned and easy to compare across cards, tables and quotes. */
+html[data-theme] body .workspace.workspace-full :is(.finance-change, .finance-large-quote, .finance-table-price, .finance-watchlist-number strong, .intel-price b, .intel-leg-price, .tool-stat b, .cal-val, .cal-actual) {
+  font-variant-numeric: tabular-nums;
+}

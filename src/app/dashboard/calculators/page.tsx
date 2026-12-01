@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Calculators from "@/components/dashboard/calculators/Calculators";
 
 export const metadata: Metadata = {
-  title: "Calculators | Trader World AI",
-  description: "Your Trader World AI calculators workspace.",
+  title: "Calculators | Trader Bridge",
+  description: "Your Trader Bridge calculators workspace.",
 };
 
 export default function CalculatorsRoute() {

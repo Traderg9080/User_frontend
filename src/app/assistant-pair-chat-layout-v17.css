@@ -1,0 +1,97 @@
+/*
+ * Trader Bridge — AI Assistant pair-chart alignment V17
+ * Keeps the pair chart in normal document flow and aligns it with the
+ * conversation and composer reading column. Scoped only to AI Assistant.
+ */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  gap: 12px !important;
+}
+
+/* The exchange-rate chart is a sibling of the transcript. Keep it in flow,
+   centred, and the same measure as the messages/composer. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-pair-chart-block {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  margin: 0 auto 2px !important;
+  box-sizing: border-box !important;
+  z-index: 0 !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-block .fx-pair-rate-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: clamp(12px, 1.5vw, 18px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep transcript, assistant text and composer on the same centred column. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript {
+  display: block !important;
+  position: relative !important;
+  flex: 1 1 auto !important;
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  min-height: 180px !important;
+  max-height: min(52vh, 520px) !important;
+  margin: 0 auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript > .messages {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Composer remains below the transcript and uses the exact same width. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer {
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-block .fx-pair-rate-svg {
+  height: clamp(190px, 23vw, 280px) !important;
+}
+
+/* Mobile: allow the whole reading column to fill the available width. */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-block,
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript,
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript {
+    min-height: 160px !important;
+    max-height: min(48vh, 440px) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-block .fx-pair-rate-svg {
+    height: 210px !important;
+  }
+}

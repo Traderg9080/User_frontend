@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Journal from "@/components/dashboard/journal/Journal";
 
 export const metadata: Metadata = {
-  title: "Journal | Trader World AI",
-  description: "Your Trader World AI journal workspace.",
+  title: "Journal | Trader Bridge",
+  description: "Your Trader Bridge journal workspace.",
 };
 
 export default function JournalRoute() {

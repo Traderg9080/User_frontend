@@ -1,0 +1,56 @@
+/* Trader Bridge — Markets dropdown stacking fix V9.
+   Elevate the Intelligence / Discovery sub-navigation above page content.
+   Keep the workspace topbar flyouts above this layer. */
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav {
+  position: relative !important;
+  z-index: 180 !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  flex: 0 0 auto !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .workspace-subnav-capsule,
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-switchers,
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-dropdown {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-dropdown {
+  z-index: 181 !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-dropdown:has(.subnav-group-trigger.is-open) {
+  z-index: 182 !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-menu {
+  position: absolute !important;
+  z-index: 1000 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* The following page content must paint below the open sub-navigation menu. */
+html body .workspace.workspace-full > .workspace-body > .workspace-main {
+  position: relative !important;
+  z-index: 0 !important;
+}
+
+/* Preserve the existing higher stacking order for topbar flyouts. */
+html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar {
+  position: relative !important;
+  z-index: 2147483000 !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 760px) {
+  html body .workspace.workspace-full > .workspace-body > .workspace-subnav {
+    z-index: 180 !important;
+  }
+  html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-menu {
+    max-width: calc(100vw - 24px) !important;
+  }
+}

@@ -1,0 +1,382 @@
+/*
+ * Trader Bridge — Public + Auth Contrast Repair V4
+ * Loaded after all existing theme stylesheets. Dark-mode only; light mode is untouched.
+ * Fixes: boxed Sign In link, low-contrast primary buttons, landing footer actions,
+ * and login/register field and button contrast.
+ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --twai-public-bg: #000000;
+  --twai-public-card: #0a0a0a;
+  --twai-public-raised: #141414;
+  --twai-public-text: #ffffff;
+  --twai-public-sub: #bdbdbd;
+  --twai-public-muted: #8c8c8c;
+  --twai-public-border: #292929;
+  --twai-public-action-bg: #ffffff;
+  --twai-public-action-text: #050505;
+}
+
+/* Keep the public canvas consistently black on the landing and auth routes. */
+html[data-theme="dark"] body:has(.site-header),
+html[data-theme="dark"] body:has(.ai-landing),
+html[data-theme="dark"] body:has(.auth-page) {
+  color: var(--twai-public-text) !important;
+  background: var(--twai-public-bg) !important;
+  background-image: none !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body:has(.ai-landing) .ai-landing,
+html[data-theme="dark"] body:has(.auth-page) .auth-page {
+  color: var(--twai-public-text) !important;
+  background: var(--twai-public-bg) !important;
+  background-image: none !important;
+}
+
+/* Shared navbar. Sign In is intentionally plain text, not a bordered button. */
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header {
+  background: #000000 !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header > .nav-shell {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .signin-button,
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .signin-button[aria-current="page"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 36px !important;
+  padding: 0 4px !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .signin-button:hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  border: 0 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .desktop-nav a,
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .brand {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .desktop-nav a:hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Every public primary action uses white fill + dark text/icons in dark mode. */
+html[data-theme="dark"] body:has(.site-header) :is(
+  .site-header .nav-cta,
+  .site-header .button-primary,
+  .ai-landing .button-primary,
+  .ai-landing .ai-get-started,
+  .ai-landing .ai-send,
+  .ai-landing .ai-pricing-button,
+  .auth-page .button-primary,
+  .auth-page .auth-submit,
+  .auth-page button[type="submit"],
+  .twai-contact-page .twai-contact-submit
+) {
+  color: #050505 !important;
+  -webkit-text-fill-color: #050505 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+
+html[data-theme="dark"] body:has(.site-header) :is(
+  .site-header .nav-cta,
+  .site-header .button-primary,
+  .ai-landing .button-primary,
+  .ai-landing .ai-get-started,
+  .ai-landing .ai-send,
+  .ai-landing .ai-pricing-button,
+  .auth-page .button-primary,
+  .auth-page .auth-submit,
+  .auth-page button[type="submit"],
+  .twai-contact-page .twai-contact-submit
+) :is(span, strong, b, svg) {
+  color: #050505 !important;
+  -webkit-text-fill-color: #050505 !important;
+  stroke: #050505 !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) :is(
+  .site-header .nav-cta:hover,
+  .site-header .button-primary:hover,
+  .ai-landing .ai-get-started:hover,
+  .ai-landing .ai-send:hover:not(:disabled),
+  .ai-landing .ai-pricing-button:hover,
+  .auth-page .auth-submit:hover,
+  .auth-page button[type="submit"]:hover,
+  .twai-contact-page .twai-contact-submit:hover
+) {
+  color: #050505 !important;
+  -webkit-text-fill-color: #050505 !important;
+  background: #e9e9e9 !important;
+  background-image: none !important;
+  border-color: #e9e9e9 !important;
+}
+
+/* Landing page: prompt tools and suggestion chips stay dark with readable text. */
+html[data-theme="dark"] body .ai-landing :is(.ai-attach, .ai-suggestions button) {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  background: #0b0b0b !important;
+  background-image: none !important;
+  border: 1px solid #303030 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .ai-landing :is(.ai-attach, .ai-suggestions button) :is(span, svg) {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  stroke: currentColor !important;
+}
+
+html[data-theme="dark"] body .ai-landing :is(.ai-attach, .ai-suggestions button):hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #171717 !important;
+  border-color: #505050 !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-pricing-section {
+  color: #ffffff !important;
+  background: #050505 !important;
+  border-top-color: #242424 !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-pricing-section :is(h2, p) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-pricing-section p,
+html[data-theme="dark"] body .ai-landing .ai-pricing-section .ai-overline {
+  color: #bdbdbd !important;
+  -webkit-text-fill-color: #bdbdbd !important;
+}
+
+/* Browse tools is a text link, not a second boxed button. */
+html[data-theme="dark"] body .ai-landing .ai-pricing-section .ai-pricing-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 8px 0 !important;
+  color: #dedede !important;
+  -webkit-text-fill-color: #dedede !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-pricing-section .ai-pricing-link:hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-footer {
+  color: #a3a3a3 !important;
+  background: #000000 !important;
+  border-top: 1px solid #202020 !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-footer a {
+  color: #dedede !important;
+  -webkit-text-fill-color: #dedede !important;
+}
+
+/* All landing prompt fields retain dark fill and light text on focus/autofill. */
+html[data-theme="dark"] body .ai-landing :is(input, textarea, select),
+html[data-theme="dark"] body .ai-landing :is(input, textarea, select):focus {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  background: #111111 !important;
+  background-image: none !important;
+  border-color: #383838 !important;
+  box-shadow: none !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body .ai-landing :is(input, textarea, select)::placeholder {
+  color: #929292 !important;
+  -webkit-text-fill-color: #929292 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .ai-landing input:-webkit-autofill,
+html[data-theme="dark"] body .ai-landing input:-webkit-autofill:hover,
+html[data-theme="dark"] body .ai-landing input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #111111 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+
+/* Login, registration and reset: readable labels, fields, links and actions. */
+html[data-theme="dark"] body .auth-page :is(.auth-story h1, .auth-story h1 span, .auth-card h2, .auth-card label, .auth-card strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-story p, .auth-card-head > p:last-child, .auth-trust, .auth-security-float small, .auth-footer) {
+  color: #bdbdbd !important;
+  -webkit-text-fill-color: #bdbdbd !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-card {
+  color: #ffffff !important;
+  background: #0a0a0a !important;
+  background-image: none !important;
+  border: 1px solid #292929 !important;
+  box-shadow: 0 22px 60px rgba(0,0,0,.4) !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-form :is(input:not([type="checkbox"]), select, textarea),
+html[data-theme="dark"] body .auth-page .auth-form :is(input:not([type="checkbox"]), select, textarea):focus {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  background: #111111 !important;
+  background-image: none !important;
+  border: 1px solid #383838 !important;
+  box-shadow: none !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body .auth-page .auth-form :is(input, textarea)::placeholder {
+  color: #929292 !important;
+  -webkit-text-fill-color: #929292 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-form input:-webkit-autofill,
+html[data-theme="dark"] body .auth-page .auth-form input:-webkit-autofill:hover,
+html[data-theme="dark"] body .auth-page .auth-form input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #111111 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-password button, .auth-forgot button, .auth-switch button) {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  background: #141414 !important;
+  background-image: none !important;
+  border: 1px solid #303030 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-password button, .auth-forgot button, .auth-switch button) svg {
+  color: #f5f5f5 !important;
+  stroke: #f5f5f5 !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-forgot button, .auth-switch button) {
+  background: transparent !important;
+  border: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-icon, .auth-security-float-icon) {
+  color: #050505 !important;
+  background: #ffffff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-icon, .auth-security-float-icon) svg {
+  color: #050505 !important;
+  stroke: #050505 !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-submit, button[type="submit"]) {
+  color: #050505 !important;
+  -webkit-text-fill-color: #050505 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(.auth-submit, button[type="submit"]) svg {
+  color: #050505 !important;
+  stroke: #050505 !important;
+}
+
+html[data-theme="dark"] body .auth-page :is(a, .auth-switch, .auth-forgot) {
+  color: #dedede !important;
+  -webkit-text-fill-color: #dedede !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-error {
+  color: #ff9b9b !important;
+  -webkit-text-fill-color: #ff9b9b !important;
+}
+
+html[data-theme="dark"] body .auth-page input[type="checkbox"] {
+  accent-color: #ffffff !important;
+}
+
+/* Visible keyboard focus, without drawing a permanent box around Sign In. */
+html[data-theme="dark"] body:has(.site-header) :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #bdbdbd !important;
+  outline-offset: 3px !important;
+}
+
+html[data-theme="dark"] body:has(.site-header) .site-header .signin-button:not(:focus-visible) {
+  outline: 0 !important;
+}
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] body:has(.site-header) .site-header.twai-shared-site-header .nav-shell .signin-button {
+    min-height: 34px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] body:has(.site-header) :is(.site-header, .ai-landing, .auth-page) *,
+  html[data-theme="dark"] body:has(.site-header) :is(.site-header, .ai-landing, .auth-page) *::before,
+  html[data-theme="dark"] body:has(.site-header) :is(.site-header, .ai-landing, .auth-page) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

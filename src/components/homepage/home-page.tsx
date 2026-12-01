@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import {
   ArrowRight,
@@ -32,7 +33,7 @@ import {
   RiskCalculator,
   ToolDirectory,
 } from "../research-tools";
-import { Faq, PackageBuilder, Pricing } from "../pricing";
+import { Faq, Pricing } from "../pricing";
 import { ToolIcon } from "../tool-icon";
 
 const profileSchema = z.object({
@@ -41,9 +42,9 @@ const profileSchema = z.object({
     .trim()
     .min(2, "Please enter at least 2 characters.")
     .max(60, "Use 60 characters or fewer."),
-  email: z.email("Please enter a valid email address."),
+  email: z.string().email("Please enter a valid email address."),
   consent: z.literal(true, {
-    error: "Please confirm that you understand this is a demo.",
+    message: "Please confirm that you understand this is a demo.",
   }),
 });
 type FormErrors = Partial<
@@ -59,13 +60,14 @@ type Dialog =
   | "tool"
   | null;
 export function HomePage() {
+  const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null),
     [toolsMenu, setToolsMenu] = useState(false),
     [errors, setErrors] = useState<FormErrors>({}),
     [success, setSuccess] = useState(false),
     [active, setActive] = useState("#home"),
     [selection, setSelection] = useState({
-      plan: "Starter",
+      plan: "Free",
       price: 19,
       period: "month",
     }),
@@ -145,11 +147,10 @@ export function HomePage() {
     };
   }, []);
   const close = () => setDialog(null);
-  function choose(plan = "Starter", price = 19, period = "month") {
-    setSelection({ plan, price, period });
-    setErrors({});
-    setSuccess(false);
-    setDialog("signup");
+  function choose(plan: string, _price: number, _period: string, planId: string) {
+    if (!planId) return;
+    const query = new URLSearchParams({ planId, plan });
+    router.push(`/register?${query.toString()}`);
   }
   function legal(kind: Dialog) {
     setSuccess(false);
@@ -209,7 +210,7 @@ export function HomePage() {
         ?.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    if (name === "Ask Trader World AI") {
+    if (name === "Ask Trader Bridge") {
       document
         .querySelector("#assistant")
         ?.scrollIntoView({ behavior: "smooth" });
@@ -351,7 +352,6 @@ export function HomePage() {
           </div>
         </section>
         <Pricing onChoose={choose} />
-        <PackageBuilder onChoose={choose} />
         <Faq />
       </main>
       <footer className="footer">
@@ -402,7 +402,7 @@ export function HomePage() {
           </div>
           <div className="footer-bottom">
             <span>
-              © {site.copyrightYear} Trader World AI. All rights reserved.
+              © {site.copyrightYear} Trader Bridge. All rights reserved.
             </span>
             <span>SIMULATED DATA · DEMO EXPERIENCE</span>
           </div>
@@ -625,7 +625,7 @@ function ContactForm() {
     const f = new FormData(e.currentTarget);
     const parsed = z
       .object({
-        email: z.email(),
+        email: z.string().email(),
         message: z.string().trim().min(10).max(3000),
       })
       .safeParse({ email: f.get("email"), message: f.get("message") });

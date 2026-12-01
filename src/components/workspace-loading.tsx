@@ -12,7 +12,7 @@ export function WorkspaceLoadingScreen({
       className="twai-loading-screen"
       role="status"
       aria-live="polite"
-      aria-label="Loading Trader World AI workspace"
+      aria-label="Loading Trader Bridge workspace"
     >
       <div className="twai-loading-atmosphere" aria-hidden="true">
         <span className="twai-loading-orb twai-loading-orb-a" />
@@ -40,7 +40,7 @@ export function WorkspaceLoadingScreen({
         </div>
 
         <div className="twai-loading-copy">
-          <span className="twai-loading-eyebrow">TRADER WORLD AI</span>
+          <span className="twai-loading-eyebrow">TRADER BRIDGE</span>
           <h1>{message}</h1>
           <p>Connecting your dashboard, market insights and research tools.</p>
         </div>

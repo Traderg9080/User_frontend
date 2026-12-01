@@ -1,0 +1,52 @@
+/* Rounded page bar under the top navigation (colour tokens come from the active theme) */
+.workspace-subnav { flex:0 0 auto; padding:12px 30px 4px; min-width:0; position:relative; z-index:2; }
+.workspace-subnav-capsule {
+  display:flex; align-items:center; gap:10px; min-width:0; max-width:100%;
+  padding:6px; border-radius:999px;
+  background:var(--finance-card,#fff); border:1px solid var(--finance-border,#e5e5e5);
+  box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+.subnav-category { display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; height:36px; padding:0 14px 0 12px; border-radius:999px; background:var(--finance-text,#0a0a0a); color:var(--finance-canvas,#fff); font-size:12px; font-weight:700; letter-spacing:-.01em; }
+.subnav-category b { display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:var(--finance-canvas,#fff); color:var(--finance-text,#0a0a0a); font-size:10px; font-weight:700; }
+.subnav-divider { flex:0 0 1px; align-self:center; width:1px; height:20px; background:var(--finance-border,#e5e5e5); }
+.subnav-scroll { display:flex; align-items:center; gap:4px; flex:1 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -ms-overflow-style:none; scroll-snap-type:x proximity; }
+.subnav-scroll::-webkit-scrollbar { display:none; }
+.subnav-group { display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+.subnav-group-label { font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--finance-muted,#737373); font-weight:700; padding:0 6px 0 4px; white-space:nowrap; }
+.subnav-scroll button {
+  display:inline-flex; align-items:center; gap:7px; flex:0 0 auto; height:36px; padding:0 14px; border-radius:999px; scroll-snap-align:center;
+  background:transparent; border:1px solid transparent; color:var(--finance-subtle,#525252); font:inherit; font-size:12px; font-weight:600; white-space:nowrap; cursor:pointer;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.subnav-scroll button:hover { background:var(--finance-accent-soft,rgba(0,0,0,.06)); color:var(--finance-text,#0a0a0a); }
+.subnav-scroll button.is-active { background:var(--finance-card-raised,#f5f5f5); color:var(--finance-text,#0a0a0a); border-color:var(--finance-text,#0a0a0a); }
+.subnav-scroll button svg { flex:0 0 15px; }
+.subnav-category-select { display:none; }
+.subnav-category-select select { height:36px; border-radius:999px; padding:0 12px; font-size:12px; font-weight:700; background:var(--finance-text,#0a0a0a); color:var(--finance-canvas,#fff); border:0; }
+@media (max-width:1100px) { .workspace-subnav { padding:10px 15px 2px; } }
+@media (max-width:720px) {
+  .subnav-category { display:none; }
+  .subnav-category-select { display:block; flex:0 0 auto; }
+  .subnav-capsule-divider { display:none; }
+}
+
+.subnav-arrow { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:50%; border:1px solid var(--finance-border,#e5e5e5); background:var(--finance-card,#fff); color:var(--finance-text,#0a0a0a); cursor:pointer; }
+.subnav-arrow:hover { background:var(--finance-card-raised,#f5f5f5); }
+.subnav-scroll.has-more-right { -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent); }
+.subnav-scroll.has-more-left { -webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent); mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent); }
+.subnav-scroll.has-more-left.has-more-right { -webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent); mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent); }
+
+/* Subscription-locked pages remain visible in the menu and open the upgrade prompt. */
+.subnav-scroll button.is-locked,
+.subnav-group-menu button.is-locked {
+  opacity: .48;
+  filter: saturate(.35);
+}
+.subnav-scroll button.is-locked:hover,
+.subnav-group-menu button.is-locked:hover {
+  opacity: .8;
+}
+.subnav-scroll button.is-locked > svg:last-child,
+.subnav-group-menu button.is-locked > svg:last-child {
+  opacity: .9;
+}

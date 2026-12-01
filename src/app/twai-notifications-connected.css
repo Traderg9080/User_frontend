@@ -1,0 +1,44 @@
+/* Persistent notification popover: responsive, readable in both dashboard themes. */
+.workspace-full .notification-popover {
+  display: flex;
+  flex-direction: column;
+  max-height: min(72vh, 620px);
+}
+.workspace-full .notification-popover .popover-heading { flex: 0 0 auto; }
+.workspace-full .notification-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.workspace-full .notification-popover .notification-entry {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 11px;
+  padding: 13px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--dash-border, rgba(231,230,241,.7));
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, opacity .16s ease;
+}
+.workspace-full .notification-popover .notification-entry:hover { background: rgba(119,97,216,.07); }
+.workspace-full .notification-popover .notification-entry.is-read { opacity: .68; }
+.workspace-full .notification-entry-copy { display: block; min-width: 0; flex: 1 1 auto; }
+.workspace-full .notification-entry-copy strong { display: block; padding-right: 10px; }
+.workspace-full .notification-entry-message { display: block; margin-top: 4px; font-size: 11px; line-height: 1.5; color: var(--dash-sub, #85859d); overflow-wrap: anywhere; }
+.workspace-full .notification-entry-copy small { display: block; margin-top: 6px; }
+.workspace-full .notification-unread-indicator { flex: 0 0 auto; width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: #3b82f6; }
+.workspace-full .notification-count-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+  display: grid; place-items: center; border: 2px solid var(--dash-panel, #0b0d10); border-radius: 999px;
+  background: #e34e65; color: #fff; font-size: 9px; line-height: 1; font-weight: 800;
+}
+.workspace-full .notification-state { display: grid; gap: 6px; padding: 24px 18px; text-align: center; }
+.workspace-full .notification-state strong { color: var(--dash-ink, #fff); font-size: 13px; }
+.workspace-full .notification-state span { color: var(--dash-sub, #85859d); font-size: 11px; line-height: 1.5; }
+.workspace-full .notification-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; color: #dc6878; font-size: 11px; }
+.workspace-full .notification-error button { flex: 0 0 auto; background: transparent; color: inherit; font-weight: 750; cursor: pointer; }
+.workspace-full .popover-text-action:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .workspace-full .notification-popover { max-height: min(72vh, 560px); }
+}

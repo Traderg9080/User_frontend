@@ -5,17 +5,30 @@ import Link from "next/link";
 import { ArrowUpRight, ChartCandlestick, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({
+  compact = false,
+  publicNav = false,
+}: {
+  compact?: boolean;
+  publicNav?: boolean;
+}) {
+  const logoSrc = publicNav
+    ? "/trader-bridge-logo-transparent.png"
+    : compact
+      ? "/trader-bridge-icon.png"
+      : "/trader-bridge-logo.png";
+
   return (
-    <Link className="brand" href="/" aria-label="Trader World AI home">
-      <span className="brand-icon">
-        <ChartCandlestick size={21} strokeWidth={2.4} />
-      </span>
-      {!compact && (
-        <span>
-          Trader World<span className="brand-ai">AI</span>
-        </span>
-      )}
+    <Link
+      className={`brand trader-bridge-single-brand${compact ? " is-compact" : ""}${publicNav ? " trader-bridge-public-brand" : ""}`}
+      href="/"
+      aria-label="Trader Bridge home"
+    >
+      <img
+        src={logoSrc}
+        alt="Trader Bridge"
+        className="trader-bridge-single-logo"
+      />
     </Link>
   );
 }

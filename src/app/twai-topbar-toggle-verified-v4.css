@@ -1,0 +1,151 @@
+/* Trader Bridge — verified dashboard topbar hide/show control.
+   Root-cause repair for the supplied 2026-11-29 frontend source:
+   - premium-dashboard.css hid the control and forced the collapsed bar visible;
+   - twai-overlay-fix-v13.css placed the header at z-index 2147483000;
+   - older toggle CSS used the exact same z-index, and the header was later in the DOM.
+   V4 removes the legacy conflict, puts the button after the header in JSX, and gives
+   the button a higher stacking level so the restore control remains reachable. */
+
+@media (min-width: 761px) {
+  html body .workspace.workspace-full > .workspace-body {
+    position: relative !important;
+    min-width: 0 !important;
+  }
+
+  /* Normal topbar state. Keep an empty control lane at the far right. */
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar:not(.is-slide-hidden) {
+    position: relative !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    flex: 0 0 64px !important;
+    width: 100% !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    padding-right: 62px !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+
+  /* Hidden state: remove the header from layout and interaction. */
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    position: relative !important;
+    z-index: 1 !important;
+    display: flex !important;
+    flex: 0 0 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-100%) !important;
+    box-shadow: none !important;
+  }
+
+  /* The toggle is deliberately above the header stacking context.
+     2147483647 is greater than the header's 2147483000 layer. */
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle {
+    position: absolute !important;
+    z-index: 2147483647 !important;
+    top: 14px !important;
+    right: 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex: 0 0 36px !important;
+    color: #f1f1f1 !important;
+    -webkit-text-fill-color: #f1f1f1 !important;
+    background: rgba(18, 18, 18, .98) !important;
+    background-image: none !important;
+    border: 1px solid #393939 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.045) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    transform: none !important;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle:hover {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: #242424 !important;
+    border-color: #5a5a5a !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle:focus-visible {
+    outline: 2px solid #a3a3a3 !important;
+    outline-offset: 3px !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle:active {
+    transform: translateY(0) scale(.97) !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden ~ .workspace-subnav {
+    padding-top: 14px !important;
+    padding-right: 64px !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden ~ .workspace-main {
+    margin-top: 0 !important;
+  }
+}
+
+/* Mobile keeps its compact navigation header and hamburger; desktop toggle is not used. */
+@media (max-width: 760px) {
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle {
+    display: none !important;
+  }
+
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar,
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 56px !important;
+    width: 100% !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    margin: 0 0 8px !important;
+    padding: 0 10px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle,
+  html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar {
+    transition: none !important;
+  }
+}

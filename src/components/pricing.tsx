@@ -1,187 +1,247 @@
 "use client";
-import { useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Crown, Package, Plus } from "lucide-react";
-import { pageCopy, faqs, modules, plans } from "@/data";
+import { Check, Crown, Plus } from "lucide-react";
+import { pageCopy, faqs } from "@/data";
+import { apiRequest } from "@/services/api-client";
 import { Heading } from "./discovery";
 import { Reveal } from "./ui";
-import { ToolIcon } from "./tool-icon";
+
+type PublicPlan = {
+  id: string;
+  name: string;
+  tier?: string;
+  description?: string | null;
+  price: number;
+  currency: string;
+  durationDays: number;
+  trialDays?: number;
+  credits?: number;
+  modules?: string[];
+  features?: string[];
+  featured?: boolean;
+  badgeText?: string | null;
+  badgeColor?: string | null;
+  accentColor?: string | null;
+  compareAtPrice?: number | null;
+  customCategory?: string | null;
+  highlightText?: string | null;
+  ctaLabel?: string | null;
+  enabled?: boolean;
+};
+
+type PublicPlansResponse = { plans?: PublicPlan[] };
+
+function humanizeModule(value: string) {
+  return value
+    .replace(/[._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatPrice(price: number, currency: string) {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currency || "USD",
+      maximumFractionDigits: price % 1 === 0 ? 0 : 2,
+    }).format(price);
+  } catch {
+    return `${currency || "USD"} ${price.toFixed(2)}`;
+  }
+}
+
+function formatDuration(days: number) {
+  if (days === 365) return "year";
+  if (days === 30) return "month";
+  if (days === 1) return "day";
+  return `${days} days`;
+}
+
+function normalizePlanName(value?: string | null) {
+  return (value ?? "")
+    .trim()
+    .replace(/\\s+plan$/i, "")
+    .replace(/\\s+/g, " ")
+    .toLocaleLowerCase();
+}
+
 export function Pricing({
   onChoose,
+  currentPlanId,
+  currentPlanName,
+  hasActiveSubscription = false,
 }: {
-  onChoose: (plan: string, price: number, period: string) => void;
+  onChoose: (plan: string, price: number, period: string, planId: string) => void;
+  /** Exact active plan id returned by the authenticated subscription-access API. */
+  currentPlanId?: string | null;
+  /** Name fallback for older API responses that do not include a plan id. */
+  currentPlanName?: string | null;
+  hasActiveSubscription?: boolean;
 }) {
-  const [annual, setAnnual] = useState(false);
+  const [plans, setPlans] = useState<PublicPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+
+    apiRequest<PublicPlansResponse>("/public/subscriptions/plans")
+      .then((response) => {
+        if (!active) return;
+        const activePlans = Array.isArray(response?.plans)
+          ? response.plans.filter(
+              (plan) => plan && plan.enabled !== false && Boolean(plan.id) && Boolean(plan.name),
+            )
+          : [];
+        setPlans(activePlans);
+      })
+      .catch((requestError: unknown) => {
+        if (!active) return;
+        setPlans([]);
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "We could not load plans right now. Please try again.",
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [retryKey]);
+
+  const visiblePlans = useMemo(
+    () => [...plans].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))),
+    [plans],
+  );
+
   return (
     <section id="pricing" className="section">
       <div className="container">
         <Heading copy={pageCopy.pricing} />
-        <Reveal className="billing-wrap">
-          <div
-            className="billing-toggle"
-            role="group"
-            aria-label="Billing period"
-          >
-            <button
-              className={!annual ? "active" : ""}
-              aria-pressed={!annual}
-              onClick={() => setAnnual(false)}
-            >
-              Monthly
-            </button>
-            <button
-              className={annual ? "active" : ""}
-              aria-pressed={annual}
-              onClick={() => setAnnual(true)}
-            >
-              Annual<span>2 months free</span>
+        {loading ? (
+          <div className="pricing-state" role="status" aria-live="polite">
+            Loading currently available plans…
+          </div>
+        ) : error ? (
+          <div className="pricing-state pricing-state-error" role="alert">
+            <p>{error}</p>
+            <button className="button button-secondary" onClick={() => setRetryKey((value) => value + 1)}>
+              Try again
             </button>
           </div>
-        </Reveal>
-        <div className="pricing-grid">
-          {plans.map((p, i) => (
-            <Reveal
-              key={p.name}
-              delay={i * 0.06}
-              className={`glass pricing-card ${p.popular ? "recommended" : ""}`}
-            >
-              {p.popular && (
-                <span className="recommended-label">
-                  <Crown size={13} /> RECOMMENDED
-                </span>
-              )}
-              <h3>{p.name}</h3>
-              <p>{p.description}</p>
-              <div className="plan-price">
-                <motion.strong
-                  key={String(annual)}
-                  initial={{ opacity: 0.3, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
+        ) : visiblePlans.length === 0 ? (
+          <div className="pricing-state" role="status">
+            <h3>No active plans are available right now.</h3>
+            <p>Please check back soon or contact our team for plan information.</p>
+            <a className="button button-secondary" href="/contact">Contact us</a>
+          </div>
+        ) : (
+          <div className="pricing-grid">
+            {visiblePlans.map((plan, index) => {
+              const features = [
+                ...(Array.isArray(plan.features) ? plan.features : []),
+                ...(Array.isArray(plan.modules) ? plan.modules.map(humanizeModule) : []),
+              ].filter(Boolean);
+              const uniqueFeatures = [...new Set(features)].slice(0, 10);
+              const duration = Math.max(1, Number(plan.durationDays) || 30);
+              const period = formatDuration(duration);
+              const price = Number(plan.price) || 0;
+              const featured = Boolean(plan.featured);
+              const isCurrentPlan = Boolean(
+                hasActiveSubscription &&
+                (currentPlanId
+                  ? currentPlanId === plan.id
+                  : normalizePlanName(currentPlanName) === normalizePlanName(plan.name)),
+              );
+
+              return (
+                <Reveal
+                  key={plan.id}
+                  delay={index * 0.06}
+                  className={`glass pricing-card ${featured ? "recommended" : ""} ${isCurrentPlan ? "is-current-plan" : ""}`}
                 >
-                  ${annual ? p.yearly : p.monthly}
-                </motion.strong>
-                <span>/ {annual ? "year" : "month"}</span>
-              </div>
-              <p className="annual-note">
-                {annual ? "Two months free vs monthly" : "\u00a0"}
-              </p>
-              <ul>
-                {p.features.map((f) => (
-                  <li key={f}>
-                    <Check size={15} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button
-                className={`button ${p.popular ? "button-primary" : "button-secondary"}`}
-                onClick={() =>
-                  onChoose(
-                    p.name,
-                    annual ? p.yearly : p.monthly,
-                    annual ? "year" : "month",
-                  )
-                }
-              >
-                {p.cta}
-              </button>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-export function PackageBuilder({
-  onChoose,
-}: {
-  onChoose: (plan: string, price: number, period: string) => void;
-}) {
-  const [selected, setSelected] = useState([0, 6]);
-  const total = selected.reduce((sum, i) => sum + modules[i].price, 0);
-  function toggle(i: number) {
-    setSelected((s) => (s.includes(i) ? s.filter((v) => v !== i) : [...s, i]));
-  }
-  return (
-    <section id="package" className="section">
-      <div className="container">
-        <Heading copy={pageCopy.package} />
-        <Reveal className="glass package-panel">
-          <div className="package-grid">
-            {modules.map((m, i) => (
-              <button
-                key={m.name}
-                className={`glass module-card ${selected.includes(i) ? "selected" : ""}`}
-                aria-pressed={selected.includes(i)}
-                onClick={() => toggle(i)}
-              >
-                <span className="gradient-icon">
-                  <ToolIcon name={m.icon} />
-                </span>
-                <span className="module-check">
-                  {selected.includes(i) ? (
-                    <Check size={14} />
-                  ) : (
-                    <Plus size={14} />
+                  {isCurrentPlan ? (
+                    <span className="twai-current-plan-badge"><Check size={12} /> CURRENT PLAN</span>
+                  ) : (plan.badgeText || featured) && (
+                    <span
+                      className="recommended-label"
+                      style={plan.badgeColor ? { background: plan.badgeColor, borderColor: plan.badgeColor } : undefined}
+                    >
+                      <Crown size={13} /> {plan.badgeText || "RECOMMENDED"}
+                    </span>
                   )}
-                </span>
-                <h3>{m.name}</h3>
-                <p>{m.description}</p>
-                <strong>
-                  ${m.price}
-                  <small>/month</small>
-                </strong>
-              </button>
-            ))}
-          </div>
-          <div className="glass package-summary">
-            <div className="selected-modules">
-              {selected.length ? (
-                selected.map((i) => (
+                  {plan.customCategory && (
+                    <span
+                      className="pricing-plan-category"
+                      style={plan.accentColor ? { color: plan.accentColor } : undefined}
+                    >
+                      {plan.customCategory}
+                    </span>
+                  )}
+                  <h3>{plan.name}</h3>
+                  {plan.description && <p>{plan.description}</p>}
+                  {plan.highlightText && <p className="pricing-plan-highlight">{plan.highlightText}</p>}
+                  <div className="plan-price">
+                    <motion.strong
+                      key={`${plan.id}-${price}-${plan.currency}`}
+                      initial={{ opacity: 0.3, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {formatPrice(price, plan.currency)}
+                    </motion.strong>
+                    <span>/ {period}</span>
+                    {Number(plan.compareAtPrice) > price && (
+                      <s>{formatPrice(Number(plan.compareAtPrice), plan.currency)}</s>
+                    )}
+                  </div>
+                  {plan.trialDays ? (
+                    <p className="annual-note">{plan.trialDays} day trial included</p>
+                  ) : (
+                    <p className="annual-note">&nbsp;</p>
+                  )}
+                  <ul>
+                    {uniqueFeatures.map((feature) => (
+                      <li key={feature}>
+                        <Check size={15} />
+                        {feature}
+                      </li>
+                    ))}
+                    {Number(plan.credits) > 0 && (
+                      <li>
+                        <Check size={15} />
+                        {Number(plan.credits).toLocaleString()} included credits
+                      </li>
+                    )}
+                  </ul>
                   <button
-                    key={i}
-                    aria-label={`Remove ${modules[i].name}`}
-                    onClick={() => toggle(i)}
+                    className={`button ${featured ? "button-primary" : "button-secondary"} ${isCurrentPlan ? "twai-current-plan-button" : ""}`}
+                    onClick={() => onChoose(plan.name, price, period, plan.id)}
+                    disabled={isCurrentPlan}
+                    aria-label={isCurrentPlan ? `${plan.name} is your current active plan` : undefined}
                   >
-                    {modules[i].name} · ${modules[i].price}
-                    <Plus size={10} />
+                    {isCurrentPlan ? "Current plan" : plan.ctaLabel || (price === 0 ? "Get started" : "Choose plan")}
                   </button>
-                ))
-              ) : (
-                <span>Select the modules that fit your workflow.</span>
-              )}
-            </div>
-            <div className="package-total" aria-live="polite">
-              <span className="field-label">PACKAGE TOTAL</span>
-              <strong>
-                ${total}
-                <small>/mo</small>
-              </strong>
-            </div>
-            <button
-              className="button button-primary"
-              disabled={!selected.length}
-              onClick={() =>
-                onChoose(
-                  `Custom package: ${selected.map((i) => modules[i].name).join(", ")}`,
-                  total,
-                  "month",
-                )
-              }
-            >
-              <Package size={16} /> Continue
-            </button>
+                </Reveal>
+              );
+            })}
           </div>
-          <p className="package-note">
-            Demo builder — checkout is activated when a billing backend is
-            connected.
-          </p>
-        </Reveal>
+        )}
       </div>
     </section>
   );
 }
+
 export function Faq() {
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -189,33 +249,33 @@ export function Faq() {
       <div className="container">
         <Heading copy={pageCopy.faq} />
         <div className="faq-list">
-          {faqs.map((f, i) => (
-            <Reveal className="glass faq-item" key={f.question}>
+          {faqs.map((faq, index) => (
+            <Reveal className="glass faq-item" key={faq.question}>
               <h3>
                 <button
-                  id={`faq-question-${i}`}
-                  aria-controls={`faq-answer-${i}`}
-                  aria-expanded={open === i}
-                  onClick={() => setOpen(open === i ? null : i)}
+                  id={`faq-question-${index}`}
+                  aria-controls={`faq-answer-${index}`}
+                  aria-expanded={open === index}
+                  onClick={() => setOpen(open === index ? null : index)}
                 >
-                  {f.question}
-                  <span className={open === i ? "open" : ""}>
+                  {faq.question}
+                  <span className={open === index ? "open" : ""}>
                     <Plus size={16} />
                   </span>
                 </button>
               </h3>
               <AnimatePresence initial={false}>
-                {open === i && (
+                {open === index && (
                   <motion.div
-                    id={`faq-answer-${i}`}
+                    id={`faq-answer-${index}`}
                     role="region"
-                    aria-labelledby={`faq-question-${i}`}
+                    aria-labelledby={`faq-question-${index}`}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.25 }}
                   >
-                    <p>{f.answer}</p>
+                    <p>{faq.answer}</p>
                   </motion.div>
                 )}
               </AnimatePresence>

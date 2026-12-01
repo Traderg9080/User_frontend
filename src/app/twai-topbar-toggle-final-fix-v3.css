@@ -1,0 +1,101 @@
+/* Trader Bridge — topbar toggle final repair.
+   Loaded after the theme styles to override the two conflicting premium rules:
+   1) the premium theme hid the toggle button;
+   2) the premium theme forced the collapsed header visible. */
+
+@media (min-width: 761px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body {
+    position: relative !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle {
+    position: absolute !important;
+    top: 14px !important;
+    right: 13px !important;
+    z-index: 2147483000 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #f1f1f1 !important;
+    -webkit-text-fill-color: #f1f1f1 !important;
+    background: rgba(18, 18, 18, .98) !important;
+    background-image: none !important;
+    border: 1px solid #393939 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.045) !important;
+    cursor: pointer !important;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle:hover {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: #242424 !important;
+    border-color: #5a5a5a !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle:focus-visible {
+    outline: 2px solid #a3a3a3 !important;
+    outline-offset: 3px !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > button.dashboard-topbar-slide-toggle svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+
+  /* Correct state: the header collapses, while the independent arrow stays. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateX(calc(100% + 26px)) !important;
+    box-shadow: none !important;
+  }
+
+  /* Keep the profile/notification row clear of the arrow control. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar:not(.is-slide-hidden) {
+    padding-right: 62px !important;
+  }
+}
+
+/* Mobile retains its compact navigation header and hamburger control. */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar,
+  html[data-theme] body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    flex-basis: 56px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+}

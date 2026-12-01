@@ -1,0 +1,117 @@
+/* Trader Bridge — Topbar visibility toggle V2.
+   Uses a dedicated class so legacy .dashboard-topbar-slide-toggle display:none
+   rules cannot suppress the existing React show/hide control. */
+
+@media (min-width: 761px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body {
+    position: relative !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    z-index: 2147483000 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #f5f5f5 !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
+    background: rgba(18, 18, 18, .98) !important;
+    background-image: none !important;
+    border: 1px solid #353535 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255,255,255,.045) !important;
+    cursor: pointer !important;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle:hover {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: #242424 !important;
+    border-color: #585858 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle:focus-visible {
+    outline: 2px solid #a3a3a3 !important;
+    outline-offset: 3px !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle:active {
+    transform: translateY(0) scale(.97) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+
+  /* Reserve its own lane so it never covers the profile/notification controls. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar {
+    padding-right: 62px !important;
+  }
+
+  /* The independent arrow stays visible; only the header itself collapses. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-100%) !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden + .workspace-main {
+    margin-top: 0 !important;
+  }
+}
+
+/* Keep the compact mobile header and hamburger navigation available. */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle {
+    display: none !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 56px !important;
+    width: 100% !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-visibility-toggle {
+    transition: none !important;
+  }
+}

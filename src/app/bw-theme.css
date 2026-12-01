@@ -1,0 +1,411 @@
+/*
+ * Trader Bridge - black & white theme (colour-only layer, imported LAST).
+ * - Dark mode = black surfaces, white text.   Light mode = white surfaces, black text.
+ * - Layout, spacing, fonts and behaviour are untouched.
+ * - Market gain/loss keeps a muted green/red on purpose so charts and prices stay readable.
+ * - Sidebar: every link of the selected menu is visible at once (no inner scroll box).
+ */
+
+/* ------------------------------ design tokens: DARK ------------------------------ */
+html[data-theme="dark"],
+html[data-theme="dark"] .workspace.workspace-full {
+  --background:#0a0a0a; --foreground:#fafafa; --ink:#fafafa; --muted:#a3a3a3; --line:rgba(255,255,255,.14);
+  --purple:#e5e5e5; --cyan:#e5e5e5; --gradient:linear-gradient(130deg,#ffffff,#a3a3a3);
+  --ai-ink:#fafafa; --ai-secondary:#a3a3a3; --ai-violet:#e5e5e5; --ai-blue:#d4d4d4; --ai-line:rgba(255,255,255,.14);
+  --ai-bg:#0a0a0a; --ai-surface:#111111; --ai-gradient:linear-gradient(125deg,#ffffff,#a3a3a3);
+  --twai-glass-border:rgba(255,255,255,.14); --twai-focus-ring:0 0 0 3px rgba(255,255,255,.22);
+  --twai-toggle-bg:#111111; --twai-toggle-border:#2a2a2a; --twai-toggle-text:#fafafa;
+}
+html[data-theme="dark"] .workspace.workspace-full {
+  --finance-canvas:#0a0a0a; --finance-card:#111111; --finance-card-raised:#1a1a1a; --finance-text:#fafafa; --finance-subtle:#b3b3b3; --finance-muted:#8a8a8a;
+  --finance-border:#2a2a2a; --finance-accent:#ffffff; --finance-accent-soft:rgba(255,255,255,.08); --finance-input:#0f0f0f; --finance-up:#3fbf6f; --finance-down:#f06a6a;
+  --premium-base:#0a0a0a; --premium-panel:#111111; --premium-panel-strong:#1a1a1a; --premium-sidebar:#0e0e0e; --premium-topbar:#0a0a0a;
+  --premium-border:#2a2a2a; --premium-border-strong:#3d3d3d; --premium-ink:#fafafa; --premium-muted:#b3b3b3; --premium-faint:#8a8a8a;
+  --premium-accent:#ffffff; --premium-accent-solid:#ffffff; --premium-active-bg:rgba(255,255,255,.09); --premium-input:#0f0f0f; --premium-shadow:0 18px 56px rgba(0,0,0,.45);
+  --twai-ui-bg:#0a0a0a; --twai-ui-surface:#111111; --twai-ui-surface-soft:#151515; --twai-ui-surface-hover:#1f1f1f; --twai-ui-ink:#fafafa; --twai-ui-muted:#b3b3b3; --twai-ui-faint:#8a8a8a;
+  --twai-ui-border:#2a2a2a; --twai-ui-border-strong:#3d3d3d; --twai-ui-primary:#fafafa; --twai-ui-primary-hover:#ffffff; --twai-ui-accent:#ffffff; --twai-ui-focus:rgba(255,255,255,.22);
+  --twai-ui-shadow:0 8px 24px rgba(0,0,0,.35); --twai-ui-shadow-hover:0 12px 30px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+
+/* ------------------------------ design tokens: LIGHT ------------------------------ */
+html[data-theme="light"],
+html[data-theme="light"] .workspace.workspace-full {
+  --background:#ffffff; --foreground:#0a0a0a; --ink:#0a0a0a; --muted:#525252; --line:#e5e5e5;
+  --purple:#262626; --cyan:#262626; --gradient:linear-gradient(135deg,#0a0a0a,#525252);
+  --ai-ink:#0a0a0a; --ai-secondary:#525252; --ai-violet:#262626; --ai-blue:#404040; --ai-line:#e5e5e5;
+  --ai-bg:#ffffff; --ai-surface:#ffffff; --ai-gradient:linear-gradient(125deg,#0a0a0a,#525252);
+  --twai-glass-border:#e5e5e5; --twai-focus-ring:0 0 0 3px rgba(0,0,0,.14);
+  --twai-toggle-bg:#ffffff; --twai-toggle-border:#d4d4d4; --twai-toggle-text:#0a0a0a;
+}
+html[data-theme="light"] .workspace.workspace-full {
+  --finance-canvas:#ffffff; --finance-card:#ffffff; --finance-card-raised:#f5f5f5; --finance-text:#0a0a0a; --finance-subtle:#525252; --finance-muted:#737373;
+  --finance-border:#e5e5e5; --finance-accent:#0a0a0a; --finance-accent-soft:rgba(0,0,0,.06); --finance-input:#fafafa; --finance-up:#15803d; --finance-down:#dc2626;
+  --premium-base:#ffffff; --premium-panel:#ffffff; --premium-panel-strong:#f5f5f5; --premium-sidebar:#fafafa; --premium-topbar:#ffffff;
+  --premium-border:#e5e5e5; --premium-border-strong:#cfcfcf; --premium-ink:#0a0a0a; --premium-muted:#525252; --premium-faint:#737373;
+  --premium-accent:#0a0a0a; --premium-accent-solid:#0a0a0a; --premium-active-bg:rgba(0,0,0,.06); --premium-input:#fafafa; --premium-shadow:0 12px 40px rgba(0,0,0,.07);
+  --twai-ui-bg:#ffffff; --twai-ui-surface:#ffffff; --twai-ui-surface-soft:#f5f5f5; --twai-ui-surface-hover:#ededed; --twai-ui-ink:#0a0a0a; --twai-ui-muted:#525252; --twai-ui-faint:#737373;
+  --twai-ui-border:#e5e5e5; --twai-ui-border-strong:#cfcfcf; --twai-ui-primary:#0a0a0a; --twai-ui-primary-hover:#262626; --twai-ui-accent:#0a0a0a; --twai-ui-focus:rgba(0,0,0,.18);
+  --twai-ui-shadow:0 6px 20px rgba(0,0,0,.05); --twai-ui-shadow-hover:0 10px 28px rgba(0,0,0,.09);
+  color-scheme:light;
+}
+
+/* ------------------------------ page + app backgrounds: no tinted gradients ------------------------------ */
+html body::before, html body::after,
+html body:has(.workspace-full)::before, html body:has(.workspace-full)::after,
+html body:has(.ai-landing)::before, html body:has(.auth-page)::before { background:none !important; background-image:none !important; }
+html[data-theme="dark"] body { background:#0a0a0a !important; color:#fafafa !important; }
+html[data-theme="light"] body { background:#ffffff !important; color:#0a0a0a !important; }
+html body .workspace.workspace-full,
+html body .workspace.workspace-full .twai-ambient,
+html body .workspace.workspace-full > .workspace-body,
+html body .workspace.workspace-full .workspace-main { background:var(--finance-canvas) !important; background-image:none !important; }
+html body .workspace.workspace-full .twai-ambient * { background-image:none !important; }
+html[data-theme="dark"] .ai-landing, html[data-theme="dark"] .auth-page { background:#0a0a0a !important; background-image:none !important; }
+html[data-theme="light"] .ai-landing, html[data-theme="light"] .auth-page { background:#ffffff !important; background-image:none !important; }
+html[data-theme="light"] ::selection { background:#0a0a0a; color:#ffffff; }
+html[data-theme="dark"] ::selection { background:#fafafa; color:#0a0a0a; }
+html body :is(button,a,input,textarea,select):focus-visible { outline:2px solid var(--finance-text,#0a0a0a) !important; outline-offset:2px !important; box-shadow:none !important; }
+
+/* ------------------------------ panels, hero, surfaces ------------------------------ */
+html body .workspace.workspace-full .dashboard-hero,
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero,
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero { background:var(--finance-card-raised) !important; background-image:none !important; border-color:var(--finance-border) !important; }
+html body .workspace.workspace-full .dashboard-hero :is(h1,h2,h3) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .dashboard-hero p { color:var(--finance-subtle) !important; }
+html body .workspace.workspace-full .dashboard-hero .dashboard-hero-eyebrow { color:var(--finance-muted) !important; }
+html body .workspace.workspace-full :is(.panel,.intelligence-glass,.summary-card,.ai-tool-card,.module-placeholder,.workspace-title,.assistant-composer,.assistant-card,.assistant-prompt-card) { background:var(--finance-card) !important; background-image:none !important; border-color:var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full :is(h1,h2,h3,h4) { -webkit-text-fill-color:currentColor; }
+html body .workspace.workspace-full :is(.gradient-text,.ai-gradient-text,.assistant-title em,.workspace-title em) { background:none !important; -webkit-text-fill-color:currentColor !important; color:var(--finance-text) !important; }
+
+/* ------------------------------ buttons ------------------------------ */
+html body .workspace.workspace-full :is(.btn.primary,.primary-button,.dashboard-hero-primary,.assistant-send-button,.finance-ask-form button[type="submit"],.module-placeholder .btn,.module-placeholder a.btn) {
+  background:var(--finance-text) !important; background-image:none !important; color:var(--finance-canvas) !important; -webkit-text-fill-color:var(--finance-canvas) !important; border-color:var(--finance-text) !important; box-shadow:none !important;
+}
+html body .workspace.workspace-full :is(.btn.primary,.primary-button,.dashboard-hero-primary,.assistant-send-button):hover { opacity:.88; }
+html body .workspace.workspace-full :is(.topbar-new-research,.sidebar-new-chat,.sidebar-toggle,.finance-outline-button,.topbar-icon-button) { background:var(--finance-card) !important; color:var(--finance-text) !important; border-color:var(--finance-border) !important; box-shadow:none !important; }
+html body .workspace.workspace-full :is(.topbar-new-research,.sidebar-new-chat,.sidebar-toggle,.finance-outline-button,.topbar-icon-button):hover { background:var(--finance-card-raised) !important; border-color:var(--premium-border-strong) !important; }
+html body .workspace.workspace-full :is(.demo-pill,.demo-label,.topbar-demo,.workspace-demo-pill,.finance-demo-pill) { background:var(--finance-card-raised) !important; color:var(--finance-subtle) !important; border-color:var(--finance-border) !important; }
+
+/* ------------------------------ sidebar: monochrome + ALL links visible ------------------------------ */
+html body .workspace.workspace-full > aside.workspace-sidebar { background:var(--premium-sidebar) !important; background-image:none !important; border-color:var(--premium-border) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.sidebar-category-shortcut,.sidebar-content-panel,.sidebar-history-section,.sidebar-help-support,.profile) { background:transparent !important; background-image:none !important; border-color:var(--premium-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut { background:var(--finance-card) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut.is-selected { background:var(--finance-card-raised) !important; border-color:var(--premium-border-strong) !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.sidebar-category-shortcut svg,.sidebar-nav-item > button svg,.brand-ai) { color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links .sidebar-nav-item > button { color:var(--finance-subtle) !important; background:transparent !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links .sidebar-nav-item > button:hover { background:var(--finance-accent-soft) !important; color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links .sidebar-nav-item > button.active { background:var(--finance-card-raised) !important; color:var(--finance-text) !important; box-shadow:inset 3px 0 0 var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item .tiny-ai { background:var(--finance-text) !important; color:var(--finance-canvas) !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.sidebar-link-count,.avatar) { background:var(--finance-text) !important; color:var(--finance-canvas) !important; border-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .brand .brand-icon { background:var(--finance-text) !important; color:var(--finance-canvas) !important; border-color:var(--finance-text) !important; }
+
+/* show every menu link (8 in Workspace, 5 in Analysis, 7 in Markets, 4 in Account) without the inner scroll box */
+html body .workspace.workspace-full .sidebar-content-panel { flex:0 0 auto !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links { flex:0 0 auto !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; scrollbar-gutter:auto !important; }
+html body .workspace.workspace-full .sidebar-category-links .sidebar-nav-item > button { min-height:32px !important; padding-top:5px !important; padding-bottom:5px !important; }
+/* short screens: the whole sidebar scrolls instead of hiding links */
+html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed) { overflow-y:auto !important; overflow-x:hidden !important; scrollbar-width:thin; }
+html body .workspace.workspace-full > aside.workspace-sidebar > .sidebar-bottom { margin-top:auto !important; }
+@media (max-height: 760px) { html body .workspace.workspace-full .sidebar-category-links .sidebar-nav-item > button { min-height:30px !important; } }
+
+/* ------------------------------ top bar ------------------------------ */
+html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar { background:var(--premium-topbar) !important; background-image:none !important; border-color:var(--premium-border) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .workspace-topbar :is(select,.currency-select,.theme-toggle,.twai-theme-toggle,.topbar-profile,.profile-chip) { background:var(--finance-card) !important; color:var(--finance-text) !important; border-color:var(--finance-border) !important; box-shadow:none !important; }
+
+/* ------------------------------ inputs ------------------------------ */
+html body .workspace.workspace-full :is(input,textarea,select) { background-color:var(--finance-input) !important; color:var(--finance-text) !important; border-color:var(--finance-border) !important; }
+html body .workspace.workspace-full :is(input,textarea)::placeholder { color:var(--finance-muted) !important; opacity:1 !important; }
+
+/* ------------------------------ market intelligence + analysis modules ------------------------------ */
+.news-thumb-fallback.is-forex, .news-thumb-fallback.is-crypto { background:linear-gradient(135deg,#262626,#525252) !important; }
+html[data-theme="light"] .news-hero-shade { background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,.9) 100%) !important; }
+.cal-next-pill { background:var(--finance-text) !important; color:var(--finance-canvas) !important; }
+.news-chip, .intel-bank-line em { color:var(--finance-text) !important; }
+.news-chip { background:var(--finance-card-raised) !important; border:1px solid var(--finance-border) !important; }
+.news-badge.is-bullish, .tool-pill.is-good { color:var(--finance-up) !important; }
+.news-badge.is-bearish, .tool-pill.is-bad { color:var(--finance-down) !important; }
+
+/* ------------------------------ v9: sidebar surfaces (beats the older glass rules) ------------------------------ */
+html body .workspace.workspace-full > aside.workspace-sidebar,
+html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed),
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) {
+  background:var(--premium-sidebar) !important; background-image:none !important;
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  border-color:var(--premium-border) !important; box-shadow:none !important; color:var(--finance-text) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar::before,
+html body .workspace.workspace-full .workspace-sidebar::after { background:none !important; background-image:none !important; }
+html body .workspace.workspace-full .workspace-sidebar .brand,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-brand-row { background:transparent !important; box-shadow:none !important; border-color:transparent !important; color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.brand-name,.brand strong,.brand span) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-bottom { background:transparent !important; box-shadow:none !important; border-color:transparent !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.sidebar-help-support,.profile) { background:var(--finance-card) !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .workspace-sidebar .profile :is(strong,svg) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .profile small,
+html body .workspace.workspace-full .workspace-sidebar .demo-label { color:var(--finance-muted) !important; -webkit-text-fill-color:var(--finance-muted) !important; }
+html body .workspace.workspace-full .workspace-sidebar :is(.sidebar-category-shortcut,.sidebar-category-shortcut span,.sidebar-history-heading,.sidebar-history-heading span,.sidebar-new-chat,.sidebar-new-chat span) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-history-heading { background:transparent !important; border:1px solid var(--finance-border) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-history-count { background:var(--finance-text) !important; color:var(--finance-canvas) !important; }
+/* category buttons are now the only sidebar navigation: make the selected one obvious */
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut.is-selected { background:var(--finance-text) !important; border-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut.is-selected :is(span,svg) { color:var(--finance-canvas) !important; -webkit-text-fill-color:var(--finance-canvas) !important; }
+
+/* ------------------------------ floating Ask AI + assistant welcome: no blue ------------------------------ */
+html body .floating-ai-trigger { background:var(--finance-text,#0a0a0a) !important; background-image:none !important; color:var(--finance-canvas,#fff) !important; -webkit-text-fill-color:var(--finance-canvas,#fff) !important; border:0 !important; box-shadow:0 10px 28px rgba(0,0,0,.28) !important; }
+html body .workspace.workspace-full :is(h1,h2,h3) > em { background:none !important; -webkit-text-fill-color:var(--finance-text) !important; color:var(--finance-text) !important; font-style:normal; }
+html body .workspace.workspace-full .ai-welcome-status { background:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .ai-welcome-eyebrow { color:var(--finance-muted) !important; }
+html body .workspace.workspace-full .ai-chat-welcome-icon { background:var(--finance-card) !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .ai-chat-welcome h2, html body .workspace.workspace-full .ai-chat-welcome p { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full .ai-chat-welcome p { color:var(--finance-subtle) !important; -webkit-text-fill-color:var(--finance-subtle) !important; }
+html body .workspace.workspace-full .workspace-subnav + .workspace-main { padding-top:0; }
+
+/* ------------------------------ v12: AI assistant page - no white card, black & white chat ------------------------------ */
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-page,
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell,
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript {
+  background:transparent !important; background-image:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+/* leave room for the page bar under the top navigation (it used to assume the top bar only) */
+html body .workspace.workspace-full.is-ai-assistant .workspace-main { padding:8px 15px 12px !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-page { min-height:min(690px, calc(100dvh - 176px)) !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell { padding:6px clamp(10px,2vw,28px) 10px !important; }
+html body .workspace.workspace-full.is-ai-assistant .chat-message.user { background:var(--finance-card-raised) !important; background-image:none !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full.is-ai-assistant .chat-message.assistant { background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; color:var(--finance-text) !important; padding-left:0 !important; }
+html body .workspace.workspace-full.is-ai-assistant .chat-message .chat-role { color:var(--finance-muted) !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-composer { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-composer textarea { background:transparent !important; border:0 !important; }
+html body .workspace.workspace-full.is-ai-assistant :is(.assistant-starters button,.assistant-guided-choice-grid button) { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full.is-ai-assistant :is(.assistant-starters button,.assistant-guided-choice-grid button):hover { background:var(--finance-card-raised) !important; border-color:var(--premium-border-strong) !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-welcome :is(.assistant-orb,.assistant-welcome-dot) { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full.is-ai-assistant .assistant-welcome h3 { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html body .workspace.workspace-full.is-ai-assistant .ai-chat-error { background:var(--finance-card) !important; border:1px solid var(--finance-down) !important; color:var(--finance-down) !important; }
+
+/* ------------------------------ v13: dark-mode leftovers - AI answer card, sidebar brand/help/profile ------------------------------ */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant {
+  align-self:stretch !important; width:100% !important; max-width:920px !important; margin:0 !important; padding:2px 6px 8px 0 !important;
+  border:0 !important; border-left:0 !important; border-radius:0 !important; background:transparent !important; background-image:none !important; box-shadow:none !important;
+  color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; white-space:normal !important; font-size:14px !important; line-height:1.72 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-role { color:var(--finance-muted) !important; font-size:10px !important; letter-spacing:.06em !important; text-transform:uppercase !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-role::before { background:var(--finance-text) !important; box-shadow:none !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant :is(p,li,strong,b,em,td,h2,h3,h4,blockquote,a,span,div) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; background-image:none !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant :is(th,h5,.chat-md-num,.chat-role,.chat-skip) { color:var(--finance-muted) !important; -webkit-text-fill-color:var(--finance-muted) !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-md p { margin:0 0 12px !important; font-size:14px !important; line-height:1.72 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-md ul { margin:0 0 12px !important; padding:0 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-md li { margin:0 !important; padding:0 !important; line-height:1.7 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant .chat-md strong { font-weight:720 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant code { background:var(--finance-card-raised) !important; border:1px solid var(--finance-border) !important; color:var(--finance-text) !important; padding:2px 6px !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user {
+  align-self:flex-end !important; background:var(--finance-card-raised) !important; background-image:none !important; border:1px solid var(--finance-border) !important; border-radius:14px !important; box-shadow:none !important;
+  color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; white-space:pre-wrap !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user :is(span,div) { color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user .chat-role { color:var(--finance-muted) !important; -webkit-text-fill-color:var(--finance-muted) !important; }
+
+/* sidebar: brand, help & support, profile - no white or glass blocks in either theme */
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .sidebar-brand-row .brand { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; box-shadow:none !important; color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .brand .brand-icon { background:var(--finance-text) !important; background-image:none !important; color:var(--finance-canvas) !important; border:0 !important; box-shadow:none !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .brand .brand-icon svg { color:var(--finance-canvas) !important; stroke:var(--finance-canvas) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .brand .brand-ai { color:var(--finance-muted) !important; -webkit-text-fill-color:var(--finance-muted) !important; background:none !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar :is(.sidebar-help-support,.profile,.sidebar-profile) { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; color:var(--finance-text) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar :is(.sidebar-help-support,.profile,.sidebar-profile) *:not(.avatar) { background-color:transparent !important; background-image:none !important; box-shadow:none !important; color:var(--finance-text) !important; -webkit-text-fill-color:var(--finance-text) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .profile small,
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .sidebar-profile small,
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .demo-label,
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .demo-label * { color:var(--finance-muted) !important; -webkit-text-fill-color:var(--finance-muted) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .sidebar-new-chat { background:var(--finance-card) !important; background-image:none !important; border:1px solid var(--finance-border) !important; }
+html[data-theme] body .workspace.workspace-full .workspace-sidebar .sidebar-history-heading { background:var(--finance-card) !important; background-image:none !important; }
+
+/* ============================== v14 ============================== */
+html[data-theme="dark"]  { --bw-bg:#0a0a0a; --bw-card:#111111; --bw-raised:#1a1a1a; --bw-text:#fafafa; --bw-sub:#b3b3b3; --bw-muted:#8a8a8a; --bw-border:#2a2a2a; --bw-border-strong:#3d3d3d; }
+html[data-theme="light"] { --bw-bg:#ffffff; --bw-card:#ffffff; --bw-raised:#f5f5f5; --bw-text:#0a0a0a; --bw-sub:#525252; --bw-muted:#737373; --bw-border:#e5e5e5; --bw-border-strong:#cfcfcf; }
+
+/* --- top-right arrow (hide / show the top bar) was neutralised by an older rule; make it work and match the theme --- */
+html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+  display:flex !important; flex:0 0 0 !important; width:100% !important; height:0 !important; min-height:0 !important; max-height:0 !important;
+  margin:0 !important; padding:0 !important; border-width:0 !important; overflow:hidden !important; opacity:0 !important; visibility:hidden !important;
+  pointer-events:none !important; transform:translateY(-100%) !important; box-shadow:none !important;
+}
+html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden ~ .workspace-subnav { padding-top:14px !important; padding-right:64px !important; }
+html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle {
+  display:inline-flex !important; z-index:190 !important; color:var(--bw-text) !important; background:var(--bw-card) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important;
+}
+html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle:hover { background:var(--bw-raised) !important; border-color:var(--bw-border-strong) !important; color:var(--bw-text) !important; box-shadow:none !important; }
+
+/* --- sidebar footer: one block, same colour as the rest --- */
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar .sidebar-bottom,
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar .sidebar-bottom > :not(.sidebar-help-support):not(.profile) {
+  background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar .sidebar-bottom :is(.sidebar-help-support,.profile) {
+  background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; border-radius:12px !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important; color:var(--bw-text) !important;
+}
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar .sidebar-bottom :is(.sidebar-help-support,.profile) > * { background-color:transparent !important; background-image:none !important; box-shadow:none !important; }
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar .sidebar-bottom .avatar { background:var(--bw-text) !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; }
+html[data-theme] body .workspace.workspace-full > aside.workspace-sidebar :is(.sidebar-new-chat,.sidebar-history-heading,.sidebar-category-shortcut:not(.is-selected)) { background:var(--bw-card) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+
+/* --- tool library: readable filter chips, single-border search box --- */
+html[data-theme] body .ai-library-filter button { background:var(--bw-card) !important; background-image:none !important; color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-library-filter button:hover { background:var(--bw-raised) !important; border-color:var(--bw-border-strong) !important; }
+html[data-theme] body .ai-library-filter button.active { background:var(--bw-text) !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border-color:var(--bw-text) !important; }
+html[data-theme] body .ai-library-search { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-library-search input, html[data-theme] body .ai-library-search input:focus { background:transparent !important; border:0 !important; box-shadow:none !important; outline:0 !important; color:var(--bw-text) !important; }
+html[data-theme] body .ai-library-search:focus-within { border-color:var(--bw-text) !important; }
+html[data-theme] body .ai-library-search button { background:var(--bw-raised) !important; color:var(--bw-text) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-library :is(.ai-tool-card,.ai-library-empty) { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-library .ai-tool-card:hover { background:var(--bw-raised) !important; border-color:var(--bw-border-strong) !important; }
+html[data-theme] body .ai-library :is(.ai-tool-category,.ai-library-results,.ai-library-note,.ai-overline) { color:var(--bw-muted) !important; }
+html[data-theme] body .ai-library :is(h1,strong) { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; }
+html[data-theme] body .ai-library small { color:var(--bw-sub) !important; }
+html[data-theme] body .ai-library .ai-tool-icon { background:var(--bw-raised) !important; border:1px solid var(--bw-border) !important; color:var(--bw-text) !important; }
+
+/* --- AI assistant: one centred column (same width for answers and message box) --- */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript { align-items:center !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message { width:min(100%,800px) !important; max-width:800px !important; align-self:center !important; margin-left:auto !important; margin-right:auto !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user { background:transparent !important; border:0 !important; padding:0 !important; display:flex !important; flex-direction:column !important; align-items:flex-end !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user .chat-body { background:var(--bw-raised) !important; border:1px solid var(--bw-border) !important; border-radius:14px !important; padding:10px 14px !important; max-width:min(100%,640px) !important; width:fit-content !important; text-align:left !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer { width:min(100%,800px) !important; max-width:800px !important; margin-left:auto !important; margin-right:auto !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-footnote, html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-disclaimer { text-align:center !important; }
+
+/* --- home page (public): black & white, readable header, chips and prompt box --- */
+html[data-theme] body .ai-landing { background:var(--bw-bg) !important; background-image:none !important; color:var(--bw-text) !important; }
+html[data-theme] body .ai-landing :is(.ai-home-main,.ai-hero-bottom,.ai-footer,.ai-pricing-section) { background:transparent !important; background-image:none !important; }
+html[data-theme] body .ai-header { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-header :is(a,button,span,strong,svg,.ai-logo) { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; }
+html[data-theme] body .ai-header .ai-logo-mark { background:var(--bw-text) !important; border:0 !important; } html[data-theme] body .ai-header .ai-logo-mark svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+html[data-theme] body .ai-header .ai-get-started { background:var(--bw-text) !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:0 !important; }
+html[data-theme] body .ai-header-actions button:not(.ai-get-started) { background:transparent !important; border:1px solid var(--bw-border) !important; }
+html[data-theme] body .ai-landing h1 { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; background:none !important; }
+html[data-theme] body .ai-landing h1 span { color:var(--bw-muted) !important; -webkit-text-fill-color:var(--bw-muted) !important; background:none !important; }
+html[data-theme] body .ai-landing :is(.ai-hero-subtitle,.ai-try-label,.ai-overline,.ai-intro-label,.ai-prompt-footer,.ai-file-hint,.ai-footer,.market-illustrative-label) { color:var(--bw-sub) !important; -webkit-text-fill-color:var(--bw-sub) !important; }
+html[data-theme] body .ai-landing .ai-intro-indicator { background:var(--bw-card) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-landing .ai-prompt { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-landing .ai-prompt textarea { background:var(--bw-raised) !important; color:var(--bw-text) !important; border:1px solid var(--bw-border) !important; }
+html[data-theme] body .ai-landing .ai-prompt textarea::placeholder { color:var(--bw-muted) !important; }
+html[data-theme] body .ai-landing :is(.ai-attach,.ai-suggestions button,.ai-pricing-button,.ai-pricing-link) { background:var(--bw-card) !important; background-image:none !important; color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .ai-landing :is(.ai-attach,.ai-suggestions button):hover { background:var(--bw-raised) !important; border-color:var(--bw-border-strong) !important; }
+html[data-theme] body .ai-landing .ai-send { background:var(--bw-text) !important; color:var(--bw-bg) !important; border:0 !important; } html[data-theme] body .ai-landing .ai-send svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+
+/* ===================== v15: full black (Perplexity-Finance style) + remove every blue/teal tint ===================== */
+html[data-theme="dark"] { --bw-bg:#000000; --bw-card:#0a0a0a; --bw-raised:#141414; --bw-text:#ffffff; --bw-sub:#bdbdbd; --bw-muted:#8c8c8c; --bw-border:#232323; --bw-border-strong:#383838;
+  --background:#000000; --foreground:#ffffff; --ink:#ffffff; --muted:#a8a8a8; --line:#232323; }
+html[data-theme="dark"] .workspace.workspace-full {
+  --finance-canvas:#000000; --finance-card:#0a0a0a; --finance-card-raised:#141414; --finance-text:#ffffff; --finance-subtle:#bdbdbd; --finance-muted:#8c8c8c;
+  --finance-border:#232323; --finance-accent:#ffffff; --finance-accent-soft:rgba(255,255,255,.07); --finance-input:#0a0a0a;
+  --premium-base:#000000; --premium-panel:#0a0a0a; --premium-panel-strong:#141414; --premium-sidebar:#000000; --premium-topbar:#000000;
+  --premium-border:#232323; --premium-border-strong:#383838; --premium-ink:#ffffff; --premium-muted:#bdbdbd; --premium-faint:#8c8c8c;
+  --premium-accent:#ffffff; --premium-accent-solid:#ffffff; --premium-active-bg:rgba(255,255,255,.08); --premium-input:#0a0a0a;
+  --twai-ui-bg:#000000; --twai-ui-surface:#0a0a0a; --twai-ui-surface-soft:#0f0f0f; --twai-ui-surface-hover:#1a1a1a; --twai-ui-ink:#ffffff; --twai-ui-muted:#bdbdbd; --twai-ui-faint:#8c8c8c;
+  --twai-ui-border:#232323; --twai-ui-border-strong:#383838; --twai-ui-primary:#ffffff; --twai-ui-primary-hover:#e6e6e6; --twai-ui-accent:#ffffff; --twai-ui-focus:rgba(255,255,255,.25);
+}
+html[data-theme="dark"] body { background:#000000 !important; }
+html[data-theme="dark"] body .workspace.workspace-full, html[data-theme="dark"] body .workspace.workspace-full .workspace-body { background:#000000 !important; background-image:none !important; }
+
+/* sidebar: pure black, hairline divider only */
+html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar,
+html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed) { background:#000000 !important; border-color:#1c1c1c !important; box-shadow:none !important; }
+html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar :is(.sidebar-new-chat,.sidebar-history-heading,.sidebar-category-shortcut:not(.is-selected),.sidebar-help-support,.profile) { background:#0a0a0a !important; border-color:#232323 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .workspace-topbar, html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav-capsule { background:#000000 !important; border-color:#232323 !important; box-shadow:none !important; }
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav-capsule { background:#0a0a0a !important; }
+
+/* floating Ask AI button + panel */
+html[data-theme] body .workspace.workspace-full .floating-ai-trigger,
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .floating-ai-trigger { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:1px solid var(--bw-text) !important; box-shadow:0 10px 30px rgba(0,0,0,.45) !important; }
+html[data-theme] body .workspace.workspace-full .floating-ai-trigger svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+html[data-theme] body .workspace.workspace-full :is(.floating-ai-panel,.floating-ai-root > div:not(.floating-ai-trigger)) { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; color:var(--bw-text) !important; box-shadow:0 24px 60px rgba(0,0,0,.5) !important; }
+
+/* primary buttons everywhere in the app: white on black / black on white (e.g. Save analysis) */
+html[data-theme] body .workspace.workspace-full :is(button.primary,.btn-primary,.primary-action,.save-analysis,button[type="submit"]:not(.assistant-send-button)) { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:1px solid var(--bw-text) !important; box-shadow:none !important; }
+html[data-theme] body .workspace.workspace-full :is(button.primary,.btn-primary,.primary-action,.save-analysis,button[type="submit"]) svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+
+/* ------------------------------ public site: header, buttons ------------------------------ */
+html[data-theme] body :is(.site-header,.twai-shared-site-header),
+html[data-theme] body *:has(> .nav-shell) { background:var(--bw-bg) !important; background-image:none !important; border-color:transparent !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html[data-theme] body .nav-shell { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; }
+html[data-theme] body .nav-shell :is(a,button,span,strong,b,small,svg) { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; }
+html[data-theme] body .nav-shell .nav-item { color:var(--bw-sub) !important; -webkit-text-fill-color:var(--bw-sub) !important; }
+html[data-theme] body .nav-shell .nav-item:hover, html[data-theme] body .nav-shell .nav-item[aria-current="page"], html[data-theme] body .nav-shell .nav-item.active { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; }
+html[data-theme] body .nav-shell :is(.nav-cta,.button-primary) { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:1px solid var(--bw-text) !important; box-shadow:none !important; }
+html[data-theme] body .nav-shell .signin-button { background:transparent !important; border:1px solid var(--bw-border) !important; color:var(--bw-text) !important; }
+html[data-theme] body .twai-mobile-nav-portal, html[data-theme] body .mobile-nav { background:var(--bw-card) !important; border:1px solid var(--bw-border) !important; box-shadow:0 24px 60px rgba(0,0,0,.5) !important; }
+html[data-theme] body :is(.button-primary,a.button-primary) { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:1px solid var(--bw-text) !important; box-shadow:none !important; }
+
+/* ------------------------------ login / register ------------------------------ */
+html[data-theme] body .auth-page { background:var(--bw-bg) !important; background-image:none !important; color:var(--bw-text) !important; }
+html[data-theme] body .auth-page :is(.auth-story h1,.auth-story h2,.auth-story p,.auth-story strong) { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; background:none !important; }
+html[data-theme] body .auth-page .auth-story :is(h1 span,h1 em,h1 b,h2 span) { color:var(--bw-muted) !important; -webkit-text-fill-color:var(--bw-muted) !important; background:none !important; }
+html[data-theme] body .auth-page .auth-story p { color:var(--bw-sub) !important; -webkit-text-fill-color:var(--bw-sub) !important; }
+html[data-theme] body .auth-page :is(.eyebrow,.auth-kicker) { color:var(--bw-muted) !important; -webkit-text-fill-color:var(--bw-muted) !important; }
+html[data-theme] body .auth-page :is(.auth-card,.auth-security-float,.auth-trust,.auth-story > div:not(:first-child)) { background:var(--bw-card) !important; background-image:none !important; border:1px solid var(--bw-border) !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html[data-theme] body .auth-page .auth-card :is(h1,h2,h3,label,strong,a,.auth-switch,.auth-footer) { color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; background:none !important; }
+html[data-theme] body .auth-page .auth-card :is(p,small,span.hint,.auth-terms) { color:var(--bw-sub) !important; -webkit-text-fill-color:var(--bw-sub) !important; }
+html[data-theme] body .auth-page :is(.auth-icon,.auth-security-float-icon) { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; border:0 !important; box-shadow:none !important; }
+html[data-theme] body .auth-page :is(.auth-icon,.auth-security-float-icon) svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+html[data-theme] body .auth-page :is(input,select,textarea) { background:var(--bw-bg) !important; background-image:none !important; color:var(--bw-text) !important; -webkit-text-fill-color:var(--bw-text) !important; border:1px solid var(--bw-border-strong) !important; box-shadow:none !important; }
+html[data-theme] body .auth-page :is(input,textarea)::placeholder { color:var(--bw-muted) !important; -webkit-text-fill-color:var(--bw-muted) !important; opacity:1 !important; }
+html[data-theme] body .auth-page input:focus { border-color:var(--bw-text) !important; outline:0 !important; box-shadow:0 0 0 3px rgba(128,128,128,.25) !important; }
+html[data-theme] body .auth-page input:-webkit-autofill { -webkit-box-shadow:0 0 0 1000px var(--bw-bg) inset !important; -webkit-text-fill-color:var(--bw-text) !important; caret-color:var(--bw-text); }
+html[data-theme] body .auth-page .auth-password button { background:var(--bw-raised) !important; border:1px solid var(--bw-border) !important; color:var(--bw-text) !important; }
+html[data-theme] body .auth-page .auth-password button svg { color:var(--bw-text) !important; stroke:var(--bw-text) !important; }
+html[data-theme] body .auth-page :is(.auth-submit,button[type="submit"]) { background:var(--bw-text) !important; background-image:none !important; color:var(--bw-bg) !important; -webkit-text-fill-color:var(--bw-bg) !important; border:1px solid var(--bw-text) !important; box-shadow:none !important; }
+html[data-theme] body .auth-page :is(.auth-submit,button[type="submit"]) svg { color:var(--bw-bg) !important; stroke:var(--bw-bg) !important; }
+html[data-theme] body .auth-page :is(.auth-footer,.auth-switch) { border-color:var(--bw-border) !important; }
+html[data-theme] body .auth-page input[type="checkbox"] { accent-color:var(--bw-text); }
+
+/* ------------------------------ home: atmosphere in greyscale, nothing blue ------------------------------ */
+html[data-theme] body :is(.market-ambient,.market-chart-haze,.market-background-chart,.market-analysis-card,.market-candles,.market-flow-line,.market-price-fill,.market-grid-lines,.market-structure-lines,.market-dots,.market-scan-bars,.market-scan-beam,.market-target-ring,.market-glass-icon,.market-status) { filter:grayscale(1) saturate(0) !important; }
+html[data-theme] body .market-ambient { opacity:.35 !important; }
+html[data-theme] body .market-chart-haze { background:none !important; }
+html[data-theme] body .ai-landing .ai-hero-subtitle, html[data-theme] body .ai-landing .ai-try-label { color:var(--bw-sub) !important; }
+html[data-theme] body .ai-landing .ai-prompt { background:var(--bw-card) !important; }
+html[data-theme] body .ai-landing :is(.ai-header-links > a) { color:var(--bw-sub) !important; }
+html[data-theme] body .ai-landing .ai-header-links > .ai-get-started { background:var(--bw-text) !important; color:var(--bw-bg) !important; border-color:var(--bw-text) !important; box-shadow:none !important; }
+
+/* ===================== v16: legacy colour tokens (--dash-*, --twai-public-*, loader) mapped to black & white ===================== */
+html[data-theme="dark"] .workspace.workspace-full, html[data-theme="dark"] body .workspace.workspace-full {
+  --dash-bg:#000000; --dash-ink:#ffffff; --dash-sub:#bdbdbd; --dash-faint:#8c8c8c; --dash-border:#232323; --dash-border-strong:#383838;
+  --dash-surface:#0a0a0a; --dash-top:#000000; --dash-sidebar:#000000; --dash-control:#0f0f0f; --dash-control-hover:#1a1a1a;
+  --dash-strong:#ffffff; --dash-strong-ink:#000000; --dash-shadow:none;
+}
+html[data-theme="light"] .workspace.workspace-full, html[data-theme="light"] body .workspace.workspace-full {
+  --dash-bg:#ffffff; --dash-ink:#0a0a0a; --dash-sub:#525252; --dash-faint:#737373; --dash-border:#e5e5e5; --dash-border-strong:#cfcfcf;
+  --dash-surface:#ffffff; --dash-top:#ffffff; --dash-sidebar:#fafafa; --dash-control:#ffffff; --dash-control-hover:#f5f5f5;
+  --dash-strong:#0a0a0a; --dash-strong-ink:#ffffff; --dash-shadow:0 8px 24px rgba(0,0,0,.05);
+}
+html[data-theme="dark"]  { --twai-public-bg:#000000; --twai-public-surface:#0a0a0a; --twai-public-ink:#ffffff; --twai-public-muted:#a8a8a8; --twai-public-border:#232323; }
+html[data-theme="light"] { --twai-public-bg:#ffffff; --twai-public-surface:#ffffff; --twai-public-ink:#0a0a0a; --twai-public-muted:#525252; --twai-public-border:#e5e5e5; }
+html[data-theme="dark"] .twai-loading-screen  { --twai-loader-ink:#ffffff; --twai-loader-muted:#a8a8a8; background:#000000 !important; background-image:none !important; }
+html[data-theme="light"] .twai-loading-screen { --twai-loader-ink:#0a0a0a; --twai-loader-muted:#525252; background:#ffffff !important; background-image:none !important; }
+
+html[data-theme="dark"]  { background:#000000 !important; background-image:none !important; }
+html[data-theme="light"] { background:#ffffff !important; background-image:none !important; }
+
+
+/* TRADER BRIDGE CLOSE ASSISTANT WHITE TEXT FIX V1 */
+/* Trader Bridge: improve contrast for the expanded floating Ask AI / Close assistant button. */
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-root > .floating-ai-trigger[aria-expanded="true"] {
+  background: #1c1c1c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #4a4a4a !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .38) !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-root > .floating-ai-trigger[aria-expanded="true"] :is(span, svg),
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-root > .floating-ai-trigger[aria-expanded="true"] svg * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-root > .floating-ai-trigger[aria-expanded="true"]:hover {
+  background: #262626 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+

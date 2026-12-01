@@ -1,0 +1,93 @@
+/* Trader Bridge — Dashboard category navigation contrast fix V6.
+   Shared by every dashboard section. Dark mode only; light mode is untouched. */
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .workspace-subnav-capsule {
+  background: #0a0a0a !important;
+  border-color: #242424 !important;
+  box-shadow: none !important;
+}
+
+/* Category pill that was incorrectly rendering as a white capsule. */
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .workspace-subnav-capsule .subnav-category {
+  background: #141414 !important;
+  background-image: none !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  border: 1px solid #303030 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .workspace-subnav-capsule .subnav-category svg {
+  color: #f5f5f5 !important;
+  stroke: #f5f5f5 !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .workspace-subnav-capsule .subnav-category b {
+  background: #292929 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #404040 !important;
+}
+
+/* Mobile category dropdown uses the same dark surface and readable options. */
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-category-select select {
+  background: #141414 !important;
+  background-image: none !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  border: 1px solid #303030 !important;
+  box-shadow: none !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-category-select select option {
+  background: #0a0a0a !important;
+  color: #f5f5f5 !important;
+}
+
+/* Shared dashboard page links: neutral charcoal active state, not a bright white outline. */
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-scroll button {
+  color: #bdbdbd !important;
+  -webkit-text-fill-color: #bdbdbd !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-scroll button:hover {
+  background: #171717 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #2d2d2d !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-scroll button.is-active {
+  background: #191919 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #3a3a3a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-group-label {
+  color: #888888 !important;
+  -webkit-text-fill-color: #888888 !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-divider {
+  background: #292929 !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-arrow {
+  background: #111111 !important;
+  color: #f5f5f5 !important;
+  border-color: #303030 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav .subnav-arrow:hover {
+  background: #1b1b1b !important;
+  border-color: #444444 !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full .workspace-subnav :is(.subnav-category-select select, .subnav-arrow):focus-visible {
+  outline: 2px solid #777777 !important;
+  outline-offset: 2px !important;
+}

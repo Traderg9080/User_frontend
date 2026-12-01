@@ -1,0 +1,98 @@
+/* Trader Bridge — AI Assistant pair chart Pin / Unpin V18
+   Pinned mode keeps the chart above the independently scrolling transcript.
+   Unpinned mode places the chart inside the transcript so it scrolls naturally. */
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pinbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 8px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: var(--text-muted, #9298a2) !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .06em !important;
+  line-height: 1.2 !important;
+  text-transform: uppercase !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 30px !important;
+  padding: 6px 10px !important;
+  border: 1px solid rgba(150, 160, 175, .30) !important;
+  border-radius: 999px !important;
+  background: rgba(22, 24, 29, .90) !important;
+  color: #e7e9ed !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease, color .16s ease !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-toggle:hover {
+  background: rgba(46, 49, 57, .98) !important;
+  border-color: rgba(190, 198, 211, .58) !important;
+  color: #fff !important;
+  transform: translateY(-1px) !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-toggle:focus-visible {
+  outline: 2px solid rgba(190, 198, 211, .9) !important;
+  outline-offset: 3px !important;
+}
+
+/* In normal chat-flow mode, the chart is a regular first item in the transcript. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript > .assistant-pair-chart-block-unpinned {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 auto 16px !important;
+  align-self: stretch !important;
+  flex: 0 0 auto !important;
+  z-index: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript > .assistant-pair-chart-block-unpinned .fx-pair-rate-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pinbar {
+    gap: 8px !important;
+  }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-toggle {
+    min-height: 32px !important;
+    padding: 7px 9px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-pair-chart-pin-toggle {
+    transition: none !important;
+  }
+}

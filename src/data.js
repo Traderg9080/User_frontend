@@ -1,9 +1,9 @@
 // Editable content, example market data, and pricing. No live market feed is connected.
 export const site = {
-  name: "Trader World AI",
+  name: "Trader Bridge",
   copyrightYear: 2026,
   disclaimer:
-    "Trader World AI is a research interface. Example data is illustrative, not live. Nothing on this website is financial advice. Trading involves risk, including the loss of capital.",
+    "Trader Bridge is a research interface. Example data is illustrative, not live. Nothing on this website is financial advice. Trading involves risk, including the loss of capital.",
 };
 export const markets = [
   {
@@ -81,7 +81,7 @@ export const plans = [
     cta: "Choose plan",
     popular: false,
     features: [
-      "Ask Trader World AI",
+      "Ask Trader Bridge",
       "Economic Calendar + News AI",
       "Trading Calculators",
       "Personal Watchlist",
@@ -139,7 +139,7 @@ export const plans = [
 ];
 export const faqs = [
   {
-    question: "What is Trader World AI?",
+    question: "What is Trader Bridge?",
     answer:
       "Your AI-powered trading intelligence platform — analyze, compare, plan and improve, all in one connected ecosystem. This frontend demonstrates the workflow with simulated data and example AI responses.",
   },
@@ -159,9 +159,9 @@ export const faqs = [
       "Yes. The Build Your Own Package section lets you select any combination of the eight AI modules and see your total monthly cost update instantly — no hidden bundles.",
   },
   {
-    question: "Does Trader World AI give financial advice?",
+    question: "Does Trader Bridge give financial advice?",
     answer:
-      "No. Trader World AI provides educational and analytical tools, not financial advice or trade execution. All market data and comparison records in this demo are simulated. Always do your own research.",
+      "No. Trader Bridge provides educational and analytical tools, not financial advice or trade execution. All market data and comparison records in this demo are simulated. Always do your own research.",
   },
   {
     question: "Can I cancel or change plans anytime?",
@@ -199,7 +199,7 @@ export const toolGroups = [
     color: "purple",
     tools: [
       {
-        name: "Ask Trader World AI",
+        name: "Ask Trader Bridge",
         description:
           "One AI that understands your trading questions and finds answers across the whole platform.",
         icon: "message",
@@ -362,7 +362,7 @@ export const toolGroups = [
       },
       {
         name: "Referrals and Rewards",
-        description: "Share Trader World AI and grow with the community.",
+        description: "Share Trader Bridge and grow with the community.",
         icon: "gift",
       },
     ],
@@ -370,7 +370,7 @@ export const toolGroups = [
 ];
 export const modules = [
   {
-    name: "Ask Trader World AI",
+    name: "Ask Trader Bridge",
     description: "Conversational AI across the whole platform",
     price: 19,
     icon: "message",
@@ -615,7 +615,7 @@ export const pageCopy = {
   assistant: {
     eyebrow: "YOUR AI TRADING ASSISTANT",
     before: "Ask ",
-    accent: "Trader World AI",
+    accent: "Trader Bridge",
     after: " anything about trading.",
     description:
       "Watch the AI understand your question, build search filters, scan the broker database and explain its reasoning — step by step.",
@@ -693,5 +693,5 @@ export const pageCopy = {
   footer:
     "Your AI-Powered Trading Intelligence Platform — analyze, compare, plan and improve, all in one connected ecosystem.",
   riskWarning:
-    "Trading foreign exchange, commodities, indices and crypto on margin carries a high level of risk and may not be suitable for all investors. Past performance is not indicative of future results. Trader World AI provides educational and analytical tools only — nothing on this platform is financial advice, and we do not promise guaranteed profits, risk-free trading or certain investment outcomes. All market data on this homepage is simulated.",
+    "Trading foreign exchange, commodities, indices and crypto on margin carries a high level of risk and may not be suitable for all investors. Past performance is not indicative of future results. Trader Bridge provides educational and analytical tools only — nothing on this platform is financial advice, and we do not promise guaranteed profits, risk-free trading or certain investment outcomes. All market data on this homepage is simulated.",
 };

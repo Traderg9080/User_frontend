@@ -1,0 +1,76 @@
+/* TWAI home-page sign in / sign up popup */
+.twai-gate-backdrop {
+  position: fixed; inset: 0; z-index: 2147483600;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto;
+  background: rgba(0, 0, 0, .66); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: twai-gate-fade .18s ease-out;
+}
+.twai-gate-modal {
+  position: relative; width: 100%; max-width: 420px; margin: auto;
+  padding: 28px 26px 22px; border-radius: 18px;
+  color: #f2f2f2; background: #0c0c0c; border: 1px solid #2a2a2a;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+  animation: twai-gate-pop .22s cubic-bezier(.2, .8, .2, 1);
+}
+.twai-gate-close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #bdbdbd; background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer;
+}
+.twai-gate-close:hover { color: #fff; background: #1b1b1b; border-color: #2f2f2f; }
+.twai-gate-eyebrow { margin: 0 0 8px; font-size: 11px; letter-spacing: .14em; color: #8d8d8d; font-weight: 600; }
+.twai-gate-modal h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; color: #fff; }
+.twai-gate-sub { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; color: #a8a8a8; }
+.twai-gate-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 16px; background: #151515; border: 1px solid #262626; border-radius: 12px; }
+.twai-gate-tabs button { padding: 9px 0; font-size: 13.5px; font-weight: 600; color: #a8a8a8; background: transparent; border: 0; border-radius: 9px; cursor: pointer; }
+.twai-gate-tabs button.is-active { color: #0a0a0a; background: #f2f2f2; }
+.twai-gate-form { display: grid; gap: 12px; }
+.twai-gate-form label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 600; color: #cfcfcf; }
+.twai-gate-form input:not([type="checkbox"]) {
+  width: 100%; box-sizing: border-box; padding: 11px 12px; font-size: 14px; color: #fff; background: #141414;
+  border: 1px solid #2c2c2c; border-radius: 10px; outline: none; -webkit-text-fill-color: #fff;
+}
+.twai-gate-form input::placeholder { color: #6f6f6f; -webkit-text-fill-color: #6f6f6f; }
+.twai-gate-form input:focus { border-color: #8a8a8a; box-shadow: 0 0 0 3px rgba(255, 255, 255, .08); }
+.twai-gate-form input[aria-invalid="true"] { border-color: #c0504d; }
+.twai-gate-password { position: relative; display: block; }
+.twai-gate-password input { padding-right: 42px !important; }
+.twai-gate-password button { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: inline-flex; padding: 6px; color: #a8a8a8; background: transparent; border: 0; cursor: pointer; }
+.twai-gate-password button:hover { color: #fff; }
+.twai-gate-form small, .twai-gate-error-line { font-size: 12px; font-weight: 500; color: #ff8d8a; }
+.twai-gate-terms { display: flex !important; align-items: center; gap: 8px !important; font-weight: 500 !important; color: #a8a8a8 !important; }
+.twai-gate-terms input { width: 16px; height: 16px; accent-color: #f2f2f2; }
+.twai-gate-alert { margin: 0; padding: 10px 12px; font-size: 13px; color: #ffb3b0; background: rgba(192, 80, 77, .14); border: 1px solid rgba(192, 80, 77, .4); border-radius: 10px; }
+.twai-gate-submit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 14px;
+  font-size: 14.5px; font-weight: 700; color: #0a0a0a; background: #f2f2f2; border: 0; border-radius: 11px; cursor: pointer;
+}
+.twai-gate-submit:hover:not(:disabled) { background: #fff; }
+.twai-gate-submit:disabled { opacity: .6; cursor: wait; }
+.twai-gate-switch { margin: 14px 0 0; text-align: center; font-size: 13px; color: #a8a8a8; }
+.twai-gate-switch button { padding: 0; font-weight: 700; color: #fff; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+
+html[data-theme="light"] .twai-gate-backdrop { background: rgba(20, 20, 20, .38); }
+html[data-theme="light"] .twai-gate-modal { color: #0a0a0a; background: #fff; border-color: #e5e5e5; box-shadow: 0 30px 80px rgba(0, 0, 0, .22); }
+html[data-theme="light"] .twai-gate-modal h2 { color: #0a0a0a; }
+html[data-theme="light"] .twai-gate-eyebrow, html[data-theme="light"] .twai-gate-sub, html[data-theme="light"] .twai-gate-switch, html[data-theme="light"] .twai-gate-terms { color: #525252 !important; }
+html[data-theme="light"] .twai-gate-close { color: #525252; }
+html[data-theme="light"] .twai-gate-close:hover { color: #0a0a0a; background: #f5f5f5; border-color: #e5e5e5; }
+html[data-theme="light"] .twai-gate-tabs { background: #f5f5f5; border-color: #e5e5e5; }
+html[data-theme="light"] .twai-gate-tabs button { color: #525252; }
+html[data-theme="light"] .twai-gate-tabs button.is-active { color: #fff; background: #0a0a0a; }
+html[data-theme="light"] .twai-gate-form label { color: #262626; }
+html[data-theme="light"] .twai-gate-form input:not([type="checkbox"]) { color: #0a0a0a; -webkit-text-fill-color: #0a0a0a; background: #fff; border-color: #d4d4d4; }
+html[data-theme="light"] .twai-gate-form input:focus { border-color: #0a0a0a; box-shadow: 0 0 0 3px rgba(0, 0, 0, .08); }
+html[data-theme="light"] .twai-gate-password button { color: #525252; }
+html[data-theme="light"] .twai-gate-submit { color: #fff; background: #0a0a0a; }
+html[data-theme="light"] .twai-gate-submit:hover:not(:disabled) { background: #262626; }
+html[data-theme="light"] .twai-gate-switch button { color: #0a0a0a; }
+html[data-theme="light"] .twai-gate-form small, html[data-theme="light"] .twai-gate-error-line { color: #b3261e; }
+html[data-theme="light"] .twai-gate-alert { color: #8c1d18; }
+
+@keyframes twai-gate-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes twai-gate-pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .twai-gate-modal { padding: 24px 18px 18px; border-radius: 16px; } }
+@media (prefers-reduced-motion: reduce) { .twai-gate-backdrop, .twai-gate-modal { animation: none; } }

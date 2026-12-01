@@ -1,0 +1,490 @@
+/* Trader Bridge — Ask AI floating panel polish.
+   Scoped only to the floating dashboard assistant; it does not change the full AI page. */
+
+html body .workspace.workspace-full .floating-ai-root {
+  right: 22px !important;
+  bottom: 20px !important;
+  z-index: 160 !important;
+}
+
+html body .workspace.workspace-full .floating-ai-window {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(440px, calc(100vw - 32px)) !important;
+  height: min(670px, calc(100dvh - 112px)) !important;
+  min-height: 440px !important;
+  max-height: calc(100dvh - 112px) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  isolation: isolate !important;
+}
+
+html body .workspace.workspace-full .floating-ai-heading {
+  flex: 0 0 62px !important;
+  min-height: 62px !important;
+  padding: 10px 14px !important;
+  gap: 10px !important;
+}
+html body .workspace.workspace-full .floating-ai-heading .gradient-icon {
+  width: 36px !important;
+  height: 36px !important;
+  flex-basis: 36px !important;
+  border-radius: 12px !important;
+}
+html body .workspace.workspace-full .floating-ai-heading strong {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+html body .workspace.workspace-full .floating-ai-heading small {
+  font-size: 10px !important;
+}
+
+/* The reused chat component is a three-zone flex layout: scrollable transcript,
+   fixed composer, and no page-level scrolling inside the popup. */
+html body .workspace.workspace-full .floating-ai-window .assistant-chat-shell {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 10px 12px 11px !important;
+  gap: 9px !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-chat-header {
+  display: none !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-chat-transcript {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 5px 3px 10px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+}
+
+/* Compact welcome state: correct the h2/icon selectors used by the actual JSX. */
+html body .workspace.workspace-full .floating-ai-window .assistant-welcome.ai-chat-welcome {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding: 8px 3px 4px !important;
+  gap: 0 !important;
+  text-align: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .workspace.workspace-full .floating-ai-window .ai-welcome-eyebrow {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  width: 100% !important;
+  margin: 0 0 12px !important;
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+  letter-spacing: .10em !important;
+  text-align: center !important;
+}
+html body .workspace.workspace-full .floating-ai-window .ai-chat-welcome-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  margin: 0 auto 11px !important;
+  border-radius: 14px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-welcome h2,
+html body .workspace.workspace-full .floating-ai-window .ai-chat-welcome h2 {
+  width: 100% !important;
+  max-width: 360px !important;
+  margin: 0 auto 8px !important;
+  font-size: clamp(21px, 2vw, 25px) !important;
+  font-weight: 730 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -.045em !important;
+  text-wrap: balance !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-welcome p {
+  width: 100% !important;
+  max-width: 340px !important;
+  margin: 0 auto 13px !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-starters {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 390px !important;
+  margin: 2px auto 0 !important;
+  gap: 7px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-starters button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 8px 9px !important;
+  border-radius: 11px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-starters button > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-welcome-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  margin: 12px auto 0 !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-welcome-actions .ai-personalize-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+}
+
+/* Conversation state */
+html body .workspace.workspace-full .floating-ai-window .messages {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 3px 1px 8px !important;
+  gap: 10px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .chat-message {
+  width: fit-content !important;
+  max-width: 94% !important;
+  min-width: 0 !important;
+  padding: 9px 11px !important;
+  border-radius: 12px !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+html body .workspace.workspace-full .floating-ai-window .chat-message .chat-body,
+html body .workspace.workspace-full .floating-ai-window .chat-message .chat-body p {
+  max-width: 100% !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Composer: allowance + context + input stay together and never overlap. */
+html body .workspace.workspace-full .floating-ai-window .assistant-composer {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 4 !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 9px 10px 7px !important;
+  border-radius: 14px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-allowance-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 7px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-allowance-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  max-width: 100% !important;
+  padding: 4px 8px !important;
+  border: 1px solid rgba(148,163,184,.25) !important;
+  border-radius: 999px !important;
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-bar {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 0 7px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-trigger {
+  flex: 0 0 auto !important;
+  height: 29px !important;
+  padding: 0 9px !important;
+  font-size: 10px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-chips {
+  display: flex !important;
+  flex: 1 1 150px !important;
+  min-width: 0 !important;
+  gap: 4px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-empty {
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-chip {
+  max-width: 100% !important;
+  height: 24px !important;
+  gap: 4px !important;
+  font-size: 9px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer-row {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding-top: 7px !important;
+  border-top: 1px solid rgba(148,163,184,.15) !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-attach-button,
+html body .workspace.workspace-full .floating-ai-window .assistant-send-button {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  border-radius: 10px !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer-row textarea {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 1% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  max-height: 84px !important;
+  margin: 0 !important;
+  padding: 8px 4px !important;
+  border: 0 !important;
+  resize: vertical !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  overflow-y: auto !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 3px 8px !important;
+  margin: 6px 2px 0 !important;
+  font-size: 8px !important;
+  line-height: 1.3 !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-composer-footer span:last-child {
+  display: none !important;
+}
+html body .workspace.workspace-full .floating-ai-window .assistant-disclaimer {
+  display: none !important;
+}
+html body .workspace.workspace-full .floating-ai-window .ai-chat-error {
+  flex: 0 0 auto !important;
+  margin: 0 12px 8px !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+
+/* Dark theme */
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window {
+  color: #eef2f7 !important;
+  background: #0b0e13 !important;
+  border: 1px solid #2a3039 !important;
+  box-shadow: 0 22px 64px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.045) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-heading {
+  background: #0e1218 !important;
+  border-bottom: 1px solid #252c35 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-heading strong { color: #f4f7fb !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-heading small { color: #8e9aaa !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-heading .icon-button {
+  color: #c8d1dc !important;
+  background: #171d25 !important;
+  border-color: #303a47 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .ai-welcome-eyebrow { color: #9aa7b6 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .ai-chat-welcome h2 { color: #f4f6fa !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .ai-chat-welcome h2 em { color: #aeb9c8 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-welcome p { color: #a7b1bf !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-starters button {
+  color: #dce4ed !important;
+  background: #121821 !important;
+  border-color: #293440 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-starters button:hover {
+  background: #1a2531 !important;
+  border-color: #536d86 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-welcome-actions .ai-personalize-link { color: #aebccc !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer {
+  color: #e8edf4 !important;
+  background: #10151c !important;
+  border: 1px solid #303a46 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-allowance-pill {
+  color: #b9c5d3 !important;
+  background: #151c24 !important;
+  border-color: #2c3946 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-allowance-pill strong { color: #f4f7fb !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-trigger,
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-chip {
+  color: #e0e7ef !important;
+  background: #171e27 !important;
+  border-color: #303b48 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-empty { color: #8f9bab !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer-row textarea {
+  color: #edf2f8 !important;
+  -webkit-text-fill-color: #edf2f8 !important;
+  background: transparent !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer-row textarea::placeholder {
+  color: #8793a2 !important;
+  -webkit-text-fill-color: #8793a2 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .assistant-composer-footer { color: #8793a2 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .chat-message {
+  color: #dfe7f0 !important;
+  background: #151c25 !important;
+  border-color: #2a3542 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .floating-ai-window .chat-message.user {
+  color: #fff !important;
+  background: #264966 !important;
+  border-color: #355e7c !important;
+}
+
+/* Light theme */
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window {
+  color: #17212d !important;
+  background: #ffffff !important;
+  border: 1px solid #dce3ea !important;
+  box-shadow: 0 22px 60px rgba(24,39,54,.20) !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-heading {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #e5eaf0 !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-heading strong { color: #17212d !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-heading small { color: #6f7e8d !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .ai-welcome-eyebrow { color: #718096 !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .ai-chat-welcome h2 { color: #17212d !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .ai-chat-welcome h2 em { color: #61758a !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-welcome p { color: #5d6b7b !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-starters button {
+  color: #263747 !important;
+  background: #f8fafc !important;
+  border-color: #e0e7ee !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-welcome-actions .ai-personalize-link { color: #526579 !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer {
+  color: #17212d !important;
+  background: #fbfcfd !important;
+  border: 1px solid #dce4eb !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-allowance-pill {
+  color: #5b6876 !important;
+  background: #f5f8fa !important;
+  border-color: #e1e7ed !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-allowance-pill strong { color: #17212d !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-trigger,
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-chip {
+  color: #253747 !important;
+  background: #fff !important;
+  border-color: #dce4eb !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer-row textarea { color: #17212d !important; -webkit-text-fill-color: #17212d !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer-row textarea::placeholder { color: #8995a3 !important; -webkit-text-fill-color: #8995a3 !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .assistant-composer-footer { color: #7b8794 !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .chat-message { color: #273747 !important; background: #f7f9fb !important; border-color: #e1e7ed !important; }
+html[data-theme="light"] body .workspace.workspace-full .floating-ai-window .chat-message.user { color: #fff !important; background: #477da3 !important; }
+
+/* Context picker is allowed to open above the composer rather than being clipped. */
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-bar { z-index: 8 !important; }
+html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-pop {
+  z-index: 20 !important;
+  max-width: min(410px, calc(100vw - 44px)) !important;
+}
+
+@media (max-width: 760px) {
+  html body .workspace.workspace-full .floating-ai-root {
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  html body .workspace.workspace-full .floating-ai-window {
+    right: 0 !important;
+    bottom: 58px !important;
+    width: min(440px, calc(100vw - 20px)) !important;
+    height: min(640px, calc(100dvh - 88px)) !important;
+    min-height: min(390px, calc(100dvh - 88px)) !important;
+    max-height: calc(100dvh - 88px) !important;
+    border-radius: 19px !important;
+  }
+  html body .workspace.workspace-full .floating-ai-window .assistant-chat-shell { padding: 8px 9px 9px !important; gap: 7px !important; }
+  html body .workspace.workspace-full .floating-ai-window .assistant-starters { gap: 6px !important; }
+  html body .workspace.workspace-full .floating-ai-window .assistant-starters button { min-height: 42px !important; padding: 7px 8px !important; }
+}
+@media (max-width: 390px) {
+  html body .workspace.workspace-full .floating-ai-window .assistant-starters { grid-template-columns: 1fr !important; }
+  html body .workspace.workspace-full .floating-ai-window .assistant-starters button { min-height: 38px !important; }
+  html body .workspace.workspace-full .floating-ai-window .assistant-composer .ctx-empty { max-width: 125px !important; }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  html body .workspace.workspace-full .floating-ai-window {
+    height: calc(100dvh - 100px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 100px) !important;
+  }
+  html body .workspace.workspace-full .floating-ai-window .assistant-welcome-actions { margin-top: 8px !important; }
+}

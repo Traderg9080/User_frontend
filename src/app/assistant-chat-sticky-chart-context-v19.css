@@ -1,0 +1,133 @@
+/* Trader Bridge V19 — pinned pair data reaches AI; composer stays in the chat viewport.
+   Scoped only to the full-screen AI Assistant. Existing chart and message controls remain intact. */
+
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-page,
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  gap: 8px !important;
+  padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+}
+
+/* Pinned chart remains a separate, non-scrolling item above the transcript. */
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-pair-chart-block-pinned {
+  order: 1 !important;
+  flex: 0 1 auto !important;
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Only the conversation scrolls. Unpinned charts remain inside this scroller. */
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-chat-transcript {
+  order: 2 !important;
+  display: block !important;
+  flex: 1 1 0 !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-gutter: stable !important;
+  box-sizing: border-box !important;
+}
+
+/* Free-plan notice keeps its place above the composer without stealing its anchor. */
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .mx-4 {
+  order: 3 !important;
+  flex: 0 0 auto !important;
+}
+
+/* The composer is outside the transcript scroller and remains visible at the bottom. */
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer {
+  order: 4 !important;
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 40 !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 9px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+  border: 1px solid rgba(148, 163, 184, .25) !important;
+  border-radius: 19px !important;
+  background: rgba(9, 11, 15, .97) !important;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .35), 0 10px 28px rgba(0, 0, 0, .22) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  box-sizing: border-box !important;
+}
+
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .ai-chat-error {
+  order: 5 !important;
+  flex: 0 0 auto !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  align-self: center !important;
+  margin: 0 auto !important;
+}
+
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-disclaimer {
+  order: 6 !important;
+  flex: 0 0 auto !important;
+  align-self: center !important;
+  width: min(100%, var(--twai-chat-max-width, 900px)) !important;
+  max-width: var(--twai-chat-max-width, 900px) !important;
+  margin: 0 auto !important;
+  padding-bottom: 2px !important;
+}
+
+html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell .assistant-composer-row textarea {
+  min-height: 42px !important;
+  max-height: 132px !important;
+  resize: vertical !important;
+}
+
+@media (max-width: 760px) {
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell {
+    gap: 6px !important;
+    padding-inline: 6px !important;
+  }
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-chat-transcript,
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer,
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-disclaimer {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer {
+    padding: 8px 9px calc(8px + env(safe-area-inset-bottom)) !important;
+    border-radius: 17px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript {
+    scroll-behavior: auto !important;
+  }
+}

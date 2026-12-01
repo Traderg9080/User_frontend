@@ -1,0 +1,351 @@
+/* Trader Bridge V16 — professional AI assistant conversation styling.
+   Scoped to the dashboard assistant only; no auth, public-site or other dashboard layouts are changed. */
+
+html[data-theme] body .workspace.workspace-full.is-ai-assistant {
+  --twai-chat-max-width: 900px;
+  --twai-chat-text: var(--finance-text, #f5f5f5);
+  --twai-chat-subtle: var(--finance-subtle, #bdbdbd);
+  --twai-chat-muted: var(--finance-muted, #8c8c8c);
+  --twai-chat-border: var(--finance-border, #242424);
+  --twai-chat-surface: var(--finance-card, #0a0a0a);
+  --twai-chat-raised: var(--finance-card-raised, #151515);
+}
+
+/* One centred reading column. The transcript, answer content and composer share the same measure. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell {
+  gap: 12px !important;
+  padding: 8px clamp(10px, 2vw, 24px) 10px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript {
+  padding: 14px 10px 18px !important;
+  scrollbar-color: rgba(145,145,145,.42) transparent !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript::-webkit-scrollbar-thumb {
+  background: rgba(145,145,145,.42) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript > .messages {
+  width: min(100%, var(--twai-chat-max-width)) !important;
+  max-width: var(--twai-chat-max-width) !important;
+  margin-inline: auto !important;
+  padding: 12px 0 24px !important;
+  gap: 24px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  overflow-wrap: anywhere !important;
+  font-family: inherit !important;
+}
+
+/* Assistant answer: clean document-like response, not a narrow floating card. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.assistant {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 2px 2px 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.78 !important;
+  letter-spacing: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-role {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 0 9px !important;
+  color: var(--twai-chat-muted) !important;
+  -webkit-text-fill-color: var(--twai-chat-muted) !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+  letter-spacing: .075em !important;
+  text-transform: uppercase !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-role::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 7px !important;
+  height: 7px !important;
+  flex: 0 0 7px !important;
+  border-radius: 50% !important;
+  background: #a3a3a3 !important;
+  box-shadow: 0 0 0 3px rgba(163,163,163,.10) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-body {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  color: var(--twai-chat-text) !important;
+  -webkit-text-fill-color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.78 !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Chat Markdown hierarchy and spacing. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md {
+  width: 100% !important;
+  color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.78 !important;
+  letter-spacing: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md > :first-child { margin-top: 0 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md > :last-child { margin-bottom: 0 !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-p {
+  margin: 0 0 14px !important;
+  color: var(--twai-chat-text) !important;
+  font-size: 14px !important;
+  line-height: 1.78 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-h {
+  margin: 22px 0 9px !important;
+  color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-weight: 760 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.32 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant h2.chat-md-h { font-size: 20px !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant h3.chat-md-h {
+  padding-bottom: 7px !important;
+  border-bottom: 1px solid var(--twai-chat-border) !important;
+  font-size: 16px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant :is(h4,h5).chat-md-h { font-size: 14px !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 0 15px !important;
+  padding: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-list li {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  color: var(--twai-chat-text) !important;
+  font-size: 14px !important;
+  line-height: 1.72 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-list li:not(.is-ordered)::before {
+  width: 5px !important;
+  height: 5px !important;
+  flex: 0 0 5px !important;
+  margin-top: .72em !important;
+  background: var(--twai-chat-muted) !important;
+  opacity: .8 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-num {
+  color: var(--twai-chat-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md strong {
+  font-weight: 720 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md a {
+  color: var(--twai-market-info, #93c5fd) !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(147,197,253,.55) !important;
+  text-underline-offset: 3px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-code,
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-pre {
+  background: var(--twai-chat-raised) !important;
+  color: var(--twai-chat-text) !important;
+  border: 1px solid var(--twai-chat-border) !important;
+  border-radius: 8px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-pre {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  padding: 14px 16px !important;
+  margin: 0 0 15px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-quote {
+  margin: 0 0 15px !important;
+  padding: 10px 14px !important;
+  border-left: 3px solid #737373 !important;
+  border-radius: 0 8px 8px 0 !important;
+  background: var(--twai-chat-surface) !important;
+  color: var(--twai-chat-subtle) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-hr {
+  margin: 18px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--twai-chat-border) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-table-wrap {
+  max-width: 100% !important;
+  margin: 0 0 16px !important;
+  overflow-x: auto !important;
+  border: 1px solid var(--twai-chat-border) !important;
+  border-radius: 10px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-table {
+  width: 100% !important;
+  min-width: 480px !important;
+  border-collapse: collapse !important;
+  background: var(--twai-chat-surface) !important;
+  font-size: 13px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-table :is(th,td) {
+  padding: 10px 12px !important;
+  border-bottom: 1px solid var(--twai-chat-border) !important;
+  text-align: left !important;
+  vertical-align: top !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-table th {
+  background: var(--twai-chat-raised) !important;
+  color: var(--twai-chat-subtle) !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-table tr:last-child td { border-bottom: 0 !important; }
+
+/* Semantic financial language: green gains, red losses, amber caution. */
+html[data-theme="dark"] body .workspace.workspace-full.is-ai-assistant {
+  --twai-market-positive: #32d583;
+  --twai-market-negative: #ff647a;
+  --twai-market-warning: #f3b85b;
+  --twai-market-info: #a3a3a3;
+}
+html[data-theme="light"] body .workspace.workspace-full.is-ai-assistant {
+  --twai-market-positive: #15803d;
+  --twai-market-negative: #dc2626;
+  --twai-market-warning: #a16207;
+  --twai-market-info: #525252;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md :is(.chat-md-tone-positive) {
+  color: var(--twai-market-positive) !important;
+  -webkit-text-fill-color: var(--twai-market-positive) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md :is(.chat-md-tone-negative) {
+  color: var(--twai-market-negative) !important;
+  -webkit-text-fill-color: var(--twai-market-negative) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md :is(.chat-md-tone-warning) {
+  color: var(--twai-market-warning) !important;
+  -webkit-text-fill-color: var(--twai-market-warning) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-value { font-variant-numeric: tabular-nums !important; font-weight: 650 !important; }
+
+/* User prompt: right-aligned compact bubble; assistant output remains a readable document column. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message.user {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.user .chat-role {
+  margin: 0 2px 5px 0 !important;
+  color: var(--twai-chat-muted) !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .04em !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.user .chat-body {
+  width: fit-content !important;
+  max-width: min(100%, 680px) !important;
+  padding: 11px 15px !important;
+  border: 1px solid var(--twai-chat-border) !important;
+  border-radius: 16px 16px 5px 16px !important;
+  background: var(--twai-chat-raised) !important;
+  color: var(--twai-chat-text) !important;
+  -webkit-text-fill-color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+
+/* Composer aligns with the answer column, with consistent font, padding and quiet borders. */
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer {
+  width: min(100%, var(--twai-chat-max-width)) !important;
+  max-width: var(--twai-chat-max-width) !important;
+  margin: 7px auto 0 !important;
+  padding: 9px 12px 8px !important;
+  border: 1px solid var(--twai-chat-border) !important;
+  border-radius: 18px !important;
+  background: var(--twai-chat-surface) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.20) !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer-row textarea {
+  background: transparent !important;
+  color: var(--twai-chat-text) !important;
+  -webkit-text-fill-color: var(--twai-chat-text) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer-row textarea::placeholder {
+  color: var(--twai-chat-muted) !important;
+  -webkit-text-fill-color: var(--twai-chat-muted) !important;
+  opacity: 1 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer-footer {
+  margin: 7px 4px 0 !important;
+  color: var(--twai-chat-muted) !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-disclaimer {
+  width: min(100%, var(--twai-chat-max-width)) !important;
+  max-width: var(--twai-chat-max-width) !important;
+  margin: 8px auto 0 !important;
+  color: var(--twai-chat-muted) !important;
+  font-family: inherit !important;
+  font-size: 10px !important;
+  line-height: 1.45 !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-msg-actions { margin-top: 9px !important; }
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-msg-action {
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  border: 1px solid var(--twai-chat-border) !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--twai-chat-subtle) !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-msg-action:hover {
+  background: var(--twai-chat-raised) !important;
+  color: var(--twai-chat-text) !important;
+}
+
+/* Mobile: same hierarchy without forcing a desktop-width reading column. */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell { padding: 4px 5px 6px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript { padding: 8px 3px 12px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript > .messages { width: 100% !important; max-width: 100% !important; gap: 19px !important; padding: 8px 2px 18px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-transcript .chat-message { width: 100% !important; max-width: 100% !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-body,
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md,
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-p,
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.assistant .chat-md-list li { font-size: 13px !important; line-height: 1.72 !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .chat-message.user .chat-body { max-width: 92% !important; font-size: 13px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer { width: 100% !important; max-width: 100% !important; margin-top: 4px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer-footer { font-size: 9px !important; }
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-composer-footer span:last-child { display: none !important; }
+}

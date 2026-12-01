@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import {
   ArrowUpRight,
@@ -43,27 +43,57 @@ import {
   CalendarClock,
   Shield,
   CircleUserRound,
+  Pin,
+  PinOff,
 } from "lucide-react";
 import { insightPrompts, markets } from "@/data";
-import { askTraderWorld, imageAsDataUrl } from "@/services/assistant";
+import { askTraderWorld, imageAsDataUrl, AssistantQuotaError, type AiUsageSnapshot } from "@/services/assistant";
 import { ToolLibrary } from "@/components/tool-library";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { IntelligenceDashboard } from "./intelligence-dashboard";
+import { FinanceOverview } from "./finance-overview";
+import { DashboardAmbient } from "./dashboard-ambient";
 import { consumePendingChart } from "@/lib/pending-chart";
-import { useDemoProfile, useWorkspace } from "@/lib/use-workspace";
+import { useWorkspace } from "@/lib/use-workspace";
+import { useUserProfile } from "@/lib/use-user-profile";
+import { UserProfileModal } from "@/components/profile/user-profile-modal";
+import { PlanSelectionModal } from "@/components/dashboard/plan-selection-modal";
+import { TraderPassportPanel } from "@/components/dashboard/trader-passport/trader-passport-panel";
 import { useDashboardNavigationStore } from "@/store/dashboard-navigation.store";
 import { Coin, Modal } from "../ui";
 import { formatPrice, PriceChart } from "../price-chart";
-import { SidebarCollapseButton, WorkspaceSidebar, workspaceNav } from "./sidebar/workspace-sidebar";
+import { SidebarCollapseButton, WorkspaceSidebar, workspaceNav, categoryForTab, sidebarCategories, type SidebarCategory } from "./sidebar/workspace-sidebar";
+import { WorkspaceSubnav } from "./sidebar/workspace-subnav";
+import { AssistantThinking, ChatMarkdown, CopyButton, TypedMarkdown } from "./chat-markdown";
+import { AssistantContextBar, type ContextKey } from "./assistant-context";
+import { getMyPassport } from "@/services/trader-passport";
+import { SubscriptionCenter } from "@/components/dashboard/subscriptions/subscription-center";
+import { SupportCenter } from "@/components/dashboard/support/SupportCenter";
 
 import { DashboardPageRenderer } from "./pages/dashboard-page-renderer";
+import BrokerComparisonLive from "./broker-comparison/broker-comparison-live";
+import PropFirmComparisonLive from "./prop-firm-comparison/prop-firm-comparison-live";
 import { DashboardModuleCard } from "./navigation/dashboard-module-card";
 import { DashboardQuickLink } from "./navigation/dashboard-quick-link";
+import { LiveWatchlist } from "./live-watchlist";
+import { LiveNews } from "./live-news";
+import { LiveCalendar } from "./live-calendar";
+import { Calculators, RiskPlanner } from "./analysis-calc";
+import { PreTradeChecklist, AccountAuditor, ChartAndStrategyAi } from "./analysis-trade";
+import { WhyMarketMoving, CentralBankIntelligence, NewsImpactAnalyzer, DailyMarketBrief } from "./market-intel";
+import SavedAnalysis from "./saved-analysis/SavedAnalysis";
+import { useLiveMarkets } from "@/lib/use-live-fx";
+import { FxPairExchangeRateChart, loadPairChartHistory, type PairChartInstrument, type PairChartRange } from "./fx-pair-exchange-rate-chart";
+import { formatNumber } from "@/lib/fx";
+import { apiRequest } from "@/services/api-client"; // TWAI_PRICE_ALERTS_API
+import { getUserNotifications, markUserNotificationRead, markAllUserNotificationsRead, type UserNotification } from "@/services/notifications";
+import type { SubscriptionAccess } from "@/services/subscription-access";
+import { FREE_DEFAULT_MODULES, FREE_DAILY_AI_ANALYSES, subscriptionMenuSlug } from "@/data/subscription-module-catalog";
 
 type Entry = { id: string; text: string; date: string };
-type Alert = { id: string; symbol: string; price: number };
+type Alert = { id: string; symbol: string; price: number; currency?: string; name?: string; direction?: "above" | "below" };
 type Message = { role: "user" | "assistant"; text: string };
 type ChatThread = { id: string; title: string; messages: Message[]; updatedAt: string };
+type DisplayCurrency = "USD" | "INR" | "EUR" | "GBP" | "AED" | "JPY" | "CAD" | "AUD" | "CHF" | "CNY";
+const displayCurrencies: DisplayCurrency[] = ["USD", "INR", "EUR", "GBP", "AED", "JPY", "CAD", "AUD", "CHF", "CNY"];
 function MarketBoardWrapper({ expandedByDefault, children }: { expandedByDefault: boolean; children: ReactNode }) {
   return <details className="intelligence-market-board" open={expandedByDefault || undefined}>
     <summary><ChartNoAxesCombined size={18} /><span><strong>Sample market research board</strong><small>Open interactive charts, sample prices and watchlist controls</small></span><ChevronDown size={17}/></summary>
@@ -79,27 +109,146 @@ const alertSchema = z.coerce
   .number()
   .positive("Enter a price greater than zero.")
   .max(100000000, "Enter a price below 100 million.");
+function getDisplayPlanLabel(value?: string | null) {
+  const normalized = value?.trim();
+  if (!normalized || /^(none|null|undefined|no plan)$/i.test(normalized)) return "Free plan";
+  return /plan$/i.test(normalized) ? normalized : `${normalized} plan`;
+}
+function formatNotificationTime(value: string): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (elapsedSeconds < 60) return "Just now";
+  if (elapsedSeconds < 3600) return `${Math.floor(elapsedSeconds / 60)}m ago`;
+  if (elapsedSeconds < 86400) return `${Math.floor(elapsedSeconds / 3600)}h ago`;
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(date);
+}
 export function Workspace({
   preview = false,
   onClose,
   initialTab = "Overview",
+  moduleAccess = null,
 }: {
   preview?: boolean;
   onClose?: () => void;
   initialTab?: string;
+  moduleAccess?: SubscriptionAccess | null;
 }) {
   const activeTab = useDashboardNavigationStore((state) => state.activeTab);
   const setActiveTab = useDashboardNavigationStore((state) => state.setActiveTab);
+  const [lockedModuleLabel, setLockedModuleLabel] = useState<string | null>(null);
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+  const isModuleAccessible = (label: string) => {
+    if (!moduleAccess) return true; // compatibility with API servers not yet exposing entitlements
+    if (["Subscriptions", "Help & resources", "Help"].includes(label)) return true;
+    const slug = subscriptionMenuSlug(label);
+    if (!moduleAccess.hasActiveSubscription || moduleAccess.isDefaultFree) {
+      return moduleAccess.modules.includes(slug) || (FREE_DEFAULT_MODULES as readonly string[]).includes(slug);
+    }
+    return moduleAccess.modules.includes(slug);
+  };
+  // Plan selection is user-initiated only. Do not auto-open it on refresh,
+  // module navigation, or when entering the AI Assistant. Explicit plan actions remain active.
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab, setActiveTab]);
+  useEffect(() => {
+    if (!isModuleAccessible(activeTab)) {
+      setLockedModuleLabel(activeTab);
+      setActiveTab("Subscriptions");
+    }
+  // The API entitlement object is stable for the lifetime of this dashboard session.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, moduleAccess, setActiveTab]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [menuCategory, setMenuCategory] = useState<SidebarCategory>("workspace");
   const [floatingAiOpen, setFloatingAiOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readNotifications, setReadNotifications] = useState(false);
+  const [notifications, setNotifications] = useState<UserNotification[]>([]);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
+  const [markingAllNotificationsRead, setMarkingAllNotificationsRead] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const refreshNotifications = useCallback(async (silent = false) => {
+    if (!silent) setNotificationsLoading(true);
+    try {
+      const feed = await getUserNotifications();
+      setNotifications(feed.notifications);
+      setUnreadNotificationCount(feed.unreadCount);
+      setNotificationsError("");
+    } catch (error) {
+      console.warn("Unable to load Trader Bridge notifications", error);
+      setNotificationsError("Notifications could not be loaded. Check your connection and try again.");
+    } finally {
+      if (!silent) setNotificationsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (preview) return;
+    void refreshNotifications(true);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshNotifications(true);
+    }, 30_000);
+    const refreshOnFocus = () => void refreshNotifications(true);
+    window.addEventListener("focus", refreshOnFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshOnFocus);
+    };
+  }, [preview, refreshNotifications]);
+
+  async function handleMarkAllNotificationsRead() {
+    if (markingAllNotificationsRead || unreadNotificationCount === 0) return;
+    setMarkingAllNotificationsRead(true);
+    try {
+      await markAllUserNotificationsRead();
+      const readAt = new Date().toISOString();
+      setNotifications((items) => items.map((item) => ({ ...item, readAt: item.readAt ?? readAt })));
+      setUnreadNotificationCount(0);
+      setNotificationsError("");
+    } catch (error) {
+      console.warn("Unable to mark Trader Bridge notifications as read", error);
+      setNotificationsError("Could not mark notifications as read. Please try again.");
+    } finally {
+      setMarkingAllNotificationsRead(false);
+    }
+  }
+
+  async function handleNotificationOpen(item: UserNotification) {
+    if (!item.readAt) {
+      try {
+        await markUserNotificationRead(item.id);
+        const readAt = new Date().toISOString();
+        setNotifications((items) => items.map((notification) => notification.id === item.id ? { ...notification, readAt } : notification));
+        setUnreadNotificationCount((count) => Math.max(0, count - 1));
+      } catch (error) {
+        console.warn("Unable to mark Trader Bridge notification as read", error);
+        setNotificationsError("This notification could not be marked as read.");
+      }
+    }
+    setNotificationsOpen(false);
+    if (item.href) {
+      try {
+        const destination = new URL(item.href, window.location.origin);
+        if (destination.origin === window.location.origin && destination.pathname.startsWith("/dashboard/")) {
+          window.location.assign(destination.toString());
+        }
+      } catch {
+        // Ignore malformed or non-local notification links.
+      }
+    }
+  }
   const [dashboardTopbarHidden, setDashboardTopbarHidden] = useState(false);
+  const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrency>("USD");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("twai-display-currency");
+      if (saved && displayCurrencies.includes(saved as DisplayCurrency)) setDisplayCurrency(saved as DisplayCurrency);
+    } catch { /* currency preference storage is optional */ }
+  }, []);
   /* V19 assistant page scroll reset */
   useEffect(() => {
     if (activeTab !== "AI assistant") return;
@@ -141,7 +290,8 @@ export function Workspace({
   const [category, setCategory] = useState("All markets");
   const [query, setQuery] = useState("");
   const { data, update, storageError } = useWorkspace();
-  const profile = useDemoProfile();
+  const { profile, setProfile } = useUserProfile();
+  const [userProfileOpen, setUserProfileOpen] = useState(false);
   const [passportEditOpen, setPassportEditOpen] = useState(false);
   const [passwordEditOpen, setPasswordEditOpen] = useState(false);
   const [passportName, setPassportName] = useState("Trader");
@@ -176,7 +326,7 @@ export function Workspace({
     try {
       const existing = JSON.parse(localStorage.getItem("twai-profile") || "{}");
       localStorage.setItem("twai-profile", JSON.stringify({
-        name, email, plan: typeof existing.plan === "string" ? existing.plan : "Starter",
+        name, email, plan: typeof existing.plan === "string" ? existing.plan : "Free",
       }));
       setPassportError("");
       setPassportMessage("Your profile details were saved in this browser.");
@@ -209,18 +359,74 @@ export function Workspace({
     setPasswordEditOpen(false);
     e.currentTarget.reset();
   }
-  const { watchlist, entries, alerts } = data;
+  const { watchlist, entries } = data;
   const setWatchlist = (v: string[] | ((w: string[]) => string[])) =>
     update("watchlist", v);
   const setEntries = (v: Entry[] | ((w: Entry[]) => Entry[])) =>
     update("entries", v);
-  const setAlerts = (v: Alert[] | ((w: Alert[]) => Alert[])) =>
-    update("alerts", v);
+  // TWAI_JOURNAL_API_LOAD: hydrate this user's journal from the authenticated backend.
+  useEffect(() => {
+    let active = true;
+    void apiRequest<{ success: boolean; data: Entry[] }>("/user/journal")
+      .then((response) => {
+        if (active && response.success && Array.isArray(response.data)) update("entries", response.data);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setError(requestError instanceof Error ? requestError.message : "Unable to load your journal entries.");
+      });
+    return () => { active = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // TWAI_PRICE_ALERTS_API: price targets are loaded from the authenticated backend account.
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [alertSearch, setAlertSearch] = useState("");
+  const filteredAlerts = alerts.filter((alert) => `${alert.name ?? ""} ${alert.symbol} ${alert.direction ?? ""} ${alert.price} ${alert.currency ?? ""}`.toLowerCase().includes(alertSearch.trim().toLowerCase()));
+  const [alertsLoaded, setAlertsLoaded] = useState(false);
+  const [alertsError, setAlertsError] = useState("");
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ success: boolean; data: Alert[] }>("/user/alerts")
+      .then((result) => {
+        if (active) setAlerts(Array.isArray(result.data) ? result.data : []);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setAlertsError(requestError instanceof Error ? requestError.message : "Unable to load your saved price alerts.");
+      })
+      .finally(() => {
+        if (active) setAlertsLoaded(true);
+      });
+    return () => { active = false; };
+  }, []);
   const [alertOpen, setAlertOpen] = useState(false);
+  const [alertSymbol, setAlertSymbol] = useState("");
+  const live = useLiveMarkets(displayCurrency, activeTab === "Alerts" || activeTab === "Watchlist" || activeTab === "AI assistant" || alertOpen);
+  // In-app notice when a live price reaches an alert target (checked while live prices are loaded).
+  const notifiedAlerts = useRef<Set<string>>(new Set());
+  const [alertBanner, setAlertBanner] = useState("");
+  useEffect(() => {
+    for (const a of alerts) {
+      if (!a.direction || notifiedAlerts.current.has(a.id)) continue;
+      const item = live.ticker.find((entry) => entry.symbol === a.symbol);
+      if (!item) continue;
+      const target = live.convert(a.price, a.currency ?? "USD");
+      const now = live.convert(item.lastPrice, item.priceUnit);
+      if (!target.ok || !now.ok || target.value == null || now.value == null) continue;
+      if (a.direction === "above" ? now.value >= target.value : now.value <= target.value) {
+        notifiedAlerts.current.add(a.id);
+        setAlertBanner(`${a.name || a.symbol} reached your target of ${formatNumber(target.value)} ${target.unit} (now ${formatNumber(now.value)} ${now.unit}).`);
+      }
+    }
+  }, [alerts, live.ticker, live.convert]);
   const [note, setNote] = useState("");
+  const [journalSearch, setJournalSearch] = useState("");
+  const filteredJournalEntries = entries.filter((entry) => `${entry.text} ${new Date(entry.date).toLocaleString()}`.toLowerCase().includes(journalSearch.trim().toLowerCase()));
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const pendingAssistantSubmissionRef = useRef<string | null>(null);
   const [chatError, setChatError] = useState("");
+  const [chatQuotaReached, setChatQuotaReached] = useState(false);
+  const [aiUsage, setAiUsage] = useState<AiUsageSnapshot | null>(moduleAccess?.aiUsage ?? null);
   const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
   const [activeChatId, setActiveChatId] = useState("current");
   const [attachmentError, setAttachmentError] = useState("");
@@ -229,10 +435,18 @@ export function Workspace({
   const [thinking, setThinking] = useState(false);
   const [assistantMarketType, setAssistantMarketType] = useState("");
   const [assistantInstrument, setAssistantInstrument] = useState("");
+  const [assistantPairSelection, setAssistantPairSelection] = useState<PairChartInstrument | null>(null);
+  const [assistantChartPinned, setAssistantChartPinned] = useState(true);
+  const [assistantChartRange, setAssistantChartRange] = useState<PairChartRange>("24h");
   const [assistantTopic, setAssistantTopic] = useState("");
   const [assistantTimeframe, setAssistantTimeframe] = useState("");
   const [assistantStyle, setAssistantStyle] = useState("");
   const [assistantExperience, setAssistantExperience] = useState("");
+  const [assistantCapital, setAssistantCapital] = useState("");
+  const [assistantRisk, setAssistantRisk] = useState("");
+  const [passportPrefilled, setPassportPrefilled] = useState(false);
+  const [typingIndex, setTypingIndex] = useState(-1);
+  const passportTried = useRef(false);
   const [assistantFlowStep, setAssistantFlowStep] = useState(5);
   const [assistantAttachment, setAssistantAttachment] = useState<File | null>(null);
   const assistantReady = assistantFlowStep === 5;
@@ -282,16 +496,72 @@ export function Workspace({
       return next;
     });
   }, [chatHydrated, messages, activeChatId]);
+  /* Prefill the research context from the Trader Passport (only fields the user has not set yet). */
+  function applyPassportContext(force = false) {
+    void getMyPassport().then(({ passport }) => {
+      if (!passport) return;
+      const marketsList = (passport.markets ?? []).map((m) => String(m).toLowerCase());
+      const marketKey = Object.keys(assistantInstrumentChoices).find((k) => marketsList.some((m) => m.includes(k.toLowerCase().slice(0, 5))));
+      const text = (v: unknown) => String(v ?? "");
+      const experience = /begin/i.test(text(passport.experience)) ? "Beginner" : /inter/i.test(text(passport.experience)) ? "Intermediate" : /adv|expert|pro/i.test(text(passport.experience)) ? "Advanced" : "";
+      const style = /scalp/i.test(text(passport.style)) ? "Scalping" : /intra|day/i.test(text(passport.style)) ? "Intraday" : /swing/i.test(text(passport.style)) ? "Swing" : /position|long/i.test(text(passport.style)) ? "Position" : "";
+      const risk = /conserv|low/i.test(text(passport.riskProfile)) ? "Conservative" : /balanc|moder|medium/i.test(text(passport.riskProfile)) ? "Balanced" : /aggress|high/i.test(text(passport.riskProfile)) ? "Aggressive" : "";
+      let applied = false;
+      if (marketKey && (force || !assistantMarketType)) { setAssistantMarketType(marketKey); if (force || !assistantInstrument) setAssistantInstrument(assistantInstrumentChoices[marketKey][0]); applied = true; }
+      if (experience && (force || !assistantExperience)) { setAssistantExperience(experience); applied = true; }
+      if (style && (force || !assistantStyle)) { const st = assistantStyleChoices.find((x) => x.label === style); if (st) { setAssistantStyle(st.label); setAssistantTimeframe(st.timeframe); applied = true; } }
+      if (risk && (force || !assistantRisk)) { setAssistantRisk(risk); applied = true; }
+      if (applied) setPassportPrefilled(true);
+    }).catch(() => undefined);
+  }
+  function changeAssistantContext(key: ContextKey, value: string) {
+    if (key === "market") { setAssistantPairSelection(null); setAssistantMarketType(value); setAssistantInstrument(value ? assistantInstrumentChoices[value]?.[0] ?? "" : ""); }
+    else if (key === "instrument") { setAssistantPairSelection(null); setAssistantInstrument(value); }
+    else if (key === "topic") setAssistantTopic(value);
+    else if (key === "style") { const st = assistantStyleChoices.find((x) => x.label === value); setAssistantStyle(value); setAssistantTimeframe(st?.timeframe ?? ""); }
+    else if (key === "experience") setAssistantExperience(value);
+    else if (key === "capital") setAssistantCapital(value);
+    else if (key === "risk") setAssistantRisk(value);
+  }
+  function clearAssistantContext() {
+    setAssistantPairSelection(null); setAssistantMarketType(""); setAssistantInstrument(""); setAssistantTopic(""); setAssistantStyle(""); setAssistantTimeframe("");
+    setAssistantExperience(""); setAssistantCapital(""); setAssistantRisk(""); setPassportPrefilled(false);
+  }
+  function scrollTranscriptIfNearBottom() {
+    const el = document.querySelector<HTMLElement>(".assistant-chat-transcript");
+    if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 140) el.scrollTop = el.scrollHeight;
+  }
+  useEffect(() => {
+    if (activeTab !== "AI assistant" || passportTried.current) return;
+    passportTried.current = true;
+    applyPassportContext(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
+  useEffect(() => { setTypingIndex(-1); }, [activeChatId]);
+
   function openConversation(id: string) {
     if (thinking || id === activeChatId) return;
     const thread = chatThreads.find((t) => t.id === id);
     if (!thread) return;
-    setActiveChatId(id); setMessages(thread.messages); setPrompt(""); setChatError(""); setAssistantAttachment(null);
+    setActiveChatId(id); setMessages(thread.messages); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
   }
+  const [aiMeta, setAiMeta] = useState("");
+  useEffect(() => {
+    if (moduleAccess?.aiUsage) setAiUsage(moduleAccess.aiUsage);
+  }, [moduleAccess?.aiUsage]);
+  const isFreeAccount = Boolean(moduleAccess && (!moduleAccess.hasActiveSubscription || moduleAccess.isDefaultFree));
+  const aiDailyLimit = moduleAccess?.aiAnalysesPerDay ?? (isFreeAccount ? FREE_DAILY_AI_ANALYSES : null);
   async function ask(text: string) {
-    const parsed = z.string().trim().min(3).max(2000).safeParse(text);
+    const parsed = z.string().trim().min(3).max(3900).safeParse(text);
     if (!parsed.success || thinking) return;
     const nextMessages: Message[] = [...messages, { role: "user", text: parsed.data }];
+    const predictionMode = /prediction/i.test(assistantTopic) || /\b(predict|prediction|forecast|price target|where (?:will|could) .* (?:go|trade))\b/i.test(parsed.data);
+    const predictionInstructions = predictionMode ? [
+      "AI PRICE PREDICTION MODE â€” provide a conditional, evidence-based forecast, not a guarantee or trading signal.",
+      `Forecast horizon: use the selected trading style timeframe${assistantTimeframe ? ` (${assistantTimeframe})` : " if set"}; otherwise clearly state and justify a short-term horizon rather than silently assuming one.`,
+      "Structure the answer as: (1) current observed price and data timestamp, (2) directional bias: bullish, bearish or neutral, (3) base/upside/downside scenarios, (4) expected range or levels only when they can be derived from supplied data with assumptions stated, (5) confidence: low/moderate/high with reasons, (6) catalysts and confirmation triggers, (7) invalidation conditions and key risks.",
+      "Use the selected pair's supplied chart observations and live quote when available. Clearly separate observed facts from forecast assumptions. Do not invent prices, probabilities, OHLC candles, trading volume, RSI, moving averages, news or indicator readings. If data is missing or insufficient, say so and give a qualitative scenario or ask for the required instrument/data. Never present a forecast as certain or as personalized financial advice.",
+    ].join("\n") : "";
     const contextParts = [
       assistantMarketType && `Market: ${assistantMarketType}`,
       assistantInstrument && `Instrument: ${assistantInstrument}`,
@@ -299,15 +569,25 @@ export function Workspace({
       assistantStyle && `Trading style: ${assistantStyle}`,
       assistantTimeframe && `Timeframe: ${assistantTimeframe}`,
       assistantExperience && `Experience: ${assistantExperience}`,
+      assistantCapital && `Capital: ${assistantCapital}`,
+      assistantRisk && `Risk profile: ${assistantRisk}`,
+      predictionInstructions,
     ].filter(Boolean);
-    setChatError(""); setAttachmentError(""); setThinking(true);
+    setChatError(""); setChatQuotaReached(false); setAttachmentError(""); setThinking(true);
     setMessages(nextMessages); setPrompt("");
     try {
+      // Fetch the exact selected pair/timeframe history before sending the prompt.
+      // This also covers auto-submitted Ask AI requests arriving from other modules.
+      const pairChartContext = await buildAssistantPairChartContext(assistantPairForChart, assistantChartRange);
+      if (pairChartContext) contextParts.push(pairChartContext);
       const image = assistantAttachment ? await imageAsDataUrl(assistantAttachment) : null;
-      const answer = await askTraderWorld(nextMessages, image, contextParts.join(" | "));
-      setMessages((current) => [...current, { role: "assistant", text: answer }]);
+      const result = await askTraderWorld(nextMessages, image, contextParts.join(" | "));
+      setMessages((current) => { setTypingIndex(current.length); return [...current, { role: "assistant", text: result.answer }]; });
+      setAiMeta(result.meta);
+      if (result.usage) setAiUsage(result.usage);
       setAssistantAttachment(null);
     } catch (error) {
+      setChatQuotaReached(error instanceof AssistantQuotaError);
       setChatError(error instanceof Error ? error.message : "AI request failed.");
       // Keep text available to retry without duplicating the user turn.
       setMessages(messages);
@@ -316,49 +596,122 @@ export function Workspace({
       setThinking(false);
     }
   }
+  /** Start a fresh AI research request from another module and submit it after the AI tab mounts. */
+  function startAssistantResearch(value: string, pair?: PairChartInstrument) {
+    const requestText = value.trim();
+    if (thinking || requestText.length < 3) return;
+
+    pendingAssistantSubmissionRef.current = requestText;
+    setActiveChatId(crypto.randomUUID());
+    setMessages([]);
+    setTypingIndex(-1);
+    setChatError("");
+    setChatQuotaReached(false);
+    setAttachmentError("");
+    setAssistantAttachment(null);
+    setPrompt(requestText);
+
+    if (pair) {
+      setAssistantChartRange("24h");
+      setAssistantPairSelection(pair);
+      setAssistantMarketType(pair.market === "FOREX" ? "Forex" : "Crypto");
+      setAssistantInstrument(pair.baseCurrency && pair.quoteCurrency ? `${pair.baseCurrency}/${pair.quoteCurrency}` : pair.symbol);
+    } else {
+      setAssistantPairSelection(null);
+    }
+
+    setActiveTab("AI assistant");
+  }
+
+  const askAssistantRef = useRef(ask);
+  askAssistantRef.current = ask;
+
+  // Research-module Ask AI actions previously only filled the composer. Submit once
+  // the AI Assistant tab is active and the new-conversation state has committed.
+  useEffect(() => {
+    if (activeTab !== "AI assistant" || thinking) return;
+    const queuedPrompt = pendingAssistantSubmissionRef.current;
+    if (!queuedPrompt) return;
+    pendingAssistantSubmissionRef.current = null;
+    void askAssistantRef.current(queuedPrompt);
+  }, [activeTab, messages, thinking]);
+
   function newConversation() {
     if (thinking) return;
-    setActiveChatId(crypto.randomUUID()); setMessages([]); setPrompt(""); setChatError(""); setAssistantAttachment(null);
+    setActiveChatId(crypto.randomUUID()); setMessages([]); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
   }
   function toggleWatch(symbol: string) {
     setWatchlist((w) =>
       w.includes(symbol) ? w.filter((s) => s !== symbol) : [...w, symbol],
     );
   }
-  function saveNote(e: FormEvent) {
+  // TWAI_JOURNAL_API_SAVE: persist entries through the authenticated backend.
+  async function saveNote(e: FormEvent) {
     e.preventDefault();
     const result = noteSchema.safeParse(note);
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
     }
-    setEntries((v) => [
-      {
-        id: crypto.randomUUID(),
-        text: result.data,
-        date: new Date().toISOString(),
-      },
-      ...v,
-    ]);
-    setNote("");
     setError("");
+    try {
+      const response = await apiRequest<{ success: boolean; data: Entry }>("/user/journal", {
+        method: "POST",
+        body: JSON.stringify({ text: result.data }),
+      });
+      if (!response.success || !response.data?.id) throw new Error("Journal entry was not saved.");
+      setEntries((current) => [response.data, ...current.filter((entry) => entry.id !== response.data.id)]);
+      setNote("");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to save your journal entry.");
+    }
   }
-  function saveAlert(e: FormEvent<HTMLFormElement>) {
+
+  async function removeJournalEntry(entryId: string) {
+    setError("");
+    try {
+      await apiRequest<{ success: boolean }>(`/user/journal/${encodeURIComponent(entryId)}`, { method: "DELETE" });
+      setEntries((current) => current.filter((entry) => entry.id !== entryId));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to delete your journal entry.");
+    }
+  }
+  async function saveAlert(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const result = alertSchema.safeParse(
-      new FormData(e.currentTarget).get("price"),
-    );
+    const form = new FormData(e.currentTarget);
+    const result = alertSchema.safeParse(form.get("price"));
     if (!result.success) {
       setError(result.error.issues[0].message);
       return;
     }
-    setAlerts((v) => [
-      ...v,
-      { id: crypto.randomUUID(), symbol: selected.symbol, price: result.data },
-    ]);
-    setAlertOpen(false);
-    setError("");
-    setActiveTab("Alerts");
+    const symbol = String(form.get("symbol") || "") || alertSymbol || selected.symbol;
+    const item = live.ticker.find((entry) => entry.symbol === symbol);
+    if (!item) {
+      setError("Choose an available live market instrument before saving this alert.");
+      return;
+    }
+    const current = live.convert(item.lastPrice, item.priceUnit);
+    const direction: "above" | "below" | undefined = current?.ok && current.value != null ? (result.data >= current.value ? "above" : "below") : undefined;
+
+    try {
+      const response = await apiRequest<{ success: boolean; data: Alert }>("/user/alerts", {
+        method: "POST",
+        body: JSON.stringify({
+          instrumentId: item.id,
+          targetPrice: result.data,
+          targetCurrency: displayCurrency,
+          direction: direction ? direction.toUpperCase() : null
+        })
+      });
+      setAlerts((previous) => [response.data, ...previous]);
+      setAlertsError("");
+      setAlertOpen(false);
+      setAlertSymbol("");
+      setError("");
+      setActiveTab("Alerts");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to save this price alert to your account.");
+    }
   }
   const visible = markets.filter(
     (m) =>
@@ -367,7 +720,33 @@ export function Workspace({
       `${m.name} ${m.symbol}`.toLowerCase().includes(query.toLowerCase()),
   );
   const nav = workspaceNav;
-  const builtTabs = ["Overview", "Tool library", "Trader Passport", "Watchlist", "AI assistant", "Alerts", "Journal", "Help"];
+  useEffect(() => { setMenuCategory(categoryForTab(activeTab)); }, [activeTab]);
+
+  /* Remember the last page opened inside each category (Workspace / Analysis / Markets / Account). */
+  const LAST_TAB_KEY = "twai-last-tab-by-category-v1";
+  const [lastTabs, setLastTabs] = useState<Record<string, string>>({});
+  useEffect(() => { try { const raw = window.localStorage.getItem(LAST_TAB_KEY); if (raw) setLastTabs(JSON.parse(raw)); } catch { /* storage blocked */ } }, []);
+  useEffect(() => {
+    const category = categoryForTab(activeTab);
+    setLastTabs((prev) => {
+      if (prev[category] === activeTab) return prev;
+      const next = { ...prev, [category]: activeTab };
+      try { window.localStorage.setItem(LAST_TAB_KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+      return next;
+    });
+  }, [activeTab]);
+  /** Clicking a category opens the page you used last in it (or its first page, e.g. AI assistant for Workspace). */
+  function openCategory(category: SidebarCategory) {
+    setMenuCategory(category);
+    setMobileNavOpen(false);
+    if (categoryForTab(activeTab) === category) return; // already inside this category: stay on the current page
+    const groups = sidebarCategories.find((c) => c.id === category)?.groups ?? [];
+    const labels = workspaceNav.filter((item) => groups.includes(item.group)).map((item) => (item.label === "Help & resources" ? "Help" : item.label));
+    const remembered = lastTabs[category];
+    const target = remembered && labels.includes(remembered) ? remembered : labels[0];
+    if (target) { setActiveTab(target); setError(""); }
+  }
+  const builtTabs = ["Overview", "Tool library", "Trader Passport", "Watchlist", "AI assistant", "Alerts", "Journal", "Saved analysis", "Subscriptions", "Polls & Voting", "Help", "Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "Broker comparison", "Prop firm comparison"];
 
   const marketTable = (
     <div className="market-table">
@@ -425,15 +804,114 @@ export function Workspace({
     </div>
   );
   const assistantInstrumentChoices: Record<string, string[]> = {
-    Forex: ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "USD/CAD", "USD/CHF", "NZD/USD", "EUR/GBP", "GBP/JPY"],
+    Forex: ["EUR/USD", "GBP/USD", "USD/INR", "USD/JPY", "AUD/USD", "USD/CAD", "USD/CHF", "NZD/USD", "EUR/GBP", "GBP/JPY"],
     Crypto: ["BTC/USDT", "ETH/USDT", "BNB/USDT", "SOL/USDT", "XRP/USDT", "ADA/USDT", "DOGE/USDT"],
     Stocks: ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "GOOGL", "META"],
     Commodities: ["XAU/USD (Gold)", "XAG/USD (Silver)", "WTI Crude Oil", "Brent Crude", "Natural Gas"],
     Indices: ["US30", "NAS100", "SPX500", "GER40", "UK100", "NIFTY 50"],
   };
 
+  const assistantPairForChart = useMemo<PairChartInstrument | null>(() => {
+    if (assistantPairSelection) {
+      const current = live.ticker.find((item) => item.id === assistantPairSelection.id);
+      return current ? {
+        ...assistantPairSelection,
+        lastPrice: current.lastPrice,
+        priceUpdatedAt: current.priceUpdatedAt,
+      } : assistantPairSelection;
+    }
+    const recentUserMessages = messages.filter((message) => message.role === "user").slice(-6).reverse().map((message) => message.text);
+    const mentionSources = [prompt, ...recentUserMessages, assistantInstrument].filter((value) => value.trim().length > 0);
+    for (const sourceText of mentionSources) {
+      const compactText = sourceText.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const pair = live.ticker.find((item) => {
+        if (item.kind !== "PAIR") return false;
+        const rawSymbol = item.symbol.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const baseQuote = `${item.baseCurrency ?? ""}${item.quoteCurrency ?? ""}`.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        return (rawSymbol.length >= 6 && compactText.includes(rawSymbol)) || (baseQuote.length >= 6 && compactText.includes(baseQuote));
+      });
+      if (pair) return {
+        id: pair.id,
+        symbol: pair.symbol,
+        market: pair.market,
+        kind: "PAIR",
+        baseCurrency: pair.baseCurrency,
+        quoteCurrency: pair.quoteCurrency,
+        lastPrice: pair.lastPrice,
+        priceUpdatedAt: pair.priceUpdatedAt,
+      };
+    }
+    return null;
+  }, [assistantPairSelection, assistantInstrument, prompt, messages, live.ticker]);
+
+  /** Fetch the same quote-currency history displayed by the pinned pair chart and pass
+   * a compact, timestamped series to the AI. The API returns real close-price points;
+   * this deliberately does not invent OHLC candles, volume or technical indicators. */
+  async function buildAssistantPairChartContext(pair: PairChartInstrument | null, range: PairChartRange): Promise<string> {
+    if (!pair) return "";
+    const symbolParts = pair.symbol.toUpperCase().replace(/\s+/g, "").split("/");
+    const base = (pair.baseCurrency || symbolParts[0] || "").toUpperCase();
+    const quote = (pair.quoteCurrency || symbolParts[1] || "USD").toUpperCase();
+    const pairLabel = `${base}/${quote}`;
+    try {
+      const response = await loadPairChartHistory(pair.id, pair.market, range, quote);
+      const points = (response.data?.points ?? [])
+        .map((point) => ({ time: point.time, value: Number(point.close) }))
+        .filter((point) => Number.isFinite(point.value) && point.value > 0 && Number.isFinite(new Date(point.time).getTime()))
+        .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
+      if (pair.lastPrice != null && pair.lastPrice > 0 && pair.priceUpdatedAt) {
+        const liveTime = new Date(pair.priceUpdatedAt).getTime();
+        const lastTime = points.length ? new Date(points[points.length - 1].time).getTime() : 0;
+        if (Number.isFinite(liveTime) && liveTime > lastTime) points.push({ time: pair.priceUpdatedAt, value: pair.lastPrice });
+      }
+      if (points.length < 2) {
+        return [
+          "SELECTED PAIR CHART CONTEXT:",
+          `Pair: ${pairLabel}; selected chart range: ${range}; quote currency: ${quote}.`,
+          `Historical chart data is unavailable (${response.data?.providerError || "fewer than two valid time-series points were returned"}).`,
+          "Do not claim to have analyzed historical chart movement. Explain the data limitation and ask for a chart screenshot or a supported time range if needed.",
+        ].join("\n");
+      }
+      const values = points.map((point) => point.value);
+      const first = points[0];
+      const last = points[points.length - 1];
+      const change = first.value > 0 ? ((last.value - first.value) / first.value) * 100 : 0;
+      const high = Math.max(...values);
+      const low = Math.min(...values);
+      const sampleLimit = 36;
+      const sampled = Array.from({ length: Math.min(sampleLimit, points.length) }, (_, index) => {
+        const sourceIndex = points.length <= sampleLimit ? index : Math.round(index * (points.length - 1) / (sampleLimit - 1));
+        return points[sourceIndex];
+      });
+      const rate = (value: number) => Number(value.toPrecision(9)).toString();
+      const source = response.data?.source || "Historical market-data provider";
+      return [
+        "ACTUAL SELECTED PAIR CHART DATA — use this supplied series when the user asks to analyze the visible chart:",
+        `Pair: ${pairLabel} (${base} quoted in ${quote}); chart range: ${range}; y-axis unit: ${quote} per ${base}.`,
+        `Data source: ${source}; valid close-price points returned: ${points.length}; sampled observations supplied: ${sampled.length}.`,
+        ...(response.data?.stale ? ["Fresh provider data was temporarily rate-limited; this analysis uses the last successfully retrieved series and must identify it as potentially stale."] : []),
+        `Window start: ${new Date(first.time).toISOString()} at ${rate(first.value)} ${quote}.`,
+        `Window end: ${new Date(last.time).toISOString()} at ${rate(last.value)} ${quote}.`,
+        `Window change: ${change >= 0 ? "+" : ""}${change.toFixed(3)}%; observed high: ${rate(high)} ${quote}; observed low: ${rate(low)} ${quote}.`,
+        `Latest live price from selected instrument: ${pair.lastPrice == null ? "not supplied" : `${rate(pair.lastPrice)} ${quote}`} ${pair.priceUpdatedAt ? `at ${pair.priceUpdatedAt}` : ""}.`,
+        "Sampled timestamped close-price observations (ISO timestamp = price in quote currency):",
+        ...sampled.map((point) => `${new Date(point.time).toISOString()} = ${rate(point.value)} ${quote}`),
+        "Analysis constraints: these are actual time-series close/spot observations, not OHLC candles or volume. Do not invent candle patterns, volume, RSI, moving averages or other indicators. Base conclusions on this series, cite its selected range, distinguish observation from inference, and state when the data is insufficient.",
+      ].join("\n").slice(0, 4200);
+    } catch (chartError) {
+      const reason = chartError instanceof Error ? chartError.message : "Historical chart request failed";
+      return [
+        "SELECTED PAIR CHART CONTEXT:",
+        `Pair: ${pairLabel}; selected chart range: ${range}; quote currency: ${quote}.`,
+        `The historical chart data request failed: ${reason}.`,
+        "Do not claim to have inspected the chart series; explain that the data is unavailable and ask the user to retry or attach a chart screenshot.",
+      ].join("\n");
+    }
+  }
+
   const assistantGoalChoices = [
     "Chart & technical analysis",
+    "AI price prediction & scenarios",
     "Price action & market structure",
     "News & fundamentals",
     "Risk & position sizing",
@@ -448,6 +926,7 @@ export function Workspace({
   ];
 
   function chooseAssistantMarket(value: string) {
+    setAssistantPairSelection(null);
     setAssistantMarketType(value);
     setAssistantInstrument(assistantInstrumentChoices[value]?.[0] ?? "");
     setAssistantFlowStep(1);
@@ -455,6 +934,7 @@ export function Workspace({
 
   function chooseAssistantFlowOption(value: string) {
     if (assistantFlowStep === 1) {
+      setAssistantPairSelection(null);
       setAssistantInstrument(value);
       setAssistantFlowStep(2);
       return;
@@ -574,20 +1054,48 @@ export function Workspace({
   );
 
   const assistant = (
-    <div className="assistant-chat-shell ai-refined-chat">
+    <div className={`assistant-chat-shell ai-refined-chat ${messages.length > 0 ? "has-conversation" : "is-empty-conversation"}`}>
+      {assistantPairForChart && assistantChartPinned && <div className="assistant-pair-chart-block assistant-pair-chart-block-pinned">
+        <div className="assistant-pair-chart-pinbar">
+          <span className="assistant-pair-chart-pin-status"><Pin size={13} /> Chart pinned</span>
+          <button type="button" className="assistant-pair-chart-pin-toggle" onClick={() => setAssistantChartPinned(false)} aria-pressed="true" title="Unpin chart so it scrolls with the conversation">
+            <PinOff size={14} /> Unpin chart
+          </button>
+        </div>
+        <FxPairExchangeRateChart instrument={assistantPairForChart} range={assistantChartRange} onRangeChange={setAssistantChartRange} showRangeControls />
+      </div>}
       <div className="assistant-chat-transcript" aria-live="polite" aria-label="Conversation">
+        {assistantPairForChart && !assistantChartPinned && <div className="assistant-pair-chart-block assistant-pair-chart-block-unpinned">
+          <div className="assistant-pair-chart-pinbar">
+            <span className="assistant-pair-chart-pin-status"><PinOff size={13} /> Normal chat flow</span>
+            <button type="button" className="assistant-pair-chart-pin-toggle" onClick={() => setAssistantChartPinned(true)} aria-pressed="false" title="Pin chart above the conversation while messages scroll">
+              <Pin size={14} /> Pin chart
+            </button>
+          </div>
+          <FxPairExchangeRateChart instrument={assistantPairForChart} range={assistantChartRange} onRangeChange={setAssistantChartRange} showRangeControls />
+        </div>}
         {messages.length === 0 ? (
           <div className="assistant-welcome ai-chat-welcome">
             {!assistantReady ? assistantGuidedFlow : <>
-              <span className="ai-chat-welcome-icon"><Sparkles size={24}/></span>
-              <h2>What can I help you explore?</h2>
-              <p>Markets, brokers, chart analysis, or risk — start wherever you are.</p>
-              <div className="assistant-starters">
-                {["Explain a risk-reward ratio", "Help me compare broker accounts", "How do I size a forex trade?", "Review my trading plan"].map((q) =>
-                  <button type="button" key={q} onClick={() => { setPrompt(q); }} disabled={thinking}>{q}<ArrowUpRight size={14}/></button>
+              <span className="ai-welcome-eyebrow"><span className="ai-welcome-status" /> YOUR AI TRADING RESEARCH DESK <span className="ai-welcome-eyebrow-divider">/</span> TRADER WORLD AI</span>
+              <span className="ai-chat-welcome-icon"><Sparkles size={28} strokeWidth={1.5}/></span>
+              <h2>Clarity for every <em>market decision.</em></h2>
+              <p>Ask questions, explore charts, compare trading providers and plan your risk — all in one intelligent workspace.</p>
+              <div className="assistant-starters" aria-label="Suggested ways to begin">
+                {[
+                  { label: "Analyze a chart", prompt: "Help me analyze the market structure of my chart", icon: ChartNoAxesCombined },
+                  { label: "Compare brokers", prompt: "How should I compare forex broker accounts and trading conditions?", icon: Building2 },
+                  { label: "Plan my risk", prompt: "Help me create a risk management plan for my trades", icon: ShieldCheck },
+                  { label: "Understand the market", prompt: "Explain the main factors that influence gold and forex markets", icon: Globe2 },
+                ].map(({ label, prompt: starterPrompt, icon: StarterIcon }) =>
+                  <button type="button" key={label} onClick={() => setPrompt(starterPrompt)} disabled={thinking}><StarterIcon size={17} strokeWidth={1.65}/><span>{label}</span><ArrowUpRight size={14}/></button>
                 )}
               </div>
-              <button className="ai-personalize-link" type="button" onClick={() => setAssistantFlowStep(0)}>Personalize my market context</button>
+              <div className="assistant-welcome-actions">
+                <button className="ai-personalize-link" type="button" onClick={() => setAssistantFlowStep(0)}>Personalize my research <ChevronRight size={14}/></button>
+                <span className="assistant-welcome-dot" />
+                <button type="button" className="ai-personalize-link" onClick={() => setActiveTab("Tool library")}>Explore all tools <ArrowUpRight size={14}/></button>
+              </div>
             </>}
           </div>
         ) : (
@@ -595,15 +1103,50 @@ export function Workspace({
             {messages.map((m, i) => (
               <div className={`chat-message ${m.role}`} key={i}>
                 <span className="chat-role">{m.role === "user" ? "You" : "Trader World AI"}</span>
-                <span>{m.text}</span>
+                {m.role === "user"
+                  ? <div className="chat-body" style={{ whiteSpace: "pre-wrap" }}>{m.text}</div>
+                  : <div className="chat-body">
+                      {i === typingIndex
+                        ? <TypedMarkdown text={m.text} onTick={scrollTranscriptIfNearBottom} onDone={() => setTypingIndex(-1)} />
+                        : <ChatMarkdown text={m.text} />}
+                      {i !== typingIndex && <div className="chat-msg-actions"><CopyButton text={m.text} /></div>}
+                    </div>}
               </div>
             ))}
-            {thinking && <p className="thinking" role="status">Thinking through your question…</p>}
+            {thinking && <div className="chat-message assistant"><span className="chat-role">Trader World AI</span><AssistantThinking /></div>}
           </div>
         )}
       </div>
+      {isFreeAccount && (
+        <div className="mx-4 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Free plan:</strong> {FREE_DAILY_AI_ANALYSES} AI analyses per day.</span>
+            <span className="text-xs">{aiUsage?.limit === FREE_DAILY_AI_ANALYSES ? `${aiUsage.used}/${FREE_DAILY_AI_ANALYSES} used · ${aiUsage.remaining ?? Math.max(0, FREE_DAILY_AI_ANALYSES - aiUsage.used)} left` : "2 analyses per UTC day · Upgrade to Plus for full access"}</span>
+          </div>
+          <a href="/pricing" className="mt-1 inline-flex text-xs font-semibold underline underline-offset-2">View Plus plans</a>
+        </div>
+      )}
       <form className="assistant-composer" onSubmit={(e) => { e.preventDefault(); void ask(prompt); }}>
+        {moduleAccess?.hasActiveSubscription && aiDailyLimit !== null && (
+          <div className="assistant-allowance-row">
+            <span className="assistant-allowance-pill">
+              <span className="assistant-allowance-dot" aria-hidden="true" />
+              AI allowance <strong>{aiUsage?.used ?? 0} / {aiDailyLimit}</strong> today
+            </span>
+          </div>
+        )}
         {assistantAttachment && <div className="assistant-attachment-chip"><span>{assistantAttachment.name}</span><button type="button" onClick={() => setAssistantAttachment(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
+        <AssistantContextBar
+          values={{ market: assistantMarketType, instrument: assistantInstrument, topic: assistantTopic, style: assistantStyle, experience: assistantExperience, capital: assistantCapital, risk: assistantRisk }}
+          instrumentChoices={assistantInstrumentChoices}
+          topics={assistantGoalChoices}
+          styles={assistantStyleChoices.map((x) => ({ label: x.label, detail: x.detail }))}
+          fromPassport={passportPrefilled}
+          onChange={changeAssistantContext}
+          onUsePassport={() => applyPassportContext(true)}
+          onClear={clearAssistantContext}
+          disabled={thinking}
+        />
         <div className="assistant-composer-row">
           <label className="assistant-attach-button" title="Attach a chart screenshot"><Plus size={19}/>
             <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={(e) => {
@@ -622,13 +1165,13 @@ export function Workspace({
                 e.preventDefault(); e.currentTarget.form?.requestSubmit();
               }
             }}
-            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={2000} rows={2} required/>
+            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={3900} rows={2} required/>
           <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3} aria-label="Send message"><Send size={17}/></button>
         </div>
-        <div className="assistant-composer-footer"><span>Enter to send · Shift+Enter for a new line</span><span>AI requires a configured API key</span></div>
+        <div className="assistant-composer-footer"><span>Enter to send · Shift+Enter for a new line</span><span>{aiMeta || "Admin-configured AI · live prices, news and calendar"}</span></div>
       </form>
-      {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}</p>}
-      <p className="assistant-disclaimer">For education and research. No live market feed is connected; independently verify prices and news.</p>
+      {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}</p>}
+      <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
     </div>
   );
   return (
@@ -639,14 +1182,18 @@ export function Workspace({
         collapsed={sidebarCollapsed}
         mobileOpen={mobileNavOpen}
         activeTab={activeTab}
-        profile={profile}
+        profile={profile ? { name: profile.name, plan: profile.planLabel } : null}
         navRef={(node) => { sidebarNavRef.current = node as HTMLElement | null; }}
         onSelect={(label) => {
+          if (label === "Subscriptions") setMenuCategory("account");
           setActiveTab(label === "Help & resources" ? "Help" : label);
           setError("");
           setMobileNavOpen(false);
         }}
         onCloseMobile={() => setMobileNavOpen(false)}
+        selectedCategory={menuCategory}
+        onCategoryChange={openCategory}
+        onOpenPlans={() => setPlanModalOpen(true)}
         recentChats={chatThreads.filter((thread) => thread.messages.length > 0).map((thread) => ({ id: thread.id, title: thread.title }))}
         activeChatId={activeChatId}
         onNewChat={() => { newConversation(); setActiveTab("AI assistant"); setMobileNavOpen(false); }}
@@ -664,17 +1211,8 @@ export function Workspace({
         }}
       />
       <div className="workspace-body">
-        {!preview && (
-          <button
-            type="button"
-            className="dashboard-topbar-slide-toggle"
-            onClick={() => setDashboardTopbarHidden((hidden) => !hidden)}
-            aria-label={dashboardTopbarHidden ? "Show dashboard top bar" : "Hide dashboard top bar"}
-            title={dashboardTopbarHidden ? "Show top bar" : "Hide top bar"}
-          >
-            {dashboardTopbarHidden ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
-          </button>
-        )}        <header className={`workspace-topbar dashboard-slide-topbar ${dashboardTopbarHidden ? "is-slide-hidden" : ""}`}>
+        <DashboardAmbient />
+        <header className={`workspace-topbar dashboard-slide-topbar ${dashboardTopbarHidden ? "is-slide-hidden" : ""}`}>
           <div className="workspace-topbar-left">
             {!preview && (
               <SidebarCollapseButton
@@ -684,51 +1222,83 @@ export function Workspace({
             )}
             <span className="topbar-context">
               <button className="mobile-menu-trigger" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu size={19}/></button>
-              <span className="muted">Workspace</span>
+              <span className="muted">Trader World AI</span>
               <span className="breadcrumb">/</span>
               {/* TWAI TOPBAR PAGE PICKER REMOVED V12 */}
               <strong className="topbar-current-page">
-                {activeTab === "Help" ? "Help & resources" : activeTab}
+                {activeTab === "Help" ? "Help & Support" : activeTab}
               </strong>
             </span>
           </div>
           <div className="workspace-topbar-actions">
-            <ThemeToggle compact />
-            <span className="data-badge">
-              <span /> Demo workspace
-            </span>
+            <button type="button" className="topbar-new-research" onClick={() => { newConversation(); setActiveTab("AI assistant"); }}><Plus size={16}/> <span>New research</span></button>
+            <label className="sr-only" htmlFor="topbar-display-currency">Display currency</label>
+            <select
+              id="topbar-display-currency"
+              className="topbar-currency-select"
+              aria-label="Display currency"
+              value={displayCurrency}
+              onChange={(event) => {
+                const next = event.target.value as DisplayCurrency;
+                setDisplayCurrency(next);
+                try { localStorage.setItem("twai-display-currency", next); } catch { /* preference storage is optional */ }
+              }}
+            >
+              {displayCurrencies.map((currency) => <option key={currency} value={currency}>{currency}</option>)}
+            </select>
             {!preview && (
               <>
-                <div className="topbar-popover-anchor">
+                <div className={`topbar-popover-anchor ${notificationsOpen ? "popover-is-open" : ""}`}>
                   <button
                     className={`topbar-icon-action ${notificationsOpen ? "is-active" : ""}`}
-                    onClick={() => { setNotificationsOpen((v) => !v); setProfileMenuOpen(false); }}
-                    aria-label="Notifications"
+                    onClick={() => {
+                      const nextOpen = !notificationsOpen;
+                      setNotificationsOpen(nextOpen);
+                      setProfileMenuOpen(false);
+                      if (nextOpen) void refreshNotifications();
+                    }}
+                    aria-label={unreadNotificationCount > 0 ? `Notifications, ${unreadNotificationCount} unread` : "Notifications"}
                     aria-expanded={notificationsOpen}
                     title="Notifications"
                   >
                     <Bell size={18} />
-                    {!readNotifications && <span className="notification-dot" />}
+                    {unreadNotificationCount > 0 && <span className="notification-dot" />}
+                    {unreadNotificationCount > 0 && <span className="notification-count-badge">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>}
                   </button>
                   {notificationsOpen && (
-                    <section className="topbar-popover notification-popover">
+                    <section className="topbar-popover notification-popover" aria-label="Your notifications">
                       <div className="popover-heading">
-                        <div><strong>Notifications</strong><small>Your workspace updates</small></div>
-                        <button className="popover-text-action" onClick={() => setReadNotifications(true)}>Mark all read</button>
+                        <div><strong>Notifications</strong><small>{unreadNotificationCount ? `${unreadNotificationCount} unread update${unreadNotificationCount === 1 ? "" : "s"}` : "Your workspace updates"}</small></div>
+                        <button className="popover-text-action" type="button" onClick={() => void handleMarkAllNotificationsRead()} disabled={markingAllNotificationsRead || unreadNotificationCount === 0}>
+                          {markingAllNotificationsRead ? "Saving…" : "Mark all read"}
+                        </button>
                       </div>
-                      <div className={`notification-entry ${readNotifications ? "is-read" : ""}`}>
-                        <span className="notification-entry-icon"><Bell size={15}/></span>
-                        <div><strong>Welcome to Trader World AI</strong><p>Your demo trading workspace is ready to explore.</p><small>Just now · Demo notification</small></div>
+                      <div className="notification-list" aria-live="polite">
+                        {notificationsLoading && notifications.length === 0 && <div className="notification-state">Loading your notifications…</div>}
+                        {!notificationsLoading && notifications.length === 0 && !notificationsError && <div className="notification-state"><strong>You’re all caught up</strong><span>Account, subscription and workspace updates will appear here.</span></div>}
+                        {notifications.map((item) => (
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={`notification-entry ${item.readAt ? "is-read" : "is-unread"}`}
+                            onClick={() => void handleNotificationOpen(item)}
+                          >
+                            <span className="notification-entry-icon"><Bell size={15}/></span>
+                            <span className="notification-entry-copy">
+                              <strong>{item.title}</strong>
+                              <span className="notification-entry-message">{item.message}</span>
+                              <small>{item.senderLabel || "Trader Bridge"} · {formatNotificationTime(item.createdAt)}</small>
+                            </span>
+                            {!item.readAt && <span className="notification-unread-indicator" aria-label="Unread" />}
+                          </button>
+                        ))}
                       </div>
-                      <div className="notification-entry is-read">
-                        <span className="notification-entry-icon"><ChartNoAxesCombined size={15}/></span>
-                        <div><strong>Market overview refreshed</strong><p>Sample prices and chart data are available in your dashboard.</p><small>Today · Sample update</small></div>
-                      </div>
-                      <div className="popover-footer">Notifications are local demo content.</div>
+                      {notificationsError && <div className="notification-error" role="alert">{notificationsError}<button type="button" onClick={() => void refreshNotifications()}>Retry</button></div>}
+                      <div className="popover-footer">Notifications are saved to your account and sync automatically.</div>
                     </section>
                   )}
                 </div>
-                <div className="topbar-popover-anchor">
+                <div className={`topbar-popover-anchor ${profileMenuOpen ? "popover-is-open" : ""}`}>
                   <button
                     className={`topbar-profile-action ${profileMenuOpen ? "is-active" : ""}`}
                     onClick={() => { setProfileMenuOpen((v) => !v); setNotificationsOpen(false); }}
@@ -736,24 +1306,26 @@ export function Workspace({
                     aria-label="Open user profile"
                     title="Your profile"
                   >
-                    <span className="topbar-avatar">{(profile?.name ?? "Trader").slice(0,1).toUpperCase()}</span>
-                    <span className="topbar-profile-copy"><strong>{profile?.name ?? "Trader"}</strong><small>{profile?.plan ?? "Starter plan"}</small></span>
+                    <span className="topbar-avatar">{profile?.avatarUrl ? <img src={profile.avatarUrl} alt="" /> : (profile?.name ?? "Trader").slice(0,1).toUpperCase()}</span>
+                    <span className="topbar-profile-copy"><strong>{profile?.name ?? "Trader"}</strong><small>View plans</small></span>
                     <ChevronDown size={15}/>
                   </button>
                   {profileMenuOpen && (
                     <section className="topbar-popover profile-popover">
                       <div className="profile-popover-header">
-                        <span className="profile-popover-avatar">{(profile?.name ?? "Trader").slice(0,1).toUpperCase()}</span>
-                        <div><strong>{profile?.name ?? "Trader"}</strong><small>{profile?.email ?? "Demo account"}</small></div>
+                        <span className="profile-popover-avatar">{profile?.avatarUrl ? <img src={profile.avatarUrl} alt="" /> : (profile?.name ?? "Trader").slice(0,1).toUpperCase()}</span>
+                        <div><strong>{profile?.name ?? "Loading profile..."}</strong><small>{profile?.email ?? "Your account"}</small></div>
                       </div>
                       <div className="profile-detail-list">
-                        <div><span>Account type</span><strong>Demo user</strong></div>
-                        <div><span>Current plan</span><strong>{profile?.plan ?? "Starter"}</strong></div>
-                        <div><span>Workspace</span><strong>Trader World AI</strong></div>
+                        <div><span>Account status</span><strong>{profile?.status ?? "Loading"}</strong></div>
+                        <div><span>Current plan</span><strong>{getDisplayPlanLabel(profile?.planLabel)}</strong></div>
+                        <div><span>Credits</span><strong>{profile?.credits ?? 0}</strong></div>
                       </div>
-                      <button className="profile-menu-link" onClick={() => { setActiveTab("Trader Passport"); setProfileMenuOpen(false); }}><UserRound size={16}/> View trader profile <ArrowUpRight size={14}/></button>
+                      <button className="topbar-plan-link" onClick={() => { setPlanModalOpen(true); setProfileMenuOpen(false); }}><CreditCard size={15}/> View plans and upgrades <ArrowUpRight size={13}/></button>
+                      <button className="profile-menu-link" onClick={() => { setUserProfileOpen(true); setProfileMenuOpen(false); }}><UserRound size={16}/> Open profile <ArrowUpRight size={14}/></button>
+                      <button className="profile-menu-link" onClick={() => { setActiveTab("Subscriptions"); setMenuCategory("account"); setProfileMenuOpen(false); }}><CreditCard size={16}/> Plans &amp; billing <ArrowUpRight size={14}/></button>
                       <button className="profile-menu-link" onClick={() => { setActiveTab("Help"); setProfileMenuOpen(false); }}><ShieldCheck size={16}/> Account &amp; settings <ArrowUpRight size={14}/></button>
-                      <button className="profile-menu-link signout-link" onClick={() => { localStorage.removeItem("twai-demo-session"); window.location.assign("/login"); }}><LogOut size={16}/> Sign out</button>
+                      <button className="profile-menu-link signout-link" onClick={async () => { try { const { logoutUser } = await import("@/services/auth"); await logoutUser(); } finally { window.location.assign("/login"); } }}><LogOut size={16}/> Sign out</button>
                     </section>
                   )}
                 </div>
@@ -764,20 +1336,41 @@ export function Workspace({
             )}
           </div>
         </header>
+        {!preview && (
+          <button
+            type="button"
+            className="dashboard-topbar-slide-toggle"
+            onClick={() => setDashboardTopbarHidden((hidden) => !hidden)}
+            aria-label={dashboardTopbarHidden ? "Show dashboard top bar" : "Hide dashboard top bar"}
+            title={dashboardTopbarHidden ? "Show top bar" : "Hide top bar"}
+          >
+            {dashboardTopbarHidden ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+          </button>
+        )}
+        <WorkspaceSubnav
+          category={menuCategory}
+          activeTab={activeTab}
+          onCategoryChange={openCategory}
+          isLocked={(label) => Boolean(moduleAccess) && !isModuleAccessible(label)}
+          onLockedSelect={(label) => setLockedModuleLabel(label)}
+          onSelect={(label) => {
+            if (!isModuleAccessible(label)) { setLockedModuleLabel(label); return; }
+            setActiveTab(label === "Help & resources" ? "Help" : label);
+            setError("");
+            setMobileNavOpen(false);
+          }}
+        />
         <div className="workspace-main">
           {activeTab === "Overview" ? (
-            <IntelligenceDashboard
-              profileName={profile?.name ?? "Trader"}
+            <FinanceOverview
               watchlist={watchlist}
-              entries={entries}
-              alerts={alerts}
-              recentResearch={chatThreads}
+              alertsCount={alerts.length}
+              onWatchlistChange={setWatchlist}
               onNavigate={setActiveTab}
-              onAsk={(value) => { newConversation(); setPrompt(value); setActiveTab("AI assistant"); }}
-              onNewResearch={() => { newConversation(); setActiveTab("AI assistant"); }}
-              onOpenResearch={(id) => { openConversation(id); setActiveTab("AI assistant"); }}
+              onAsk={startAssistantResearch}
+              selectedCurrency={displayCurrency}
             />
-          ) : (
+          ) : ["Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "Help"].includes(activeTab) ? null : (
             <div className="workspace-title">
               <div>
                 <p className="workspace-greeting">TRADER WORLD AI / WORKSPACE</p>
@@ -789,276 +1382,58 @@ export function Workspace({
                       : `Your ${activeTab.toLowerCase()}.`}
                 </h2>
               </div>
-              <span className="market-status">
-                <span /> Demo workspace
-              </span>
             </div>
           )}
+          {activeTab !== "Overview" && (
           <DashboardPageRenderer page={activeTab}>
           {activeTab === "Tool library" && <ToolLibrary embedded onOpen={(label) => setActiveTab(label)} />}
+          {alertBanner && (
+            <div className="finance-panel" role="status" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <span><Bell size={15} /> {alertBanner}</span>
+              <button type="button" className="finance-outline-button" onClick={() => setAlertBanner("")}>Dismiss</button>
+            </div>
+          )}
           {storageError && (
             <p role="status" className="form-error">
               {storageError}
             </p>
           )}
-          {(activeTab === "Overview" || activeTab === "Watchlist") && (
-            <MarketBoardWrapper expandedByDefault={activeTab === "Watchlist"}>
-              {activeTab === "Overview" && (
-                <div className="dashboard-section-bar">
-                  <div><span className="dashboard-section-eyebrow">WATCHING THE MARKETS</span><h2>Market snapshot</h2></div>
-                  <span className="dashboard-section-disclaimer"><span /> Sample prices · For demonstration only</span>
-                </div>
-              )}
-              <div className="market-summaries">
-                {markets.slice(0, 3).map((m) => (
-                  <button
-                    key={m.symbol}
-                    className={`summary-card ${selected.symbol === m.symbol ? "chosen" : ""}`}
-                    onClick={() => setSelected(m)}
-                  >
-                    <div>
-                      <Coin symbol={m.symbol} color={m.color} />
-                      <strong>{m.name}</strong>
-                      <ArrowUpRight size={14} className="muted" />
-                    </div>
-                    <strong className="summary-price">
-                      {formatPrice(m.price)}
-                    </strong>
-                    <span className={m.change > 0 ? "positive" : "negative"}>
-                      {m.change > 0 ? "+" : ""}
-                      {m.change}% <small>past 24h</small>
-                    </span>
-                    <div className="summary-spark">
-                      <PriceChart market={m} mini />
-                    </div>
-                  </button>
-                ))}
-              </div>
-              <div className="workspace-grid">
-                <section className="panel chart-panel">
-                  <div className="panel-heading">
-                    <div className="chart-market">
-                      <Coin symbol={selected.symbol} color={selected.color} />
-                      <div>
-                        <h3>{selected.name}</h3>
-                        <small>{selected.pair}</small>
-                      </div>
-                      <ChevronDown size={14} />
-                    </div>
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setAlertOpen(true);
-                        setError("");
-                      }}
-                    >
-                      <Bell size={14} /> Set alert
-                    </button>
-                  </div>
-                  <div className="chart-price">
-                    {formatPrice(selected.price)}
-                    <span
-                      className={selected.change > 0 ? "positive" : "negative"}
-                    >
-                      {selected.change > 0 ? "+" : ""}
-                      {selected.change}%<ArrowUpRight size={13} />
-                    </span>
-                  </div>
-                  <div className="timeframes" aria-label="Chart timeframe">
-                    {["1H", "4H", "1D", "1W", "1M"].map((t) => (
-                      <button
-                        className={timeframe === t ? "active" : ""}
-                        key={t}
-                        aria-pressed={timeframe === t}
-                        onClick={() => setTimeframe(t)}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                  <PriceChart market={selected} timeframe={timeframe} />
-                  <div className="chart-footer">
-                    <span>
-                      <span className="status-dot" /> Illustrative price
-                      movement
-                    </span>
-                    <span>Powered by perspective</span>
-                  </div>
-                </section>
-                <section className="panel ai-panel">
-                  <div className="panel-heading">
-                    <h3>
-                      <Sparkles size={16} /> AI insights
-                    </h3>
-                    <span className="tiny-ai">BETA</span>
-                  </div>
-                  {assistant}
-                </section>
-              </div>
-              <section className="panel markets-panel">
-                <div className="panel-heading">
-                  <h3>
-                    {activeTab === "Watchlist"
-                      ? "Your watchlist"
-                      : "Market overview"}
-                    <span className="count-badge">{visible.length}</span>
-                  </h3>
-                  <label className="search-field">
-                    <Search size={14} />
-                    <input
-                      placeholder="Search markets"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      aria-label="Search markets"
-                    />
-                  </label>
-                </div>
-                <div className="market-filters">
-                  {["All markets", "Crypto", "Stocks", "Forex"].map((c) => (
-                    <button
-                      key={c}
-                      className={category === c ? "active" : ""}
-                      aria-pressed={category === c}
-                      onClick={() => setCategory(c)}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-                {marketTable}
-              </section>
-              <section className="overview-intelligence-grid">
-                <article className="panel overview-feed-panel">
-                  <div className="panel-heading">
-                    <h3><Newspaper size={17} /> Market news &amp; policy watch</h3>
-                    <span className="tiny-ai">SAMPLE FEED</span>
-                  </div>
-                  <div className="overview-feed-list">
-                    {[
-                      { tag: "MACRO", title: "Central bank policy outlook: what traders are watching", desc: "Review rate expectations, official statements and the next scheduled policy decision.", time: "Today · Illustrative" },
-                      { tag: "ECONOMY", title: "Economic calendar: upcoming high-impact releases", desc: "Check event timing, forecast versus previous values and the currencies in focus.", time: "Upcoming · Sample data" },
-                      { tag: "MARKET", title: "Gold and currency markets: research themes to monitor", desc: "Compare dollar direction, yields and broader risk sentiment before drawing conclusions.", time: "Research note · Demo" },
-                    ].map((item) => (
-                      <DashboardQuickLink
-                        className="overview-feed-item"
-                        key={item.title}
-                        label={`Open ${item.title}`}
-                        onNavigate={() => setActiveTab(item.tag === "ECONOMY" ? "Economic Calendar" : item.tag === "MACRO" ? "Central Bank Intelligence" : "Trading News AI")}
-                      >
-                        <span className="feed-meta"><span>{item.tag}</span><small>{item.time}</small></span>
-                        <strong>{item.title}</strong>
-                        <p>{item.desc}</p>
-                        <span className="feed-open">Open research <ArrowUpRight size={13}/></span>
-                      </DashboardQuickLink>
-                    ))}
-                  </div>
-                </article>
-                <article className="panel overview-policy-panel">
-                  <div className="panel-heading">
-                    <h3><Landmark size={17}/> Policy &amp; central banks</h3>
-                    <span className="tiny-ai">DEMO</span>
-                  </div>
-                  <div className="policy-highlight">
-                    <span className="policy-icon"><Landmark size={19}/></span>
-                    <div><strong>Policy monitor</strong><p>Follow rate decisions, meeting minutes and official communications.</p></div>
-                  </div>
-                  <div className="policy-stat-row"><span>Next event</span><strong>Policy decision · Sample</strong></div>
-                  <div className="policy-stat-row"><span>Research focus</span><strong>Rates · Inflation · Outlook</strong></div>
-                  <button className="button button-secondary button-small policy-action" onClick={() => setActiveTab("Central Bank Intelligence")}>Explore central bank intelligence <ArrowUpRight size={14}/></button>
-                </article>
-              </section>
-              <section className="panel overview-modules-panel">
-                <div className="panel-heading">
-                  <h3><LayoutDashboard size={17}/> Your Trader World modules</h3>
-                  <span className="count-badge">{nav.filter((n) => !["Overview", "Help & resources"].includes(n.label)).length}</span>
-                </div>
-                <p className="overview-modules-intro">Open a workspace tool. Modules not yet developed are clearly marked as upcoming demo screens.</p>
-                <div className="overview-module-grid">
-                  {nav.filter((n) => !["Overview", "Help & resources"].includes(n.label)).map(({label, icon: Icon, group}) => (
-                    <DashboardModuleCard
-                      key={label}
-                      label={label}
-                      group={group}
-                      icon={Icon}
-                      onNavigate={setActiveTab}
-                    />
-                  ))}
-                </div>
-              </section>
-            </MarketBoardWrapper>
+          {activeTab === "Watchlist" && (
+            <LiveWatchlist
+              selectedCurrency={displayCurrency}
+              onSetAlert={(symbol) => { setAlertSymbol(symbol); setError(""); setAlertOpen(true); }}
+              onOpenOverview={() => setActiveTab("Overview")}
+              onAsk={startAssistantResearch}
+              onRemoved={(symbol) => setWatchlist((w) => w.filter((x) => x !== symbol))}
+            />
           )}
-          {activeTab === "Trader Passport" && (
-            <section className="passport-page">
-              <div className="passport-hero panel">
-                <div className="passport-hero-top">
-                  <span className="passport-mark"><IdCard size={24}/></span>
-                  <span className="passport-status"><span/> Active Ãƒâ€šÃ‚Â· Demo passport</span>
-                </div>
-                <div className="passport-hero-content">
-                  <p className="workspace-greeting">TRADER WORLD AI Ãƒâ€šÃ‚Â· DIGITAL IDENTITY</p>
-                  <h3>Trader Passport</h3>
-                  <p>Your trading identity and preferences in one secure workspace.</p>
-                </div>
-                <div className="passport-number-row">
-                  <div><small>PASSPORT REFERENCE</small><strong>TWA-DEMO-000128</strong></div>
-                  <BadgeCheck size={30}/>
-                </div>
-              </div>
-              <div className="passport-section-heading">
-                <div><p className="workspace-greeting">YOUR INFORMATION</p><h3>Passport details</h3></div>
-                <button className="button button-secondary button-small" onClick={() => { setPassportEditOpen(v => !v); setPassportError(""); setPassportMessage(""); }}><Pencil size={14}/>{passportEditOpen ? "Close editor" : "Edit profile"}</button>
-              </div>
-              {passportMessage && <p className="passport-success" role="status"><Check size={15}/>{passportMessage}</p>}
-              {passportEditOpen && (
-                <form className="panel passport-edit-form" onSubmit={savePassportProfile}>
-                  <div className="panel-heading"><h3><CircleUserRound size={17}/> Edit personal details</h3><span className="tiny-ai">USER EDITABLE</span></div>
-                  <div className="passport-form-grid">
-                    <label>Full name<input value={passportName} onChange={e => setPassportName(e.target.value)} minLength={2} maxLength={60} required/></label>
-                    <label>Email address<input type="email" value={passportEmail} onChange={e => setPassportEmail(e.target.value)} required/></label>
-                  </div>
-                  <p className="passport-hint">Passport reference, status and trading preferences are managed by your administrator.</p>
-                  {passportError && <p className="form-error" role="alert">{passportError}</p>}
-                  <button className="button button-primary button-small" type="submit"><Save size={14}/> Save profile</button>
-                </form>
-              )}
-              <div className="passport-info-grid">
-                <article className="panel passport-info-card"><span className="passport-info-icon"><UserRound size={18}/></span><small>FULL NAME</small><strong>{passportName}</strong><span>Personal identity</span></article>
-                <article className="panel passport-info-card"><span className="passport-info-icon"><Globe2 size={18}/></span><small>EMAIL ADDRESS</small><strong>{passportEmail}</strong><span>Account contact</span></article>
-                <article className="panel passport-info-card"><span className="passport-info-icon"><ChartNoAxesCombined size={18}/></span><small>TRADING EXPERIENCE</small><strong>Not provided</strong><span>Set by administrator</span></article>
-                <article className="panel passport-info-card"><span className="passport-info-icon"><WalletCards size={18}/></span><small>TRADER CATEGORY</small><strong>Not assigned</strong><span>Set by administrator</span></article>
-                <article className="panel passport-info-card"><span className="passport-info-icon"><Star size={18}/></span><small>PREFERRED MARKETS</small><strong>Not configured</strong><span>Set by administrator</span></article>
-                <article className="panel passport-info-card"><span className="passport-info-icon"><Shield size={18}/></span><small>RISK PROFILE</small><strong>Not assessed</strong><span>Set by administrator</span></article>
-              </div>
-              <div className="passport-lower-grid">
-                <section className="panel passport-admin-card">
-                  <div className="panel-heading"><h3><ShieldCheck size={17}/> Administrator information</h3><span className="tiny-ai">READ ONLY</span></div>
-                  <div className="passport-detail-row"><span>Passport status</span><strong className="passport-active">Active Ãƒâ€šÃ‚Â· Demo</strong></div>
-                  <div className="passport-detail-row"><span>Created on</span><strong>Not supplied</strong></div>
-                  <div className="passport-detail-row"><span>Last updated</span><strong>Not supplied</strong></div>
-                  <p className="passport-hint">Live administrator-issued passport data will appear here after the backend is connected.</p>
-                </section>
-                <section className="panel passport-security-card">
-                  <div className="panel-heading"><h3><LockKeyhole size={17}/> Account security</h3></div>
-                  <p>Change your account password. The form is frontend-only until authentication endpoints are connected.</p>
-                  {!passwordEditOpen ? (
-                    <button className="button button-secondary button-small" onClick={() => { setPasswordEditOpen(true); setPassportError(""); setPasswordMessage(""); }}><LockKeyhole size={14}/> Change password</button>
-                  ) : (
-                    <form className="stack-form passport-password-form" onSubmit={savePassportPassword}>
-                      <label>Current password<input name="currentPassword" type="password" autoComplete="current-password" required/></label>
-                      <label>New password<input name="newPassword" type="password" minLength={8} autoComplete="new-password" required/></label>
-                      <label>Confirm new password<input name="confirmPassword" type="password" minLength={8} autoComplete="new-password" required/></label>
-                      {passportError && <p className="form-error" role="alert">{passportError}</p>}
-                      <div className="passport-form-actions"><button type="button" className="button button-secondary button-small" onClick={() => setPasswordEditOpen(false)}>Cancel</button><button type="submit" className="button button-primary button-small">Validate change <Check size={14}/></button></div>
-                    </form>
-                  )}
-                  {passwordMessage && <p className="passport-hint" role="status">{passwordMessage}</p>}
-                </section>
-              </div>
-            </section>
+          {activeTab === "Trading News AI" && (
+            <LiveNews
+              onNavigate={setActiveTab}
+              onAsk={startAssistantResearch}
+            />
           )}
+          {activeTab === "Economic Calendar" && (
+            <LiveCalendar
+              onNavigate={setActiveTab}
+              onAsk={startAssistantResearch}
+            />
+          )}
+          {activeTab === "Chart & Strategy AI" && <ChartAndStrategyAi selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Calculators" && <Calculators selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Account Auditor" && <AccountAuditor selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Risk Planner" && <RiskPlanner selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Pre-Trade Checklist" && <PreTradeChecklist selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Why Market Moving?" && <WhyMarketMoving selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Central Bank Intelligence" && <CentralBankIntelligence onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "News Impact Analyzer" && <NewsImpactAnalyzer selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Daily Market Brief" && <DailyMarketBrief selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "Trader Passport" && <TraderPassportPanel />}
+          {activeTab === "Broker comparison" && <BrokerComparisonLive />}
+          {activeTab === "Prop firm comparison" && <PropFirmComparisonLive />}
           {activeTab === "AI assistant" && (
             <section className="panel assistant-standalone assistant-chat-page">
-              <div className="ai-chat-actions"><strong><Sparkles size={16}/> Ask Trader World AI</strong><div><label className="ai-chat-thread-control"><span className="sr-only">Recent conversations</span><select aria-label="Recent conversations" value={activeChatId} onChange={(e) => openConversation(e.target.value)} disabled={thinking}>{chatThreads.map((t) => <option value={t.id} key={t.id}>{t.title}</option>)}</select></label><button type="button" onClick={newConversation} disabled={thinking}><Plus size={15}/> New chat</button><button type="button" onClick={() => setActiveTab("Tool library")}><Search size={15}/> Explore tools</button></div></div>
+              <div className="ai-chat-actions"><strong><Sparkles size={16}/> AI workspace <button type="button" className="ai-model-pill ai-model-pill-button" onClick={() => setPlanModalOpen(true)} title="View plans and AI access">RESEARCH MODE</button></strong><div><label className="ai-chat-thread-control"><span className="sr-only">Recent conversations</span><select aria-label="Recent conversations" value={activeChatId} onChange={(e) => openConversation(e.target.value)} disabled={thinking}>{chatThreads.map((t) => <option value={t.id} key={t.id}>{t.title}</option>)}</select></label><button type="button" onClick={newConversation} disabled={thinking}><Plus size={15}/> New chat</button><button type="button" onClick={() => setActiveTab("Tool library")}><Search size={15}/> Explore tools</button></div></div>
               {assistant}
             </section>
           )}
@@ -1077,45 +1452,68 @@ export function Workspace({
                 </button>
               </div>
               <p className="muted">
-                Saved locally. Live monitoring and notifications require a
-                connected market service.
+                Targets are saved to your account and checked against live prices (shown in {displayCurrency}) while this page is open.
               </p>
-              {alerts.length ? (
-                alerts.map((a) => (
+              {alertsError && <p className="form-error" role="alert">{alertsError}</p>}
+              {!alertsLoaded && <p className="muted">Loading saved price alerts…</p>}
+              <div className="saved-analysis-list-heading">
+                <h4>Your saved alerts</h4>
+                <label className="saved-analysis-search"><Search size={15} /><input aria-label="Search alerts" value={alertSearch} onChange={(event) => setAlertSearch(event.target.value)} placeholder="Search alerts" /></label>
+              </div>
+              {filteredAlerts.length ? (
+                filteredAlerts.map((a) => {
+                  const liveItem = live.ticker.find((entry) => entry.symbol === a.symbol);
+                  const target = live.convert(a.price, a.currency ?? "USD");
+                  const now = liveItem ? live.convert(liveItem.lastPrice, liveItem.priceUnit) : null;
+                  const reached = target.ok && now?.ok && target.value != null && now.value != null && a.direction
+                    ? (a.direction === "above" ? now.value >= target.value : now.value <= target.value) : false;
+                  return (
                   <div className="saved-row" key={a.id}>
                     <Bell size={19} />
                     <div>
                       <strong>
-                        {a.symbol} target: {formatPrice(a.price)}
+                        {a.name || a.symbol} target: {formatNumber(target.value)} {target.unit}
+                        {reached && <span className="tiny-ai" style={{ marginLeft: 8 }}>TARGET REACHED</span>}
                       </strong>
-                      <small>Saved price target Ãƒâ€šÃ‚Â· Example data</small>
+                      <small>
+                        {now?.value != null ? `Live now ${formatNumber(now.value)} ${now.unit}` : "No live price for this symbol"}
+                        {a.direction ? ` · alert when ${a.direction === "above" ? "price rises to" : "price falls to"} target` : ""}
+                        {a.currency && a.currency !== displayCurrency ? ` · set in ${a.currency}` : ""}
+                      </small>
                     </div>
                     <button
                       className="icon-button"
                       aria-label={`Delete ${a.symbol} alert`}
-                      onClick={() =>
-                        setAlerts((v) => v.filter((x) => x.id !== a.id))
-                      }
+                      onClick={async () => {
+                        try {
+                          await apiRequest(`/user/alerts/${encodeURIComponent(a.id)}`, { method: "DELETE" });
+                          setAlerts((previous) => previous.filter((item) => item.id !== a.id));
+                          setAlertsError("");
+                        } catch (requestError) {
+                          setAlertsError(requestError instanceof Error ? requestError.message : "Unable to delete this price alert.");
+                        }
+                      }}
                     >
                       <Trash2 size={16} />
                     </button>
                   </div>
-                ))
+                  );
+                })
               ) : (
                 <div className="empty-state">
                   <Bell size={30} />
-                  <h3>Let the market come to you.</h3>
-                  <p>Create a price target to keep your research organized.</p>
+                  <h3>{alertSearch ? "No matching alerts" : "Let the market come to you."}</h3>
+                  <p>{alertSearch ? "Try another search term." : "Create a price target to keep your research organized."}</p>
                 </div>
               )}
             </section>
           )}
+          {activeTab === "Saved analysis" && <SavedAnalysis />}
           {activeTab === "Journal" && (
             <section className="panel tool-panel">
               <h3>Your thinking, in one place.</h3>
               <p className="muted">
-                Capture your research, decisions, and lessons. Notes stay in
-                this browser.
+                Capture your research, decisions, and lessons. Entries sync to your account.
               </p>
               <form onSubmit={saveNote} className="journal-form">
                 <label htmlFor="journal-note">New journal entry</label>
@@ -1144,8 +1542,12 @@ export function Workspace({
                   </p>
                 )}
               </form>
-              {entries.length ? (
-                entries.map((n) => (
+              <div className="saved-analysis-list-heading">
+                <h4>Your journal entries</h4>
+                <label className="saved-analysis-search"><Search size={15} /><input aria-label="Search journal" value={journalSearch} onChange={(event) => setJournalSearch(event.target.value)} placeholder="Search journal" /></label>
+              </div>
+              {filteredJournalEntries.length ? (
+                filteredJournalEntries.map((n) => (
                   <article key={n.id} className="journal-entry">
                     <div>
                       <time dateTime={n.date}>
@@ -1155,7 +1557,7 @@ export function Workspace({
                         className="icon-button"
                         aria-label="Delete journal entry"
                         onClick={() =>
-                          setEntries((v) => v.filter((x) => x.id !== n.id))
+                          void removeJournalEntry(n.id)
                         }
                       >
                         <Trash2 size={15} />
@@ -1166,35 +1568,15 @@ export function Workspace({
                 ))
               ) : (
                 <p className="empty-state">
-                  Your next insight starts with a note.
+                  {journalSearch ? "No matching journal entries. Try another search term." : "Your next insight starts with a note."}
                 </p>
               )}
             </section>
           )}
-          {activeTab === "Help" && (
-            <section className="panel tool-panel">
-              <Globe2 size={30} />
-              <h3>A workspace for a clearer routine.</h3>
-              <p className="muted">
-                Choose an asset in Overview to explore its example chart. Star a
-                market to save it to your watchlist. Use AI assistant for
-                illustrative research prompts, Alerts to save price targets, and
-                Journal to record your thinking.
-              </p>
-              <p className="muted">
-                This frontend runs entirely in your browser. It does not execute
-                trades, stream live prices, or connect to a paid subscription.
-                Your saved workspace is specific to this browser.
-              </p>
-              <button
-                className="button button-primary"
-                onClick={() => setActiveTab("Overview")}
-              >
-                Explore the workspace
-                <ArrowUpRight size={15} />
-              </button>
-            </section>
+          {activeTab === "Subscriptions" && (
+            <SubscriptionCenter moduleAccess={moduleAccess} />
           )}
+          {activeTab === "Help" && <SupportCenter />}
           {!builtTabs.includes(activeTab) && (
             <section className="module-placeholder glass-panel">
               <div className="module-placeholder-icon"><Sparkles size={23}/></div>
@@ -1203,18 +1585,35 @@ export function Workspace({
               <p>This module is part of your Trader World workspace. Its dedicated interactive screens will be added in the upcoming module updates. For now, explore the dashboard, watchlist, AI assistant, alerts and journal.</p>
               <div className="module-placeholder-actions">
                 <button className="button button-primary button-small" onClick={() => setActiveTab("Overview")}>Back to overview <ArrowUpRight size={14}/></button>
-                <span className="module-demo-note"><span/> Frontend demo Ãƒâ€šÃ‚Â· No API connected</span>
+                <span className="module-demo-note"><span/> Frontend demo · No API connected</span>
               </div>
             </section>
           )}
           </DashboardPageRenderer>
+          )}
           <div className="workspace-footnote">
             <Check size={12} /> A calmer space to think.{" "}
             <span>Research tools, not financial advice.</span>
           </div>
         </div>
       </div>
-      {!preview && (
+      {lockedModuleLabel && (
+        <div className="subscription-lock-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLockedModuleLabel(null); }}>
+          <section className="subscription-lock-dialog" role="dialog" aria-modal="true" aria-labelledby="subscription-lock-title">
+            <button type="button" className="subscription-lock-close" aria-label="Close" onClick={() => setLockedModuleLabel(null)}><X size={18} /></button>
+            <span className="subscription-lock-icon"><LockKeyhole size={22} /></span>
+            <p className="subscription-lock-eyebrow">PACKAGE ACCESS</p>
+            <h2 id="subscription-lock-title">{lockedModuleLabel} is locked</h2>
+            <p>This menu item is not included in your current package. Choose a package that includes this module to unlock it.</p>
+            {moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` · expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
+            <div className="subscription-lock-actions">
+              <button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button>
+              <button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button>
+            </div>
+          </section>
+        </div>
+      )}
+      {!preview && (!moduleAccess || isModuleAccessible("AI assistant")) && (
         <div className="floating-ai-root">
           {floatingAiOpen && (
             <section className="floating-ai-window panel" aria-label="Ask Trader World AI">
@@ -1232,20 +1631,27 @@ export function Workspace({
         </div>
       )}
       {alertOpen && (
-        <Modal title="Create a price alert" onClose={() => setAlertOpen(false)}>
+        <Modal title="Create a price alert" onClose={() => { setAlertOpen(false); setAlertSymbol(""); }}>
           <p className="muted">
-            Save a target for {selected.name}. Live notifications are not
-            connected.
+            Pick an instrument and enter your target in {displayCurrency}. It is compared with the live price (also in {displayCurrency}).
           </p>
           <form onSubmit={saveAlert} className="stack-form">
-            <label htmlFor="alert-price">Target price (USD)</label>
+            <label htmlFor="alert-symbol">Instrument</label>
+            <select id="alert-symbol" name="symbol" value={alertSymbol || live.ticker[0]?.symbol || ""} onChange={(event) => setAlertSymbol(event.target.value)} required>
+              {live.ticker.length === 0 && <option value="">Loading live instruments…</option>}
+              {live.ticker.map((item) => {
+                const price = live.convert(item.lastPrice, item.priceUnit);
+                return <option key={item.id} value={item.symbol}>{item.name || item.symbol} ({item.symbol}){price.value != null ? ` · ${formatNumber(price.value)} ${price.unit}` : ""}</option>;
+              })}
+            </select>
+            <label htmlFor="alert-price">Target price ({displayCurrency})</label>
             <input
               id="alert-price"
               name="price"
               type="number"
               step="any"
               min="0.00001"
-              placeholder={String(selected.price)}
+              placeholder={(() => { const item = live.ticker.find((entry) => entry.symbol === (alertSymbol || live.ticker[0]?.symbol)); const v = item ? live.convert(item.lastPrice, item.priceUnit).value : null; return v != null ? String(Number(v.toFixed(4))) : "Target price"; })()}
               required
               autoFocus
             />
@@ -1261,6 +1667,18 @@ export function Workspace({
           </form>
         </Modal>
       )}
+      <PlanSelectionModal
+        open={planModalOpen}
+        currentPlan={getDisplayPlanLabel(moduleAccess?.planName || profile?.planLabel)}
+        onClose={() => setPlanModalOpen(false)}
+      />
+      <UserProfileModal
+        open={userProfileOpen}
+        profile={profile}
+        onClose={() => setUserProfileOpen(false)}
+        onUpdated={(updated) => setProfile(updated)}
+      />
     </div>
   );
 }
+

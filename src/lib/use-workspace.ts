@@ -7,7 +7,11 @@ const schema = z.object({
     z.object({ id: z.string(), text: z.string(), date: z.string() }),
   ),
   alerts: z.array(
-    z.object({ id: z.string(), symbol: z.string(), price: z.number() }),
+    z.object({
+      id: z.string(), symbol: z.string(), price: z.number(),
+      currency: z.string().optional(), name: z.string().optional(),
+      direction: z.enum(["above", "below"]).optional(),
+    }),
   ),
 });
 type Stored = z.infer<typeof schema>;
@@ -67,7 +71,7 @@ export function useWorkspace() {
 
 const profileSchema = z.object({
   name: z.string().min(2).max(60),
-  email: z.email(),
+  email: z.string().email(),
   plan: z.string().min(1),
 });
 function profileSnapshot() {

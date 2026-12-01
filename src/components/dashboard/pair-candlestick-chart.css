@@ -1,0 +1,50 @@
+/* TWAI_V22_PAIR_OHLC_CANDLE_CHART — additive black-glass candlestick panel. */
+.pair-candle-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgba(27,27,27,.82), rgba(7,7,7,.96) 58%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 14px 34px rgba(0,0,0,.18);
+}
+.pair-candle-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
+.pair-candle-title { display:grid; gap:4px; min-width:0; }
+.pair-candle-kicker { color:#9ca3af; font-size:9px; font-weight:850; letter-spacing:.14em; }
+.pair-candle-title strong { color:#f4f4f5; font-size:14px; font-weight:800; }
+.pair-candle-title small { color:#969ba4; font-size:10px; }
+.pair-candle-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.pair-candle-status { display:inline-flex; align-items:center; gap:6px; color:#a1a1aa; font-size:9px; font-weight:750; white-space:nowrap; }
+.pair-candle-status i { width:6px; height:6px; border-radius:50%; background:#32d583; box-shadow:0 0 8px rgba(50,213,131,.42); }
+.pair-candle-status.is-stale i { background:#f2b84b; box-shadow:0 0 8px rgba(242,184,75,.35); }
+.pair-candle-zoom { display:inline-flex; align-items:center; gap:4px; padding:3px; border:1px solid rgba(255,255,255,.10); border-radius:999px; background:#080808; }
+.pair-candle-zoom button { display:grid; width:27px; height:27px; place-items:center; border:1px solid rgba(255,255,255,.10); border-radius:50%; background:#171717; color:#f4f4f5; cursor:pointer; }
+.pair-candle-zoom button:hover:not(:disabled) { background:#303030; border-color:rgba(255,255,255,.25); }
+.pair-candle-zoom button:disabled { opacity:.35; cursor:not-allowed; }
+.pair-candle-zoom small { min-width:30px; color:#c7c7cc; text-align:center; font-size:9px; font-variant-numeric:tabular-nums; }
+.pair-candle-readout { display:flex; align-items:center; flex-wrap:wrap; gap:7px 16px; min-width:0; padding:9px 11px; border:1px solid rgba(255,255,255,.075); border-radius:10px; background:rgba(0,0,0,.36); color:#9ca3af; font-size:9px; font-variant-numeric:tabular-nums; }
+.pair-candle-readout-time { margin-right:auto; color:#d4d4d8; }
+.pair-candle-readout b { color:#f4f4f5; font-weight:800; }
+.pair-candle-readout .is-up { color:#32d583; }
+.pair-candle-readout .is-down { color:#ff647a; }
+.pair-candle-plot-wrap { min-width:0; overflow:hidden; border:1px solid rgba(255,255,255,.075); border-radius:10px; background:#050505; }
+.pair-candle-plot { display:block; width:100%; height:330px; cursor:crosshair; touch-action:none; user-select:none; }
+.pair-candle-plot:active { cursor:grabbing; }
+.pair-candle-grid { stroke:rgba(255,255,255,.09); stroke-width:1; stroke-dasharray:3 6; vector-effect:non-scaling-stroke; }
+.pair-candle-axis { fill:#858b94; font-size:10px; font-variant-numeric:tabular-nums; }
+.pair-candle-last-line { stroke:rgba(255,255,255,.38); stroke-width:1; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; }
+.pair-candle-crosshair { stroke:rgba(255,255,255,.62); stroke-width:1; stroke-dasharray:3 5; vector-effect:non-scaling-stroke; }
+.pair-candle-message { display:grid; min-height:190px; place-items:center; padding:20px; color:#a1a1aa; text-align:center; font-size:11px; line-height:1.6; }
+.pair-candle-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px 12px; color:#828892; font-size:9px; font-variant-numeric:tabular-nums; }
+.pair-candle-warning { margin:0; color:#d5a64b; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+@media (max-width:700px) {
+  .pair-candle-card { padding:11px; gap:9px; }
+  .pair-candle-heading { align-items:flex-start; flex-direction:column; }
+  .pair-candle-actions { width:100%; justify-content:space-between; }
+  .pair-candle-readout { gap:7px 11px; }
+  .pair-candle-readout-time { flex-basis:100%; }
+  .pair-candle-plot { height:255px; }
+  .pair-candle-footer { flex-direction:column; }
+}

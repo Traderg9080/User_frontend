@@ -22,7 +22,7 @@ export function DashboardHero({ onNavigate }: { onNavigate: (page: string) => vo
         <h1 id="dashboard-hero-title">A clearer view of <em>the market.</em></h1>
         <p>Everything you need to research a market, explore your tools, and plan your next move — in one calm workspace.</p>
         <div className="dashboard-hero-actions">
-          <button type="button" className="dashboard-hero-primary" onClick={() => onNavigate("AI assistant")}><Sparkles size={17} /> Ask Trader World AI <ArrowRight size={16} /></button>
+          <button type="button" className="dashboard-hero-primary" onClick={() => onNavigate("AI assistant")}><Sparkles size={17} /> Ask Trader Bridge <ArrowRight size={16} /></button>
           <button type="button" className="dashboard-hero-secondary" onClick={() => onNavigate("Tool library")}><LibraryBig size={17} /> Explore tools <ArrowUpRight size={15} /></button>
         </div>
         <span className="dashboard-hero-note"><ScanLine size={13} /> Chart background is illustrative, not live market data</span>
@@ -31,8 +31,8 @@ export function DashboardHero({ onNavigate }: { onNavigate: (page: string) => vo
         <div className="dashboard-chart-grid" />
         <svg className="dashboard-hero-chart" viewBox="0 0 760 330" preserveAspectRatio="xMidYMid meet" role="presentation">
           <defs>
-            <linearGradient id="dashChartArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a3ded0" stopOpacity=".21"/><stop offset="1" stopColor="#a3ded0" stopOpacity="0"/></linearGradient>
-            <linearGradient id="dashChartLine" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5e7d93" stopOpacity=".08"/><stop offset=".55" stopColor="#91c7cc" stopOpacity=".57"/><stop offset="1" stopColor="#b2e2d4" stopOpacity=".9"/></linearGradient>
+            <linearGradient id="dashChartArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#95b4ec" stopOpacity=".21"/><stop offset="1" stopColor="#95b4ec" stopOpacity="0"/></linearGradient>
+            <linearGradient id="dashChartLine" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#5e7d93" stopOpacity=".08"/><stop offset=".55" stopColor="#829cca" stopOpacity=".57"/><stop offset="1" stopColor="#d3d9f3" stopOpacity=".9"/></linearGradient>
           </defs>
           <g className="dashboard-chart-guides">{Array.from({length: 7}, (_,i) => <line key={`h${i}`} x1="0" x2="760" y1={44 + i*43} y2={44 + i*43}/>)}</g>
           <path d={`${path} L${candlesticks[candlesticks.length - 1].x},330 L${candlesticks[0].x},330 Z`} fill="url(#dashChartArea)" />

@@ -1,3 +1,5 @@
+@import "./trader-passport.css";
+@import "./user-profile.css";
 @import "tailwindcss";
 @import "./workspace.css";
 @import "./payrix-theme.css";
@@ -1731,6 +1733,62 @@ a svg {
   border-radius: 10px;
   padding: 3px 5px;
   white-space: nowrap;
+}
+.pricing-plan-category {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: 8px;
+  color: #847c97;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.pricing-plan-highlight {
+  color: #4c9d83 !important;
+  font-size: 10px !important;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.plan-price > s {
+  margin-left: 4px;
+  color: #9b95a7;
+  font-size: 10px;
+  text-decoration: line-through;
+}
+.pricing-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 28px auto 0;
+  padding: 30px 22px;
+  max-width: 680px;
+  text-align: center;
+  border: 1px solid #ffffff80;
+  border-radius: 22px;
+  background: #ffffff60;
+  color: #777184;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.pricing-state h3 {
+  color: inherit;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pricing-state-error {
+  color: #a33b3b;
+}
+.pricing-state .button {
+  min-width: 130px;
+}
+.pricing-card ul {
+  overflow-wrap: anywhere;
+}
+.pricing-card .plan-price > strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: clamp(25px, 3vw, 43px);
 }
 .pricing-grid {
   display: grid;
@@ -4987,7 +5045,7 @@ a svg {
 }
 
 
-/* Authentication ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â first user module */
+/* Authentication — first user module */
 .auth-page{min-height:100vh;padding:28px clamp(20px,5vw,76px) 22px;display:flex;flex-direction:column;position:relative;isolation:isolate}
 .auth-page:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 15% 35%,#e8dcffb5,transparent 42%),radial-gradient(ellipse at 85% 75%,#c9f4eab0,transparent 44%)}
 .auth-top{width:100%;max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
@@ -5670,7 +5728,7 @@ html, body {
   display: none;
 }
 
-/* ---------------- TABLET: 761pxÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1050px ---------------- */
+/* ---------------- TABLET: 761px–1050px ---------------- */
 @media (min-width: 761px) and (max-width: 1050px) {
   html body .workspace.workspace-full {
     display: flex !important;
@@ -13588,7 +13646,7 @@ body:has(.site-header) .hero {
   }
 }
 
-/* TWAI SIDEBAR V10 â€” five visible menu links, independent menu/history scrolling */
+/* TWAI SIDEBAR V10 — five visible menu links, independent menu/history scrolling */
 /* Keep C compact at five visible rows; additional links scroll inside C. */
 .workspace-full .sidebar-content-panel {
   display: flex !important;
@@ -15972,3 +16030,333 @@ html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashbo
   }
 }
 /* END TRADER WORLD AI V31 */
+
+/* Per-plan module lock prompt. Locked navigation stays visible but cannot open. */
+.subscription-lock-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(5, 8, 15, .58);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.subscription-lock-dialog {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 30px;
+  border: 1px solid var(--finance-border, rgba(255,255,255,.15));
+  border-radius: 24px;
+  color: var(--finance-text, #f7f8fa);
+  background: var(--finance-card, #151922);
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+}
+.subscription-lock-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--finance-border, rgba(255,255,255,.12));
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.subscription-lock-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-bottom: 18px;
+  border-radius: 15px;
+  background: var(--finance-accent-soft, rgba(255,255,255,.08));
+}
+.subscription-lock-eyebrow {
+  margin: 0 0 7px;
+  color: var(--finance-muted, #9ca3af);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.subscription-lock-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+.subscription-lock-dialog p:not(.subscription-lock-eyebrow) {
+  margin: 0;
+  color: var(--finance-subtle, #aeb4c0);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.subscription-lock-dialog > small {
+  display: block;
+  margin-top: 12px;
+  color: var(--finance-muted, #9ca3af);
+  font-size: 11px;
+}
+.subscription-lock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 23px;
+}
+.subscription-account-panel h3 { margin: 4px 0 8px; font-size: 22px; font-weight: 750; letter-spacing: -.03em; }
+.subscription-current-plan { display: inline-flex; align-items: center; border: 1px solid var(--finance-border,#d8dde5); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 750; }
+.subscription-entitlement-groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+.subscription-entitlement-group { min-width: 0; border: 1px solid var(--finance-border,#dfe3e8); border-radius: 14px; padding: 13px; }
+.subscription-entitlement-group > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--finance-border,#e5e7eb); }
+.subscription-entitlement-group > div strong { font-size: 12px; }
+.subscription-entitlement-group > div small { color: var(--finance-muted,#737b87); font-size: 10px; }
+.subscription-entitlement-group ul { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.subscription-entitlement-group li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; }
+.subscription-entitlement-group li span:last-child { font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+.subscription-entitlement-group li.is-enabled span:last-child { color: #16a36a; }
+.subscription-entitlement-group li.is-disabled span:first-child { opacity: .5; filter: blur(.25px); }
+.subscription-entitlement-group li.is-disabled span:last-child { color: var(--finance-muted,#737b87); }
+@media (max-width: 720px) { .subscription-entitlement-groups { grid-template-columns: minmax(0,1fr); } }
+
+/* TWAI PROFILE POPOVER LAYER FIX V2 START */
+/* Keep the account/notification menu above dashboard content and within the viewport. */
+html body .workspace.workspace-full > .workspace-body > header.workspace-topbar {
+  position: relative !important;
+  z-index: 12000 !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+}
+
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open {
+  position: relative !important;
+  z-index: 12010 !important;
+}
+
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .topbar-popover {
+  position: absolute !important;
+  top: calc(100% + 10px) !important;
+  right: 0 !important;
+  left: auto !important;
+  z-index: 12020 !important;
+  width: min(360px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: min(70dvh, 520px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-gutter: stable;
+}
+
+/* On small screens, pin the opened menu to the viewport so it cannot be cut
+   off by the dashboard's scroll container. */
+@media (max-width: 760px) {
+  html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .topbar-popover {
+    position: fixed !important;
+    top: max(68px, calc(env(safe-area-inset-top) + 64px)) !important;
+    right: 12px !important;
+    left: auto !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-height: calc(100dvh - max(84px, env(safe-area-inset-top) + 80px)) !important;
+  }
+}
+/* TWAI PROFILE POPOVER LAYER FIX V2 END */
+
+
+/* Trader Bridge: compact AI allowance badge inside the composer */
+html body .workspace.workspace-full.is-ai-assistant .assistant-composer {
+  width: min(100%, 790px) !important;
+  max-width: 790px !important;
+  margin: 5px auto 0 !important;
+  padding: 9px 11px 7px !important;
+  background: rgba(12, 15, 20, .96) !important;
+  border: 1px solid rgba(148, 163, 184, .24) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-row {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 7px !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  padding: 4px 9px !important;
+  border: 1px solid rgba(148, 163, 184, .22) !important;
+  border-radius: 999px !important;
+  color: #aeb9c8 !important;
+  background: rgba(255,255,255,.045) !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-pill strong {
+  color: #f3f6fb !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-dot {
+  display: inline-block !important;
+  width: 6px !important;
+  height: 6px !important;
+  flex: 0 0 6px !important;
+  border-radius: 50% !important;
+  background: #42c98b !important;
+  box-shadow: 0 0 8px rgba(66,201,139,.35) !important;
+}
+html body .workspace.workspace-full.is-ai-assistant .assistant-composer-row {
+  width: 100% !important;
+}
+@media (max-width: 760px) {
+  html body .workspace.workspace-full.is-ai-assistant .assistant-composer {
+    width: calc(100% - 8px) !important;
+    max-width: none !important;
+    padding: 8px !important;
+  }
+  html body .workspace.workspace-full.is-ai-assistant .assistant-allowance-row {
+    margin-bottom: 6px !important;
+  }
+}
+
+
+/* Compact Apple-inspired community polls on the Overview dashboard */
+.finance-overview-polls{margin:14px 0 16px;overflow:hidden;padding:17px 18px 13px!important}
+.finance-overview-polls-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.finance-overview-polls-head h2{display:flex;align-items:center;gap:8px;margin:5px 0 3px;font-size:17px;letter-spacing:-.035em}
+.finance-overview-polls-head p{margin:0;color:var(--muted,#92929b);font-size:11px}
+.finance-polls-live-dot{width:7px;height:7px;border-radius:50%;background:#35d39a;box-shadow:0 0 0 4px #35d39a1c}
+.finance-overview-polls-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.finance-overview-polls-actions>button:not(.finance-polls-view-all){width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:9px;background:rgba(255,255,255,.035);color:inherit}
+.finance-polls-count{font-size:10px;color:var(--muted,#92929b);margin-right:5px}
+.finance-polls-view-all,.finance-overview-polls-bottom button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--foreground,#f5f5f5);font-size:11px;font-weight:650;padding:7px 5px}
+.finance-overview-polls-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 1px 5px}
+.finance-overview-polls-track::-webkit-scrollbar{display:none}
+.finance-overview-poll-card{min-width:0;min-height:132px;text-align:left;display:flex;flex-direction:column;gap:10px;padding:13px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));color:inherit;scroll-snap-align:start;transition:border-color .2s,transform .2s,background .2s}
+.finance-overview-poll-card:hover{border-color:rgba(105,160,255,.55);background:rgba(255,255,255,.065);transform:translateY(-2px)}
+.finance-overview-poll-meta{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.finance-overview-poll-category{font-size:9px;color:var(--muted,#aaa);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);padding:4px 7px;border-radius:999px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finance-overview-poll-new{font-size:8px;font-weight:800;letter-spacing:.08em;color:#78b7ff;background:rgba(64,145,255,.13);border:1px solid rgba(87,158,255,.24);padding:4px 7px;border-radius:999px;animation:financePollNewPulse 2.2s ease-in-out infinite}
+.finance-overview-poll-card>strong{font-size:12px;line-height:1.4;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.finance-overview-poll-description{font-size:10px;line-height:1.4;color:var(--muted,#999);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.finance-overview-poll-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:9px;color:var(--muted,#999)}
+.finance-overview-poll-footer>span:last-child{display:inline-flex;align-items:center;gap:4px;color:var(--foreground,#eee);font-weight:650}
+.finance-polls-loading{padding:18px 4px;color:var(--muted,#999);font-size:11px}
+.finance-overview-polls-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06);font-size:9px;color:var(--muted,#92929b)}
+.finance-overview-polls-bottom button{font-size:10px;padding:3px}
+@keyframes financePollNewPulse{0%,100%{box-shadow:0 0 0 0 rgba(87,158,255,0)}50%{box-shadow:0 0 0 4px rgba(87,158,255,.09)}}
+@media(max-width:1100px){.finance-overview-polls-track{grid-auto-columns:calc((100% - 24px)/3)}}
+@media(max-width:760px){.finance-overview-polls{padding:14px 12px 11px!important}.finance-overview-polls-head{align-items:flex-start}.finance-overview-polls-actions{gap:3px}.finance-polls-count{display:none}.finance-overview-polls-track{grid-auto-columns:minmax(0,1fr);grid-auto-columns:78%;gap:9px}.finance-overview-poll-card{min-height:124px}}
+@media(prefers-reduced-motion:reduce){.finance-overview-poll-new{animation:none}.finance-overview-poll-card{transition:none}}
+
+
+/* Poll overview media: display the actual banner / GIF uploaded in Admin Poll Studio. */
+.finance-overview-poll-card { padding-top: 10px; }
+.finance-overview-poll-media {
+  position: relative; display: block; width: 100%; height: 88px; margin: 0 0 11px;
+  overflow: hidden; border-radius: 11px; border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+}
+.finance-overview-poll-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.finance-overview-poll-media-icon {
+  position: absolute; right: 7px; bottom: 7px; display: grid; place-items: center;
+  min-width: 25px; height: 25px; padding: 0 6px; border-radius: 8px;
+  background: rgba(0,0,0,.58); border: 1px solid rgba(255,255,255,.2); font-size: 14px;
+}
+.finance-overview-poll-option-media { display: flex; gap: 6px; margin-top: 9px; }
+.finance-overview-poll-option-media > span {
+  width: 34px; height: 28px; overflow: hidden; border-radius: 7px;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05);
+}
+.finance-overview-poll-option-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 640px) {
+  .finance-overview-poll-media { height: 104px; }
+}
+
+
+/* TRADER BRIDGE PROFILE PLAN ACTION ROW + HOVER FIX V2 */
+/* Keep the plan action label and trailing icon on one aligned row, with a clear interactive hover state. */
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link > svg:first-child {
+  display: block !important;
+  flex: 0 0 15px !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link .topbar-plan-link-label {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link > svg:last-child {
+  display: block !important;
+  flex: 0 0 13px !important;
+  width: 13px !important;
+  height: 13px !important;
+  margin-left: auto !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link {
+  border-radius: 9px !important;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link:hover {
+  background: var(--dash-control-hover, rgba(127,127,127,.16)) !important;
+  color: var(--dash-accent, #a78bfa) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: inset 0 0 0 1px rgba(127,127,127,.18) !important;
+  transform: translateX(2px) !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link:hover > svg {
+  color: currentColor !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link:active {
+  background: var(--dash-control-active, rgba(127,127,127,.22)) !important;
+  transform: translateX(1px) scale(.995) !important;
+}
+html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: -3px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace.workspace-full .topbar-popover.profile-popover .topbar-plan-link {
+    transition: none !important;
+  }
+}
+/* END TRADER BRIDGE PROFILE PLAN ACTION ROW + HOVER FIX V2 */

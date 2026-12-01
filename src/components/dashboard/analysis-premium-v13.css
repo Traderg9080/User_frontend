@@ -1,0 +1,239 @@
+/* Trader Bridge — Analysis Suite / Obsidian Glass upgrade (V13)
+   Scoped to Chart & Strategy AI, Calculators, Account Auditor, Risk Planner,
+   and Pre-Trade Checklist. Dark theme only; light theme stays on its existing tokens. */
+
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite {
+  --finance-card: rgba(17, 27, 32, .76);
+  --finance-card-raised: rgba(23, 37, 43, .82);
+  --finance-text: #f3f8fb;
+  --finance-subtle: #b8c7d0;
+  --finance-muted: #8799a4;
+  --finance-border: rgba(153, 183, 197, .20);
+  --finance-accent: #70dfd0;
+  --finance-accent-soft: rgba(82, 211, 194, .13);
+  --finance-input: rgba(8, 14, 18, .88);
+  --analysis-positive: #4de0ad;
+  --analysis-negative: #ff8193;
+  --analysis-warning: #f7bd66;
+  --analysis-info: #80bfff;
+  --analysis-violet: #b49aff;
+  color: var(--finance-text) !important;
+  color-scheme: dark;
+}
+
+/* Page heading and hierarchy */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .news-head h1 {
+  color: #f6fbfd !important;
+  letter-spacing: -.048em;
+  text-shadow: 0 0 28px rgba(112, 223, 208, .08);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .news-head h1 .finance-heading-muted {
+  color: #a6bbc5 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .news-head p,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-side-helper,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-footer-info {
+  color: #a9bac3 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-eyebrow,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-kicker {
+  color: #79dccc !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-eyebrow-mark {
+  background: #70dfd0 !important;
+  box-shadow: 0 0 0 4px rgba(112, 223, 208, .14), 0 0 14px rgba(112, 223, 208, .35) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.finance-panel-header h2,.tool-field > span:first-child,.tool-stat b,.tool-check b,.intel-impact-card b,.tool-verdict b) {
+  color: #f2f7fa !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.finance-section-meta,.tool-field small,.tool-stat small,.tool-check small,.tool-table td,.tool-legend) {
+  color: #a7b7c0 !important;
+}
+
+/* Translucent glass panels and data cards */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-panel {
+  position: relative;
+  background: linear-gradient(135deg, rgba(25, 41, 48, .78), rgba(9, 16, 20, .86)) !important;
+  border: 1px solid rgba(142, 180, 195, .23) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .065), 0 16px 42px rgba(0, 0, 0, .22), 0 0 26px rgba(71, 190, 177, .035) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-panel-header {
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(151, 184, 196, .13);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.tool-stat,.intel-impact-card,.intel-leg,.tool-check,.tool-drop) {
+  background: linear-gradient(145deg, rgba(31, 49, 57, .70), rgba(12, 20, 24, .78)) !important;
+  border: 1px solid rgba(144, 179, 192, .20) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 8px 22px rgba(0, 0, 0, .14) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 16px;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(112, 223, 208, .85), rgba(112, 223, 208, .08));
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-good::before { background: linear-gradient(180deg, #4de0ad, rgba(77, 224, 173, .08)); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-bad::before { background: linear-gradient(180deg, #ff8193, rgba(255, 129, 147, .08)); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-warn::before { background: linear-gradient(180deg, #f7bd66, rgba(247, 189, 102, .08)); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat > span { color: #91a8b2 !important; letter-spacing: .105em; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat b { font-size: clamp(18px, 1.55vw, 22px); letter-spacing: -.035em; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-good b,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-pos,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .is-up { color: var(--analysis-positive) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-bad b,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-neg,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .is-down { color: var(--analysis-negative) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-stat.is-warn b { color: var(--analysis-warning) !important; }
+
+/* Inputs, selects and focus states */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.tool-input,.tool-select,.intel-textarea) {
+  background: linear-gradient(135deg, rgba(9, 16, 20, .96), rgba(17, 28, 34, .90)) !important;
+  color: #f3f8fb !important;
+  border: 1px solid rgba(140, 177, 191, .25) !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-input input {
+  color: #f5fbfd !important;
+  caret-color: #70dfd0 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.tool-select,.intel-textarea)::placeholder,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-input input::placeholder {
+  color: #81949f !important;
+  -webkit-text-fill-color: #81949f !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(.tool-input,.tool-select,.intel-textarea):focus,
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-input:focus-within {
+  border-color: rgba(112, 223, 208, .72) !important;
+  box-shadow: 0 0 0 3px rgba(112, 223, 208, .12), inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+  outline: 0 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite select option {
+  background: #101a1f !important;
+  color: #f3f8fb !important;
+}
+
+/* Period tabs, action buttons and navigation-like controls */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-chart-periods button {
+  color: #aebfc7 !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-chart-periods button:hover {
+  color: #f4fbfd !important;
+  background: rgba(93, 139, 151, .16) !important;
+  border-color: rgba(129, 174, 188, .23) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-chart-periods button.is-active {
+  color: #071411 !important;
+  background: linear-gradient(135deg, #8af0df, #50cbbd) !important;
+  border-color: rgba(138, 240, 223, .72) !important;
+  box-shadow: 0 5px 18px rgba(68, 205, 186, .18) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-outline-button {
+  color: #eaf7f8 !important;
+  background: linear-gradient(135deg, rgba(37, 60, 68, .72), rgba(15, 28, 33, .88)) !important;
+  border: 1px solid rgba(133, 184, 193, .27) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-outline-button:hover:not(:disabled) {
+  color: #ffffff !important;
+  border-color: rgba(112, 223, 208, .62) !important;
+  background: linear-gradient(135deg, rgba(44, 90, 93, .72), rgba(18, 39, 43, .92)) !important;
+  transform: translateY(-1px);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-outline-button:disabled { opacity: .48 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-side-action {
+  color: #81dfd2 !important;
+  border-top-color: rgba(143, 180, 192, .17) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-side-action:hover { color: #c4fff5 !important; opacity: 1 !important; }
+
+/* Risk, trend, signal and status indicators */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-pill {
+  color: #b2c3cb !important;
+  background: rgba(148, 177, 189, .08) !important;
+  border: 1px solid rgba(148, 177, 189, .22) !important;
+  border-radius: 999px !important;
+  padding: 3px 8px !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-pill.is-good {
+  color: #6df0bd !important; background: rgba(55, 207, 151, .12) !important; border-color: rgba(77, 224, 173, .35) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-pill.is-bad {
+  color: #ff9aa8 !important; background: rgba(255, 104, 128, .12) !important; border-color: rgba(255, 129, 147, .35) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-pill.is-warn {
+  color: #ffd18b !important; background: rgba(247, 189, 102, .12) !important; border-color: rgba(247, 189, 102, .34) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag {
+  color: #c4d0d6 !important;
+  background: linear-gradient(135deg, rgba(27, 42, 49, .76), rgba(12, 20, 24, .84)) !important;
+  border-color: rgba(145, 178, 190, .18) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-good { border-color: rgba(77, 224, 173, .32) !important; background: rgba(30, 105, 79, .16) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-warn { border-color: rgba(247, 189, 102, .34) !important; background: rgba(117, 78, 24, .16) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-bad { border-color: rgba(255, 129, 147, .34) !important; background: rgba(121, 39, 54, .16) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-info { border-color: rgba(128, 191, 255, .30) !important; background: rgba(34, 78, 120, .17) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-good i { background: var(--analysis-positive) !important; box-shadow: 0 0 10px rgba(77, 224, 173, .55); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-warn i { background: var(--analysis-warning) !important; box-shadow: 0 0 10px rgba(247, 189, 102, .42); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-bad i { background: var(--analysis-negative) !important; box-shadow: 0 0 10px rgba(255, 129, 147, .42); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-flag.is-info i { background: var(--analysis-info) !important; box-shadow: 0 0 10px rgba(128, 191, 255, .42); }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-check.is-done { border-color: rgba(77, 224, 173, .36) !important; background: linear-gradient(135deg, rgba(28, 92, 73, .28), rgba(12, 28, 25, .78)) !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-check input { accent-color: #55dcb0 !important; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-ring { filter: drop-shadow(0 0 9px rgba(112, 223, 208, .18)); }
+
+/* Chart surfaces and legends */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-chart {
+  border: 1px solid rgba(139, 178, 192, .16);
+  border-radius: 13px;
+  background-color: rgba(5, 11, 14, .74);
+  background-image: linear-gradient(rgba(137, 172, 184, .075) 1px, transparent 1px), linear-gradient(90deg, rgba(137, 172, 184, .075) 1px, transparent 1px);
+  background-size: 40px 40px;
+  filter: saturate(1.16);
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-legend {
+  gap: 12px 16px;
+  color: #a8bac3 !important;
+  padding: 10px 3px 0;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-legend i { box-shadow: 0 0 8px currentColor; }
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-table th {
+  color: #82dccc !important;
+  border-bottom-color: rgba(134, 176, 189, .22) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-table td {
+  border-bottom-color: rgba(134, 176, 189, .13) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-table tbody tr:hover td {
+  background: rgba(96, 160, 165, .055);
+}
+
+/* Keep disabled/inactive state readable and accessible */
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite :is(button,a,input,select,textarea):focus-visible {
+  outline: 2px solid rgba(112, 223, 208, .9) !important;
+  outline-offset: 3px;
+}
+html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite ::selection {
+  background: rgba(87, 203, 190, .32);
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .finance-panel { padding: 16px !important; border-radius: 13px !important; }
+  html[data-theme="dark"] body .workspace.workspace-full .intel-live.analysis-suite .tool-chart { background-size: 30px 30px; }
+}

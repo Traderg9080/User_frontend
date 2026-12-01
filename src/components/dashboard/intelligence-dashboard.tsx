@@ -76,10 +76,10 @@ export function IntelligenceDashboard({
   }
 
   return (
-    <div className="intelligence-dashboard" aria-label="Trader World AI dashboard overview">
+    <div className="intelligence-dashboard" aria-label="Trader Bridge dashboard overview">
       <div className="intelligence-welcome-row">
         <div>
-          <div className="intelligence-eyebrow"><span className="intelligence-status-dot" /> TRADER WORLD AI / YOUR WORKSPACE</div>
+          <div className="intelligence-eyebrow"><span className="intelligence-status-dot" /> TRADER BRIDGE / YOUR WORKSPACE</div>
           <h1>Good to have you here, <span>{profileName.split(" ")[0]}.</span></h1>
           <p>Your research, risk tools and trading workflow — together in one place.</p>
         </div>
@@ -92,7 +92,7 @@ export function IntelligenceDashboard({
           <section className="intelligence-ask-card" aria-labelledby="intelligence-ask-title">
             <div className="intelligence-ask-header">
               <span className="intelligence-ai-orb"><Sparkles size={21} strokeWidth={1.7} /></span>
-              <div><span className="intelligence-eyebrow">YOUR AI RESEARCH DESK</span><h2 id="intelligence-ask-title">Ask Trader World AI</h2></div>
+              <div><span className="intelligence-eyebrow">YOUR AI RESEARCH DESK</span><h2 id="intelligence-ask-title">Ask Trader Bridge</h2></div>
               <span className="intelligence-no-live"><LockKeyhole size={12} /> Research tools</span>
             </div>
             <p>Research markets, compare providers or work through a trading idea in plain language.</p>

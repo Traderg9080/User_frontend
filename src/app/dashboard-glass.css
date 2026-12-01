@@ -1,4 +1,4 @@
-/* Trader World AI — dashboard design system.
+/* Trader Bridge — dashboard design system.
    Applied after legacy styles so all dashboard modules share the same monochrome glass palette. */
 html[data-theme="dark"] .workspace.workspace-full {
   --dash-bg:#080b10;

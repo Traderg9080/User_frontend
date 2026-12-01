@@ -1,0 +1,133 @@
+/* ===== TWAI OVERLAY FIX V13 =====
+   Loaded LAST (see layout.tsx). Fixes full-cover decorative layers that sat on top of
+   content and swallowed clicks / hover / scroll, and stray mobile-only scrims on desktop. */
+
+/* 1. Decorative layers must never intercept pointer events. */
+.market-chart-haze,
+.market-ambient-one,
+.market-ambient-two,
+.hero-grid,
+.news-hero-shade,
+.news-hero-img,
+.twai-loading-card-glow,
+.dashboard-hero-glow,
+.dashboard-chart-grid,
+.dashboard-chart-scan,
+.twai-ambient,
+.twai-ambient *,
+.workspace-full .intelligence-ai-orb {
+  pointer-events: none !important;
+}
+
+/* 2. Decorative pseudo-elements that cover their parent. */
+.auth-page::before,
+.auth-page::after,
+.auth-card::before,
+.auth-page .auth-card::before,
+.workspace-full .intelligence-ask-card::after,
+.workspace-full .workspace-sidebar > .sidebar-bottom::before,
+body:has(.site-header) .hero::before {
+  pointer-events: none !important;
+}
+
+/* 3. Mobile-only scrims/backdrops must not exist on desktop. */
+@media (min-width: 981px) {
+  .twai-mobile-menu-backdrop,
+  .twai-mobile-nav-portal {
+    display: none !important;
+    pointer-events: none !important;
+  }
+}
+@media (min-width: 761px) {
+  html body .workspace.workspace-full .sidebar-scrim,
+  html body .workspace.workspace-full.mobile-nav-open .sidebar-scrim {
+    display: none !important;
+    pointer-events: none !important;
+  }
+}
+
+/* 4. Closed mobile scrim never blocks the page; open scrim stays under the drawer. */
+@media (max-width: 760px) {
+  html body .workspace.workspace-full:not(.mobile-nav-open) > .sidebar-scrim {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+  html body .workspace.workspace-full.mobile-nav-open > .sidebar-scrim {
+    z-index: 60 !important;
+  }
+  html body .workspace.workspace-full > aside.workspace-sidebar {
+    z-index: 65 !important;
+  }
+}
+
+/* 5. Modals/backdrops: always above the fixed header and sidebar. */
+.user-profile-modal-backdrop { z-index: 500 !important; }
+.subscription-lock-backdrop  { z-index: 1200 !important; }
+/* ===== END TWAI OVERLAY FIX V13 ===== */
+
+
+/* TWAI TOPBAR DROPDOWN LAYER FIX V4
+   The dashboard sub-navigation has its own elevated stacking layer (z-index: 40).
+   Put the topbar and its open flyout above that sibling layer explicitly. */
+html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar {
+  position: relative !important;
+  z-index: 2147483000 !important;
+  overflow: visible !important;
+  isolation: isolate !important;
+}
+html body .workspace.workspace-full > .workspace-body > header.workspace-topbar.dashboard-slide-topbar .workspace-topbar-actions {
+  position: relative !important;
+  z-index: 2147483001 !important;
+  overflow: visible !important;
+}
+/* Keep the second navigation row and its capsule below every topbar flyout. */
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html body .workspace.workspace-full .topbar-popover-anchor {
+  position: relative !important;
+  overflow: visible !important;
+}
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open {
+  z-index: 2147483002 !important;
+}
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .topbar-popover {
+  position: absolute !important;
+  top: calc(100% + 9px) !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 2147483003 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  width: min(360px, calc(100vw - 24px)) !important;
+  min-width: min(300px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: min(68vh, 520px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+}
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .notification-popover {
+  width: min(350px, calc(100vw - 24px)) !important;
+}
+html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .profile-popover {
+  width: min(320px, calc(100vw - 24px)) !important;
+}
+@media (max-width: 760px) {
+  html body .workspace.workspace-full .topbar-popover-anchor.popover-is-open > .topbar-popover {
+    position: fixed !important;
+    top: max(76px, calc(env(safe-area-inset-top) + 68px)) !important;
+    right: 12px !important;
+    left: auto !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    max-height: calc(100dvh - max(92px, env(safe-area-inset-top) + 84px)) !important;
+  }
+}
+/* END TWAI TOPBAR DROPDOWN LAYER FIX V4 */

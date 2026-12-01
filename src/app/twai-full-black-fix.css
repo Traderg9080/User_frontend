@@ -1,0 +1,420 @@
+/* Trader Bridge — full-width black public header + polished hero motion.
+   Loaded after the legacy/theme normalizers so these public-page fixes win. */
+
+/* Keep the public pages edge-to-edge. The dashboard keeps its existing theme. */
+html[data-theme="dark"] body:has(.ai-landing),
+html[data-theme="dark"] body:has(.auth-page) {
+  --bw-bg: #000000;
+  --bw-card: #0b0b0b;
+  --bw-raised: #141414;
+  --bw-text: #f7f7f7;
+  --bw-sub: #b7b7b7;
+  --bw-muted: #858585;
+  --bw-border: #242424;
+  --bw-border-strong: #3a3a3a;
+  color: #f7f7f7 !important;
+  background: #000000 !important;
+  background-image: none !important;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #000000 !important;
+}
+
+html[data-theme="dark"] body:has(.ai-landing)::before,
+html[data-theme="dark"] body:has(.ai-landing)::after,
+html[data-theme="dark"] body:has(.auth-page)::before,
+html[data-theme="dark"] body:has(.auth-page)::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+/* Full-bleed fixed navigation: black from the left edge to the right edge. */
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #1c1c1c !important;
+  border-radius: 0 !important;
+  background: #000000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+  z-index: 2147483000 !important;
+}
+
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header::before,
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header > .nav-shell {
+  display: flex !important;
+  width: min(1440px, calc(100% - 64px)) !important;
+  max-width: 1440px !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(0px, 1.4vw, 22px) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header .desktop-nav {
+  justify-content: center !important;
+  gap: clamp(16px, 2.1vw, 32px) !important;
+}
+
+html body > header#twai-shared-site-header.site-header.twai-shared-site-header .nav-actions {
+  gap: 12px !important;
+}
+
+.twai-shared-nav-spacer {
+  display: block !important;
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  flex: 0 0 72px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-theme="dark"] body > header#twai-shared-site-header.site-header.twai-shared-site-header {
+  background: #000000 !important;
+  border-bottom-color: #1d1d1d !important;
+}
+
+html[data-theme="light"] body > header#twai-shared-site-header.site-header.twai-shared-site-header {
+  background: #ffffff !important;
+  border-bottom-color: #e8e8e8 !important;
+}
+
+html[data-theme="light"] body > header#twai-shared-site-header.site-header.twai-shared-site-header > .nav-shell {
+  background: transparent !important;
+}
+
+/* Landing page: the full page, not just the first viewport, stays on canvas. */
+html[data-theme="dark"] body .ai-landing {
+  min-height: 100vh !important;
+  color: #f7f7f7 !important;
+  background: #000000 !important;
+  background-image: none !important;
+  isolation: isolate !important;
+}
+
+html[data-theme="dark"] body .ai-landing :is(.ai-pricing-section, .ai-footer) {
+  color: #f1f1f1 !important;
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: #202020 !important;
+}
+
+html[data-theme="dark"] body .ai-landing .ai-pricing-section p,
+html[data-theme="dark"] body .ai-landing .ai-footer {
+  color: #a5a5a5 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main {
+  position: relative !important;
+  min-height: min(860px, calc(100svh - 72px)) !important;
+  padding: clamp(54px, 7vh, 94px) 24px clamp(68px, 8vh, 104px) !important;
+  background: #000000 !important;
+  background-image: none !important;
+  isolation: isolate !important;
+}
+
+html[data-theme="dark"] body .ai-home-center {
+  z-index: 4 !important;
+  width: min(100%, 840px) !important;
+}
+
+/* Constrain the animated market illustration to the hero. It no longer drifts
+   over the pricing/footer content or gets clipped by the full landing page. */
+html[data-theme="dark"] body .ai-home-main > .market-atmosphere {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-background-chart {
+  position: absolute !important;
+  z-index: 0 !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: max(1200px, 112vw) !important;
+  height: min(740px, 100%) !important;
+  max-height: 100% !important;
+  transform: translate(-50%, -50%) !important;
+  opacity: .46 !important;
+  filter: grayscale(1) saturate(0) drop-shadow(0 0 22px rgba(255,255,255,.05)) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-chart-haze {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.46), rgba(0,0,0,.06) 24%, rgba(0,0,0,.05) 76%, rgba(0,0,0,.42)),
+    linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.06) 50%, rgba(0,0,0,.68)) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-ambient {
+  opacity: .2 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-analysis-card {
+  z-index: 2 !important;
+  opacity: .86 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-illustrative-label {
+  z-index: 4 !important;
+}
+
+/* Refined staggered entrance. The chart's existing draw/scan/floating loops
+   remain active behind the hero content. */
+@keyframes twai-public-rise-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes twai-soft-focus-in {
+  from { opacity: 0; filter: blur(7px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-intro-label {
+  animation: twai-public-rise-in .72s cubic-bezier(.2,.7,.2,1) .04s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > h1 {
+  animation: twai-soft-focus-in .9s cubic-bezier(.2,.7,.2,1) .12s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-hero-subtitle {
+  animation: twai-public-rise-in .72s cubic-bezier(.2,.7,.2,1) .22s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-prompt {
+  animation: twai-public-rise-in .82s cubic-bezier(.2,.7,.2,1) .3s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-try-label {
+  animation: twai-public-rise-in .7s cubic-bezier(.2,.7,.2,1) .4s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-suggestions {
+  animation: twai-public-rise-in .78s cubic-bezier(.2,.7,.2,1) .47s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center > .ai-hero-bottom {
+  animation: twai-public-rise-in .76s cubic-bezier(.2,.7,.2,1) .58s both !important;
+}
+
+html[data-theme="dark"] body .ai-home-center .ai-suggestions > button {
+  transition: transform .24s ease, border-color .24s ease, background-color .24s ease !important;
+}
+
+html[data-theme="dark"] body .ai-home-center .ai-suggestions > button:hover {
+  transform: translateY(-3px) !important;
+  border-color: #565656 !important;
+}
+
+/* Login, registration and forgot-password share one consistent black canvas. */
+html[data-theme="dark"] body .auth-page {
+  min-height: calc(100svh - 72px) !important;
+  color: #f7f7f7 !important;
+  background: #000000 !important;
+  background-image: none !important;
+}
+
+html[data-theme="dark"] body .auth-page::before,
+html[data-theme="dark"] body .auth-page::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-card {
+  background: #0b0b0b !important;
+  border: 1px solid #262626 !important;
+  box-shadow: 0 22px 70px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.035) !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-security-float,
+html[data-theme="dark"] body .auth-page .auth-trust {
+  background: #080808 !important;
+  border-color: #242424 !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-form input:not([type="checkbox"]),
+html[data-theme="dark"] body .auth-page .auth-password input {
+  background: #050505 !important;
+  color: #f7f7f7 !important;
+  border-color: #303030 !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-form input:not([type="checkbox"]):focus,
+html[data-theme="dark"] body .auth-page .auth-password input:focus {
+  border-color: #777777 !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.08) !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-story h1,
+html[data-theme="dark"] body .auth-page .auth-card-head h2 {
+  color: #f7f7f7 !important;
+  -webkit-text-fill-color: #f7f7f7 !important;
+}
+
+html[data-theme="dark"] body .auth-page .auth-story h1 span {
+  color: #a9a9a9 !important;
+  -webkit-text-fill-color: #a9a9a9 !important;
+  background: none !important;
+}
+
+/* Respect the user's selected light theme while preserving the full-width bar. */
+html[data-theme="light"] body:has(.ai-landing),
+html[data-theme="light"] body:has(.auth-page) {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html[data-theme="light"] body .ai-landing,
+html[data-theme="light"] body .ai-home-main,
+html[data-theme="light"] body .auth-page {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html[data-theme="light"] body .ai-landing :is(.ai-pricing-section, .ai-footer) {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+html[data-theme="light"] body .ai-home-main .market-chart-haze {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.48), rgba(255,255,255,.06) 24%, rgba(255,255,255,.05) 76%, rgba(255,255,255,.42)),
+    linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.08) 50%, rgba(255,255,255,.62)) !important;
+}
+
+html[data-theme="light"] body .auth-page .auth-card {
+  background: #ffffff !important;
+  border-color: #e5e5e5 !important;
+}
+
+@media (max-width: 980px) {
+  html body > header#twai-shared-site-header.site-header.twai-shared-site-header {
+    width: 100vw !important;
+    max-width: none !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+  }
+
+  html body > header#twai-shared-site-header.site-header.twai-shared-site-header > .nav-shell {
+    width: calc(100% - 36px) !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    padding: 0 !important;
+  }
+
+  .twai-shared-nav-spacer {
+    height: 66px !important;
+    min-height: 66px !important;
+    flex-basis: 66px !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main {
+    min-height: min(900px, calc(100svh - 66px)) !important;
+    padding: 54px 20px 72px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body > header#twai-shared-site-header.site-header.twai-shared-site-header {
+    height: 64px !important;
+    min-height: 64px !important;
+  }
+
+  html body > header#twai-shared-site-header.site-header.twai-shared-site-header > .nav-shell {
+    width: calc(100% - 28px) !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
+  }
+
+  .twai-shared-nav-spacer {
+    height: 64px !important;
+    min-height: 64px !important;
+    flex-basis: 64px !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main {
+    min-height: max(660px, calc(100svh - 64px)) !important;
+    padding: 44px 17px 66px !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main .market-background-chart {
+    width: max(980px, 165vw) !important;
+    height: min(620px, 100%) !important;
+    opacity: .3 !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main .market-analysis-card {
+    display: none !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-center > h1 {
+    font-size: clamp(38px, 9vw, 54px) !important;
+  }
+
+  html[data-theme="dark"] body .auth-page {
+    min-height: calc(100svh - 64px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body .ai-home-center > :is(.ai-intro-label, h1, .ai-hero-subtitle, .ai-prompt, .ai-try-label, .ai-suggestions, .ai-hero-bottom) {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  html[data-theme] body .ai-home-main .market-atmosphere * {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+
+  html[data-theme] body .ai-home-main .market-flow-line {
+    stroke-dashoffset: 0 !important;
+  }
+}

@@ -1,57 +1,26 @@
-import type { ApiErrorPayload, RequestOptions } from "@/types/api.types";
+import axios, { AxiosError, type AxiosRequestConfig } from "axios";
+import type { ApiErrorPayload } from "@/types/api.types";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const baseURL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:9291/api").replace(/\/$/, "");
+export const api = axios.create({ baseURL, withCredentials: true, timeout: 30000, headers: { "Content-Type": "application/json" } });
 
 export class ApiError extends Error {
-  status: number;
-  code?: string;
-  details?: unknown;
-
+  status: number; code?: string; details?: unknown;
   constructor(message: string, status: number, payload?: ApiErrorPayload) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = payload?.code;
-    this.details = payload?.details;
+    super(message); this.name = "ApiError"; this.status = status; this.code = payload?.code; this.details = payload?.details;
   }
 }
-
-export async function apiRequest<T>(
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
-  const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
-  const headers = new Headers(options.headers);
-  let body: BodyInit | undefined;
-
-  if (options.body instanceof FormData || options.body instanceof Blob || typeof options.body === "string") {
-    body = options.body;
-  } else if (options.body != null) {
-    headers.set("Content-Type", "application/json");
-    body = JSON.stringify(options.body);
-  }
-
-  const response = await fetch(url, {
-    ...options,
-    headers,
-    body,
-    credentials: options.credentials ?? "include",
-  });
-
-  if (!response.ok) {
-    let payload: ApiErrorPayload | undefined;
-    try {
-      payload = (await response.json()) as ApiErrorPayload;
-    } catch {
-      payload = undefined;
-    }
-    throw new ApiError(
-      payload?.message ?? `Request failed with status ${response.status}`,
-      response.status,
-      payload,
-    );
-  }
-
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+// Uploads must go out as multipart. The JSON default header would make axios turn a FormData (and its file) into JSON.
+api.interceptors.request.use((config) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) config.headers.delete("Content-Type");
+  return config;
+});
+api.interceptors.response.use(r => r, (error: AxiosError<ApiErrorPayload>) => {
+  const payload = error.response?.data;
+  return Promise.reject(new ApiError(payload?.message || error.message || "Unable to connect to the server.", error.response?.status ?? 0, payload));
+});
+export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const config: AxiosRequestConfig = { url: path, method: options.method ?? "GET", headers: options.headers as AxiosRequestConfig["headers"], withCredentials: true };
+  if (options.body != null) config.data = options.body;
+  const response = await api.request<T>(config); return response.data;
 }

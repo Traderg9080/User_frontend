@@ -1,0 +1,101 @@
+/* TWAI TOPBAR HIDE/SHOW TOGGLE — V5 (final, specificity-proof)
+   Root cause: bw-theme.css / bw-normalize.css use "html[data-theme] body ..." selectors that
+   out-rank the older "html body ..." fix files, so the toggle got z-index 190 while the header
+   sat at z-index 2147483000 and covered it (button unclickable / invisible).
+   This file uses :root:root + doubled classes so it wins in both dark and light themes. */
+
+@media (min-width: 761px) {
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body {
+    position: relative !important;
+  }
+
+  /* Visible top bar: leave a free lane on the right for the toggle */
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > header.workspace-topbar.dashboard-slide-topbar:not(.is-slide-hidden) {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    max-height: 64px !important;
+    flex: 0 0 64px !important;
+    padding-right: 64px !important;
+    overflow: visible !important;
+  }
+
+  /* Hidden top bar: fully removed from layout and clicks */
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > header.workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(-100%) !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    flex: 0 0 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    z-index: 0 !important;
+  }
+
+  /* The toggle button: ALWAYS on top, ALWAYS visible, ALWAYS clickable */
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > button.dashboard-topbar-slide-toggle {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    z-index: 2147483647 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    transform: none !important;
+    border-radius: 11px !important;
+    color: var(--bw-text, #f1f1f1) !important;
+    -webkit-text-fill-color: var(--bw-text, #f1f1f1) !important;
+    background: var(--bw-card, #121212) !important;
+    background-image: none !important;
+    border: 1px solid var(--bw-border-strong, #393939) !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.28) !important;
+  }
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > button.dashboard-topbar-slide-toggle:hover {
+    background: var(--bw-raised, #242424) !important;
+    color: var(--bw-text, #fff) !important;
+    -webkit-text-fill-color: var(--bw-text, #fff) !important;
+  }
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > button.dashboard-topbar-slide-toggle svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    stroke: currentColor !important;
+    color: currentColor !important;
+    pointer-events: none !important;
+  }
+
+  /* When bar is hidden keep sub-navigation clear of the toggle */
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > header.dashboard-slide-topbar.is-slide-hidden ~ .workspace-subnav {
+    padding-top: 14px !important;
+    padding-right: 64px !important;
+  }
+}
+
+/* Mobile uses the hamburger header; desktop toggle is not needed */
+@media (max-width: 760px) {
+  :root:root body .workspace.workspace-full.workspace-full > .workspace-body.workspace-body > button.dashboard-topbar-slide-toggle {
+    display: none !important;
+  }
+}

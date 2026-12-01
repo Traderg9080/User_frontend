@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { apiRequest } from "@/services/api-client";
 import {
   ArrowUpRight,
   Check,
@@ -12,16 +13,16 @@ import {
   Sparkles,
 } from "lucide-react";
 
-type ContactDraft = {
-  name: string;
-  email: string;
-  topic: string;
-  message: string;
-  savedAt: string;
+type ContactRequestResponse = {
+  success?: boolean;
+  leadId?: string;
+  enquiryId?: string;
+  message?: string;
 };
 
 export function ContactPage() {
   const [saved, setSaved] = useState(false);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   // V39 crypto scroll direction listener
   useEffect(() => {
@@ -37,33 +38,48 @@ export function ContactPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const draft: ContactDraft = {
+    if (sending) return;
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const request = {
       name: String(form.get("name") ?? "").trim(),
-      email: String(form.get("email") ?? "").trim(),
-      topic: String(form.get("topic") ?? "General enquiry"),
+      email: String(form.get("email") ?? "").trim().toLowerCase(),
+      subject: String(form.get("topic") ?? "General enquiry").trim(),
       message: String(form.get("message") ?? "").trim(),
-      savedAt: new Date().toISOString(),
+      source: "WEBSITE",
     };
 
-    if (draft.name.length < 2 || !/^\S+@\S+\.\S+$/.test(draft.email)) {
+    if (request.name.length < 2 || !/^\S+@\S+\.\S+$/.test(request.email)) {
       setError("Please enter your name and a valid email address.");
       return;
     }
-    if (draft.message.length < 10 || draft.message.length > 3000) {
+    if (request.message.length < 10 || request.message.length > 3000) {
       setError("Your message must be between 10 and 3,000 characters.");
       return;
     }
 
+    setSending(true);
+    setError("");
     try {
-      localStorage.setItem("twai-contact-request-v36", JSON.stringify(draft));
-      setError("");
+      const response = await apiRequest<ContactRequestResponse>("/public/contact", {
+        method: "POST",
+        body: JSON.stringify(request),
+      });
+      if (!response?.success || !response.enquiryId) {
+        throw new Error(response?.message || "We could not submit your message. Please try again.");
+      }
       setSaved(true);
-      event.currentTarget.reset();
-    } catch {
-      setError("Your browser could not save this draft. Please try again.");
+      formElement.reset();
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : "We could not send your message. Please try again.",
+      );
+    } finally {
+      setSending(false);
     }
   }
 
@@ -75,7 +91,7 @@ export function ContactPage() {
       <div className="twai-contact-orb twai-contact-orb-two" aria-hidden="true" />
 
       <section className="twai-contact-hero">
-        <span className="twai-contact-eyebrow"><span /> CONTACT TRADER WORLD AI</span>
+        <span className="twai-contact-eyebrow"><span /> CONTACT TRADER BRIDGE</span>
         <h1>We’re here to help you<br /><span>move with clarity.</span></h1>
         <p className="twai-contact-lede">
           Tell us what you’re working on. Reach out about the platform, account
@@ -102,7 +118,7 @@ export function ContactPage() {
           </article>
           <div className="twai-contact-note">
             <Mail size={16} />
-            <span>Contact form preview · Support delivery can be connected to your backend.</span>
+            <span>Messages are delivered to our team and appear in the admin Sales & Leads workspace.</span>
           </div>
         </aside>
 
@@ -118,10 +134,10 @@ export function ContactPage() {
           {saved ? (
             <div className="twai-contact-success" role="status">
               <span><Check size={25} /></span>
-              <h3>Your draft is saved.</h3>
+              <h3>Your message has been received.</h3>
               <p>
-                It is stored in this browser only. No email or server request has
-                been sent because a support endpoint is not connected yet.
+                Your enquiry has been added to our support queue. Our team can
+                review it in the Sales & Leads workspace and follow up using your email address.
               </p>
               <button type="button" onClick={() => setSaved(false)}>Write another message</button>
             </div>
@@ -154,8 +170,8 @@ export function ContactPage() {
               {error && <p className="twai-contact-error" role="alert">{error}</p>}
               <div className="twai-contact-submit-row">
                 <p>Do not include passwords, payment details, or private keys.</p>
-                <button className="twai-contact-submit" type="submit">
-                  Save message <Send size={15} />
+                <button className="twai-contact-submit" type="submit" disabled={sending}>
+                  {sending ? "Sending…" : "Send message"} <Send size={15} />
                 </button>
               </div>
             </form>
@@ -164,7 +180,7 @@ export function ContactPage() {
       </section>
 
       <footer className="twai-contact-footer">
-        <span>© 2026 Trader World AI</span>
+        <span>© 2026 Trader Bridge</span>
         <a href="/">Return to the platform <ArrowUpRight size={13} /></a>
       </footer>
     </main>

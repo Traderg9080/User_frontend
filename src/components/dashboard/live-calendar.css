@@ -1,0 +1,44 @@
+/* Economic Calendar - shares layout tokens with live-news.css */
+.cal-live { display:flex; flex-direction:column; gap:16px; color:var(--finance-text); }
+.cal-live .finance-panel { min-width:0; background:var(--finance-card); border:1px solid var(--finance-border); border-radius:12px; padding:21px; }
+.cal-live .news-head h1 { font-size:26px; font-weight:720; letter-spacing:-.04em; margin:6px 0 4px; }
+.cal-live .news-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px; }
+.cal-live .news-head p { font-size:12px; color:var(--finance-subtle); margin:0; max-width:620px; }
+.cal-live .news-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; }
+.cal-live .finance-chart-periods { margin:0; }
+.cal-filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.cal-select { background:var(--finance-input,var(--finance-card-raised)); color:var(--finance-text); border:1px solid var(--finance-border); border-radius:9px; padding:8px 12px; font-size:11px; font-weight:660; }
+.cal-day { margin-top:6px; }
+.cal-day-head { display:flex; align-items:baseline; justify-content:space-between; font-size:12px; font-weight:710; padding:12px 0 8px; color:var(--finance-text); border-bottom:1px solid var(--finance-border); }
+.cal-day-head small { font-size:10px; color:var(--finance-muted); font-weight:600; }
+.cal-table { overflow-x:auto; }
+.cal-row { display:grid; grid-template-columns:62px 46px 54px minmax(180px,1fr) 78px 78px 78px 34px; align-items:center; gap:8px; padding:11px 0; border-bottom:1px solid var(--finance-border); font-size:12px; min-width:640px; }
+.cal-row-head { font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--finance-muted); font-weight:710; padding:9px 0; }
+.cal-row.is-released { opacity:.92; }
+.cal-row.is-next { background:var(--finance-accent-soft); border-radius:8px; padding-left:8px; padding-right:8px; margin:0 -8px; }
+.cal-time { font-weight:660; font-variant-numeric:tabular-nums; }
+.cal-cur { font-weight:720; font-size:11px; padding:3px 6px; border-radius:6px; background:var(--finance-card-raised); border:1px solid var(--finance-border); text-align:center; }
+.cal-impact { display:inline-flex; gap:3px; align-items:flex-end; height:14px; }
+.cal-impact i { width:5px; border-radius:2px; background:var(--finance-border); }
+.cal-impact i:nth-child(1){height:6px} .cal-impact i:nth-child(2){height:10px} .cal-impact i:nth-child(3){height:14px}
+.cal-impact.is-low i:nth-child(1) { background:#c9b45a; }
+.cal-impact.is-medium i:nth-child(-n+2) { background:#e08f45; }
+.cal-impact.is-high i { background:#d85c63; }
+.cal-title { font-weight:640; line-height:1.4; min-width:0; }
+.cal-title small { color:var(--finance-muted); font-weight:500; }
+.cal-next-pill { display:inline-block; margin-left:8px; font-style:normal; font-size:9px; font-weight:710; padding:2px 7px; border-radius:20px; background:var(--finance-accent); color:#fff; }
+.cal-val { font-variant-numeric:tabular-nums; color:var(--finance-subtle); }
+.cal-actual { font-weight:720; color:var(--finance-text); }
+.cal-actual.is-better { color:#42ad98; } .cal-actual.is-worse { color:#d47c80; }
+.cal-ai { display:grid; place-items:center; width:28px; height:28px; border-radius:7px; border:1px solid var(--finance-border); background:transparent; color:var(--finance-accent); cursor:pointer; }
+.cal-ai:hover { background:var(--finance-accent-soft); }
+.cal-live .news-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+.cal-live .news-side { display:flex; flex-direction:column; gap:16px; position:sticky; top:8px; }
+.cal-live .news-source-row { display:flex; justify-content:space-between; font-size:11px; padding:8px 0; border-top:1px solid var(--finance-border); color:var(--finance-subtle); }
+.cal-live .news-empty, .cal-live .news-error { padding:34px 12px; text-align:center; font-size:12px; color:var(--finance-muted); }
+.cal-live .news-error { color:#d47c80; }
+.cal-live .news-skeleton { border-radius:10px; background:linear-gradient(90deg,var(--finance-card-raised),transparent,var(--finance-card-raised)); background-size:200% 100%; animation:newsShimmer 1.4s infinite; margin:10px 0; }
+.cal-live .spin { animation:newsSpin 1s linear infinite; }
+@keyframes newsShimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+@keyframes newsSpin { to { transform:rotate(360deg); } }
+@media (max-width:1100px){ .cal-live .news-layout{grid-template-columns:1fr} .cal-live .news-side{position:static} }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefCallback, useRef} from "react";
+import { useState, type RefCallback } from "react";
 import {
   BookOpen, BookMarked, LayoutDashboard, UserRound, Star, Sparkles, Bell, PanelLeftClose, PanelLeftOpen,
   ChartNoAxesCombined, Calculator, FileSearch, ShieldCheck, ClipboardCheck,
@@ -62,11 +62,15 @@ type WorkspaceSidebarProps = {
   onNewChat: () => void;
   onOpenChat: (id: string) => void;
   onDeleteChat: (id: string) => void;
+  /** The category whose pages are shown in the bar under the top navigation. */
+  selectedCategory: SidebarCategory;
+  onCategoryChange: (category: SidebarCategory) => void;
+  onOpenPlans: () => void;
 };
 
-type SidebarCategory = "workspace" | "analysis" | "markets" | "account";
+export type SidebarCategory = "workspace" | "analysis" | "markets" | "account";
 
-const sidebarCategories: {
+export const sidebarCategories: {
   id: SidebarCategory;
   label: string;
   description: string;
@@ -79,7 +83,7 @@ const sidebarCategories: {
   { id: "account", label: "Account", description: "Plan, credits and settings", icon: WalletCards, groups: ["ACCOUNT"] },
 ];
 
-function categoryForTab(label: string): SidebarCategory {
+export function categoryForTab(label: string): SidebarCategory {
   if (label === "Help") return "account";
   const group = workspaceNav.find((item) => item.label === label)?.group;
   if (group === "ANALYSIS & RISK") return "analysis";
@@ -125,48 +129,28 @@ function SidebarMobileCloseButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function SidebarProfileSummary({ profile }: { profile: ProfileSummary }) {
+function SidebarProfileSummary({ profile, onOpenPlans }: { profile: ProfileSummary; onOpenPlans: () => void }) {
   const name = profile?.name || "Your workspace";
-  const plan = profile?.plan?.startsWith("Custom package")
-    ? "Custom package"
-    : `${profile?.plan || "Starter"} plan`;
   return (
-    <div className="profile">
+    <button type="button" className="profile sidebar-plan-trigger" onClick={onOpenPlans} title="View available plans" aria-label="View available plans">
       <span className="avatar">{name.slice(0, 1).toUpperCase()}</span>
       <div>
         <strong>{name}</strong>
-        <small>{plan}</small>
+        <small>View plans</small>
       </div>
       <ChevronDown size={14} />
-    </div>
+    </button>
   );
 }
 
 export function WorkspaceSidebar({
   collapsed, mobileOpen, activeTab, profile, navRef,
   onSelect, onCloseMobile, recentChats, activeChatId,
-  onNewChat, onOpenChat, onDeleteChat,
+  onNewChat, onOpenChat, onDeleteChat, selectedCategory, onCategoryChange, onOpenPlans,
 }: WorkspaceSidebarProps) {
-  const [selectedCategory, setSelectedCategory] = useState<SidebarCategory>(() => categoryForTab(activeTab));
   // TWAI RECENT CHAT BEHAVIOR V11: collapsed by default and after navigation.
   const [recentOpen, setRecentOpen] = useState(false);
-  const categoryLinksRef = useRef<HTMLElement | null>(null);
-
-  // Reset the selected category list whenever the mobile drawer opens or
-  // the category changes, rather than retaining its previous scroll offset.
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const node = categoryLinksRef.current;
-    if (!node) return;
-    node.scrollTop = 0;
-    node.scrollLeft = 0;
-  }, [mobileOpen, selectedCategory]);
-
-  useEffect(() => {
-    setSelectedCategory(categoryForTab(activeTab));
-  }, [activeTab]);
-
-  const category = sidebarCategories.find((item) => item.id === selectedCategory) ?? sidebarCategories[0];
+  void navRef; void activeTab; // page links now live in the bar under the top navigation (WorkspaceSubnav)
 
   return (
     <>
@@ -174,7 +158,7 @@ export function WorkspaceSidebar({
       <aside className={`workspace-sidebar ${collapsed ? "is-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
         {/* A — brand / logo */}
         <div className="sidebar-brand-row">
-          <Brand />
+          <Brand compact={collapsed && !mobileOpen} />
           <SidebarMobileCloseButton onClick={onCloseMobile} />
         </div>
 
@@ -188,7 +172,7 @@ export function WorkspaceSidebar({
           <span>New chat</span>
         </button>
 
-        {/* B — four quick category buttons */}
+        {/* Category buttons: the pages of the chosen category appear in the bar under the top navigation */}
         <div className="sidebar-category-shortcuts" aria-label="Workspace categories">
           {sidebarCategories.map((item) => {
             const Icon = item.icon;
@@ -200,7 +184,7 @@ export function WorkspaceSidebar({
                 className={`sidebar-category-shortcut ${selected ? "is-selected" : ""}`}
                 aria-pressed={selected}
                 title={item.description}
-                onClick={() => { setSelectedCategory(item.id); setRecentOpen(false); }}
+                onClick={() => { onCategoryChange(item.id); setRecentOpen(false); }}
               >
                 <Icon size={17} />
                 <span>{item.label}</span>
@@ -208,45 +192,6 @@ export function WorkspaceSidebar({
             );
           })}
         </div>
-
-        {/* C — selected category shows all links belonging to it */}
-        <section className="sidebar-content-panel" aria-label={`${category.label} navigation`}>
-          <div className="sidebar-content-heading">
-            <div>
-              <span>YOUR MENU</span>
-              <strong>{category.label}</strong>
-            </div>
-            <span className="sidebar-link-count">
-              {workspaceNav.filter((item) => category.groups.includes(item.group)).length}
-            </span>
-          </div>
-          <nav
-            ref={(node) => {
-            categoryLinksRef.current = node;
-            navRef(node);
-            if (node && mobileOpen) node.scrollTop = 0;
-          }}
-            aria-label={`${category.label} pages`}
-            className="sidebar-category-links"
-          >
-            {category.groups.map((group) => (
-              <section className="sidebar-link-group" key={group}>
-                {category.groups.length > 1 && (
-                  <div className="sidebar-group-label">{group}</div>
-                )}
-                {workspaceNav.filter((item) => item.group === group).map((item) => (
-                  <div className="sidebar-nav-item" key={item.label}>
-                    <SidebarNavigationButton
-                      item={item}
-                      active={activeTab === item.label}
-                      onSelect={(label) => { setRecentOpen(false); onSelect(label); }}
-                    />
-                  </div>
-                ))}
-              </section>
-            ))}
-          </nav>
-        </section>
 
         {/* D — saved chat history */}
         <section className="sidebar-history-section">
@@ -295,8 +240,17 @@ export function WorkspaceSidebar({
         {/* Compact footer — help/support and existing profile details */}
         <div className="sidebar-bottom">
           <SidebarHelpButton onClick={() => onSelect("Help & resources")} />
-          <span className="demo-label"><span /> DEMO DATA · NOT LIVE</span>
-          <SidebarProfileSummary profile={profile} />
+          <button
+            type="button"
+            className="sidebar-subscription-shortcut"
+            onClick={() => onSelect("Subscriptions")}
+            title="Plans and billing"
+            style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 38, marginTop: 7, padding: "0 11px", width: "100%", border: "1px solid rgba(129,140,248,.28)", borderRadius: 11, background: "rgba(99,102,241,.10)", color: "#c7d2fe", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+          >
+            <span aria-hidden="true">▣</span>
+            <span>Subscription plans</span>
+          </button>
+          <SidebarProfileSummary profile={profile} onOpenPlans={onOpenPlans} />
         </div>
       </aside>
     </>
@@ -323,3 +277,4 @@ export function SidebarCollapseButton({
     </button>
   );
 }
+

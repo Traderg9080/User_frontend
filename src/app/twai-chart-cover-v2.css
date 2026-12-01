@@ -1,0 +1,166 @@
+/* Trader Bridge — full-width, full-height hero market illustration v2.
+   Only affects the public homepage hero; dashboard and auth logic are untouched. */
+
+html[data-theme="dark"] body .ai-home-main {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main > .market-atmosphere {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+/* Make the plotted candles reach the left and right edges of the hero.
+   The SVG viewBox stays fixed; the source patch distributes every candle
+   evenly across it and uses the full visible chart height. */
+html[data-theme="dark"] body .ai-home-main .market-background-chart {
+  position: absolute !important;
+  display: block !important;
+  width: max(1280px, 122vw) !important;
+  height: 100% !important;
+  max-height: none !important;
+  top: 50% !important;
+  left: 47% !important;
+  transform: translate(-50%, -50%) !important;
+  opacity: .62 !important;
+  filter: grayscale(1) saturate(0) contrast(1.12) brightness(1.23)
+    drop-shadow(0 0 22px rgba(255,255,255,.07)) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-grid-lines line {
+  stroke: #c7cbd0 !important;
+  stroke-opacity: .13 !important;
+  stroke-width: 1 !important;
+  stroke-dasharray: 4 9 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-candle line {
+  stroke: currentColor !important;
+  stroke-width: 1.35 !important;
+  opacity: .92 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-candle rect {
+  fill: currentColor !important;
+  opacity: .86 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-flow-line {
+  opacity: .92 !important;
+  stroke-width: 2.5 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-price-fill {
+  opacity: .7 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-target-ring {
+  opacity: .9 !important;
+}
+
+/* A gentle edge/bottom fade keeps the wider chart atmospheric, not noisy. */
+html[data-theme="dark"] body .ai-home-main .market-chart-haze {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.16), rgba(0,0,0,.015) 16%, rgba(0,0,0,.015) 84%, rgba(0,0,0,.18)),
+    linear-gradient(180deg, rgba(0,0,0,.03), rgba(0,0,0,.025) 55%, rgba(0,0,0,.34)) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-ambient-one {
+  left: -12% !important;
+  width: min(62vw, 920px) !important;
+  opacity: .25 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-ambient-two {
+  right: -10% !important;
+  width: min(58vw, 860px) !important;
+  opacity: .22 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-analysis-card {
+  z-index: 2 !important;
+  opacity: .9 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-analysis-left {
+  left: clamp(22px, 4vw, 62px) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-analysis-right {
+  right: clamp(22px, 4vw, 62px) !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .ai-home-center {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+html[data-theme="dark"] body .ai-home-main .market-illustrative-label {
+  z-index: 4 !important;
+}
+
+/* Preserve the same chart treatment in light mode without turning its canvas black. */
+html[data-theme="light"] body .ai-home-main .market-background-chart {
+  width: max(1280px, 122vw) !important;
+  height: 100% !important;
+  max-height: none !important;
+  top: 50% !important;
+  left: 47% !important;
+  transform: translate(-50%, -50%) !important;
+  opacity: .34 !important;
+  filter: grayscale(1) saturate(0) contrast(1.05) !important;
+}
+
+html[data-theme="light"] body .ai-home-main .market-grid-lines line {
+  stroke: #65717a !important;
+  stroke-opacity: .12 !important;
+}
+
+@media (max-width: 1100px) {
+  html[data-theme="dark"] body .ai-home-main .market-background-chart,
+  html[data-theme="light"] body .ai-home-main .market-background-chart {
+    width: max(1160px, 158vw) !important;
+    left: 62% !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main .market-analysis-left {
+    left: 18px !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main .market-analysis-right {
+    right: 18px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme="dark"] body .ai-home-main .market-background-chart,
+  html[data-theme="light"] body .ai-home-main .market-background-chart {
+    width: max(1050px, 220vw) !important;
+    height: 100% !important;
+    left: 64% !important;
+    opacity: .36 !important;
+  }
+
+  html[data-theme="dark"] body .ai-home-main .market-chart-haze {
+    background: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.06) 50%, rgba(0,0,0,.42)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body .ai-home-main .market-atmosphere * {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+  html[data-theme] body .ai-home-main .market-flow-line {
+    stroke-dashoffset: 0 !important;
+  }
+}

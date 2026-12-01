@@ -1,0 +1,39 @@
+/* Trader Bridge — Markets dropdown visibility / stacking fix V8.
+   The V13 overlay stylesheet put the subnav at z-index:1 while the following
+   workspace-main also uses z-index:1. Because main follows the nav in the DOM,
+   it painted over the opened Discovery / Intelligence menus. Keep the subnav
+   above page content while leaving the topbar flyouts at their higher layer. */
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav {
+  position: relative !important;
+  z-index: 180 !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .workspace-subnav-capsule {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-dropdown {
+  position: relative !important;
+  z-index: 181 !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-dropdown:has(.subnav-group-trigger.is-open) {
+  z-index: 182 !important;
+}
+
+html body .workspace.workspace-full > .workspace-body > .workspace-subnav .subnav-group-menu {
+  position: absolute !important;
+  z-index: 1000 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Keep the page content in its own lower layer. */
+html body .workspace.workspace-full > .workspace-body > .workspace-main {
+  position: relative !important;
+  z-index: 0 !important;
+}

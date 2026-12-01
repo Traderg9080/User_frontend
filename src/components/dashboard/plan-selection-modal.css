@@ -1,0 +1,539 @@
+/* Trader Bridge — Plan modal Apple-glass refinement */
+.twai-plan-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.2vw, 30px);
+  background:
+    radial-gradient(ellipse at 50% 8%, rgba(115, 142, 190, .13), transparent 42%),
+    rgba(3, 6, 11, .78);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+  animation: twai-plan-backdrop-in .18s ease-out both;
+}
+
+.twai-plan-modal {
+  width: min(1080px, 100%);
+  max-height: min(88dvh, 900px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f5f7fb;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(125, 151, 196, .10), transparent 38%),
+    linear-gradient(150deg, rgba(19, 24, 33, .98), rgba(8, 11, 16, .985) 68%);
+  border: 1px solid rgba(226, 235, 249, .16);
+  border-radius: 24px;
+  box-shadow:
+    0 42px 120px rgba(0, 0, 0, .68),
+    0 8px 30px rgba(0, 0, 0, .28),
+    inset 0 1px 0 rgba(255, 255, 255, .09);
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  backdrop-filter: blur(28px) saturate(135%);
+  animation: twai-plan-modal-in .22s cubic-bezier(.2,.75,.25,1) both;
+}
+
+.twai-plan-modal-header {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 26px 19px;
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0));
+  border-bottom: 1px solid rgba(230, 237, 248, .10);
+}
+
+.twai-plan-modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #aebdd1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.twai-plan-modal-eyebrow svg { color: #d6e2f4; }
+
+.twai-plan-modal-heading h2 {
+  margin: 8px 0 5px;
+  color: #f8faff;
+  font-size: clamp(22px, 2.4vw, 28px);
+  line-height: 1.12;
+  font-weight: 760;
+  letter-spacing: -.055em;
+}
+
+.twai-plan-modal-heading p {
+  margin: 0;
+  color: #9ba9bc;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.twai-plan-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.twai-plan-current {
+  display: grid;
+  gap: 4px;
+  color: #8d9bad;
+  font-size: 9px;
+  white-space: nowrap;
+  text-align: right;
+}
+.twai-plan-current strong {
+  color: #f4f7fb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.twai-plan-modal-close {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #d6dfeb;
+  background: rgba(255,255,255,.065);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+}
+.twai-plan-modal-close:hover {
+  color: #fff;
+  background: rgba(255,255,255,.13);
+  border-color: rgba(255,255,255,.23);
+  transform: translateY(-1px);
+}
+.twai-plan-modal-close:focus-visible,
+.twai-plan-modal a:focus-visible,
+.twai-plan-modal button:focus-visible {
+  outline: 2px solid rgba(155, 190, 255, .95);
+  outline-offset: 3px;
+}
+
+.twai-plan-modal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(174, 190, 212, .38) transparent;
+  padding: 0 24px;
+}
+.twai-plan-modal-body::-webkit-scrollbar { width: 9px; }
+.twai-plan-modal-body::-webkit-scrollbar-track { background: transparent; }
+.twai-plan-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(174, 190, 212, .32);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+.twai-plan-modal-body::-webkit-scrollbar-thumb:hover { background-color: rgba(194, 208, 228, .5); }
+
+/* Isolate the reused public pricing component from the full-page pricing spacing. */
+.twai-plan-modal-body .section {
+  padding: 25px 0 30px !important;
+}
+.twai-plan-modal-body .container {
+  width: 100%;
+  max-width: none !important;
+  padding: 0 !important;
+}
+.twai-plan-modal-body .section-heading {
+  max-width: 760px;
+  margin: 0 auto 25px !important;
+  text-align: center;
+}
+.twai-plan-modal-body .section-heading h2 {
+  margin: 10px 0 8px !important;
+  color: #f5f8fd !important;
+  font-size: clamp(25px, 3vw, 34px) !important;
+  line-height: 1.13 !important;
+  letter-spacing: -.055em !important;
+  font-weight: 760 !important;
+}
+.twai-plan-modal-body .section-heading > p:last-child {
+  max-width: 620px;
+  color: #a2afc0 !important;
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+}
+.twai-plan-modal-body .pricing-grid {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  align-items: stretch;
+  gap: 15px;
+  padding: 13px 0 10px;
+}
+/* A single active plan should read as a deliberate, centered offer—not a stretched banner. */
+.twai-plan-modal-body .pricing-grid:has(.pricing-card:only-child) {
+  grid-template-columns: minmax(0, 660px);
+  justify-content: center;
+}
+
+.twai-plan-modal-body .pricing-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 25px 25px 22px;
+  display: flex;
+  flex-direction: column;
+  color: #edf3fb !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(132, 158, 205, .09), transparent 45%),
+    linear-gradient(155deg, rgba(26, 32, 42, .92), rgba(13, 17, 23, .96)) !important;
+  border: 1px solid rgba(219, 230, 246, .14) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.055) !important;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.twai-plan-modal-body .pricing-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(177, 199, 232, .30) !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+.twai-plan-modal-body .pricing-card.recommended {
+  transform: none !important;
+  border-color: rgba(147, 177, 226, .46) !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(121, 157, 221, .19), transparent 48%),
+    linear-gradient(155deg, rgba(29, 39, 56, .96), rgba(12, 17, 25, .98)) !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.twai-plan-modal-body .recommended-label {
+  top: -12px;
+  left: auto;
+  right: 20px;
+  transform: none;
+  padding: 7px 11px;
+  color: #f4f7fd;
+  background: rgba(116, 145, 195, .20) !important;
+  border: 1px solid rgba(174, 198, 235, .35) !important;
+  border-radius: 999px;
+  font-size: 8px;
+  letter-spacing: .08em;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.twai-plan-modal-body .pricing-plan-category {
+  margin-bottom: 7px;
+  color: #a9bfdc !important;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.twai-plan-modal-body .pricing-card h3 {
+  margin: 0;
+  color: #f6f8fc !important;
+  font-size: 20px !important;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+.twai-plan-modal-body .pricing-card > p:not(.annual-note) {
+  min-height: 0;
+  margin: 8px 0 0;
+  color: #a7b3c2 !important;
+  font-size: 12px !important;
+  line-height: 1.6;
+}
+.twai-plan-modal-body .pricing-card .pricing-plan-highlight {
+  color: #b9d5ff !important;
+  font-size: 11px !important;
+}
+.twai-plan-modal-body .plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 22px;
+  white-space: normal;
+}
+.twai-plan-modal-body .plan-price > strong {
+  color: #fff !important;
+  font-size: clamp(34px, 4vw, 44px) !important;
+  font-weight: 720 !important;
+  letter-spacing: -.065em;
+  line-height: 1.05;
+}
+.twai-plan-modal-body .plan-price > span {
+  color: #a6b3c4 !important;
+  font-size: 11px !important;
+}
+.twai-plan-modal-body .plan-price > s {
+  color: #8190a2;
+  font-size: 11px;
+}
+.twai-plan-modal-body .annual-note {
+  min-height: 0;
+  margin: 7px 0 0;
+  color: #9bb8df !important;
+  font-size: 10px !important;
+}
+.twai-plan-modal-body .pricing-card ul {
+  display: grid;
+  gap: 11px;
+  margin: 21px 0 23px;
+  padding: 0;
+  list-style: none;
+}
+.twai-plan-modal-body .pricing-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #c5cfdd !important;
+  font-size: 11px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.twai-plan-modal-body .pricing-card li > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  margin-top: 0;
+  padding: 2px;
+  color: #9fd7c7 !important;
+  background: rgba(85, 174, 145, .13) !important;
+  border-radius: 50%;
+}
+.twai-plan-modal-body .pricing-card > .button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+.twai-plan-modal-body .pricing-card > .button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+.twai-plan-modal-body .pricing-card > .button-primary {
+  color: #101722 !important;
+  background: linear-gradient(180deg, #e5edf9, #bdcde5) !important;
+  border: 1px solid rgba(255,255,255,.56) !important;
+  box-shadow: 0 6px 18px rgba(120, 153, 205, .17), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.twai-plan-modal-body .pricing-card > .button-secondary {
+  color: #edf3fb !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(225,235,249,.17) !important;
+}
+.twai-plan-modal-body .pricing-state {
+  max-width: 650px;
+  margin: 18px auto 4px;
+  padding: 28px 24px;
+  color: #b7c3d2 !important;
+  background: rgba(255,255,255,.045) !important;
+  border: 1px solid rgba(224,234,248,.13) !important;
+  border-radius: 18px !important;
+}
+.twai-plan-modal-body .pricing-state h3 { color: #f3f6fb !important; }
+.twai-plan-modal-body .pricing-state-error { color: #f0b8b8 !important; }
+
+.twai-plan-modal-footer {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 25px;
+  color: #8f9daf;
+  font-size: 10px;
+  line-height: 1.5;
+  background: rgba(9, 13, 19, .82);
+  border-top: 1px solid rgba(230, 237, 248, .10);
+}
+.twai-plan-modal-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #dce8fa;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.twai-plan-modal-footer a:hover { color: #fff; }
+
+@keyframes twai-plan-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes twai-plan-modal-in { from { opacity: 0; transform: translateY(9px) scale(.992); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 760px) {
+  .twai-plan-modal-backdrop { padding: 8px; }
+  .twai-plan-modal { width: 100%; max-height: 94dvh; border-radius: 19px; }
+  .twai-plan-modal-header { align-items: flex-start; padding: 18px 17px 15px; }
+  .twai-plan-modal-heading h2 { font-size: 23px; }
+  .twai-plan-modal-heading p { max-width: 42ch; font-size: 11px; }
+  .twai-plan-modal-current { text-align: right; }
+  .twai-plan-modal-body { padding: 0 14px; }
+  .twai-plan-modal-body .section { padding: 20px 0 22px !important; }
+  .twai-plan-modal-body .section-heading { margin-bottom: 19px !important; }
+  .twai-plan-modal-body .section-heading h2 { font-size: 26px !important; }
+  .twai-plan-modal-body .pricing-grid,
+  .twai-plan-modal-body .pricing-grid:has(.pricing-card:only-child) {
+    max-width: 520px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .twai-plan-modal-body .pricing-card { padding: 22px 20px 19px; border-radius: 17px !important; }
+  .twai-plan-modal-footer { align-items: flex-start; flex-direction: column; padding: 11px 16px; }
+}
+
+@media (max-width: 430px) {
+  .twai-plan-modal-header { gap: 12px; }
+  .twai-plan-modal-header-actions { gap: 8px; }
+  .twai-plan-current { font-size: 8px; }
+  .twai-plan-modal-close { width: 33px; height: 33px; }
+  .twai-plan-modal-body .section-heading h2 { font-size: 23px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twai-plan-modal-backdrop,
+  .twai-plan-modal,
+  .twai-plan-modal-body .pricing-card,
+  .twai-plan-modal-body .pricing-card > .button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Verified active subscription state */
+.twai-plan-modal-body .twai-plan-active-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px auto 0;
+  max-width: 950px;
+  padding: 13px 16px;
+  color: #e9f7f1;
+  background: linear-gradient(100deg, rgba(36, 112, 82, .20), rgba(255,255,255,.035));
+  border: 1px solid rgba(112, 202, 164, .27);
+  border-radius: 14px;
+}
+.twai-plan-active-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #55d49a;
+  box-shadow: 0 0 0 4px rgba(85,212,154,.12), 0 0 16px rgba(85,212,154,.45);
+}
+.twai-plan-active-notice > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.twai-plan-active-notice strong {
+  color: #f3fff9;
+  font-size: 12px;
+}
+.twai-plan-active-notice span:not(.twai-plan-active-dot):not(.twai-plan-active-status) {
+  color: #a9cabb;
+  font-size: 10px;
+}
+.twai-plan-active-status {
+  margin-left: auto;
+  padding: 5px 9px;
+  color: #aaf0cf;
+  background: rgba(58, 174, 126, .15);
+  border: 1px solid rgba(112, 202, 164, .23);
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.twai-plan-modal-body .pricing-card.is-current-plan {
+  border-color: rgba(101, 207, 158, .56) !important;
+  box-shadow: 0 0 0 1px rgba(101, 207, 158, .13), 0 18px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.twai-current-plan-badge {
+  position: absolute;
+  top: -11px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  color: #b7f4d6;
+  background: rgba(35, 112, 79, .27);
+  border: 1px solid rgba(114, 213, 168, .45);
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.twai-plan-modal-body .twai-current-plan-button,
+.twai-plan-modal-body .twai-current-plan-button:disabled {
+  color: #b8f0d5 !important;
+  background: rgba(54, 130, 96, .20) !important;
+  border: 1px solid rgba(116, 210, 168, .38) !important;
+  box-shadow: none !important;
+  opacity: 1;
+  cursor: default;
+}
+.twai-plan-access-error {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  margin: 28px auto;
+  max-width: 660px;
+  padding: 20px;
+  color: #f5f7fb;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px;
+}
+.twai-plan-access-error strong { font-size: 13px; }
+.twai-plan-access-error span { color: #aab6c5; font-size: 11px; line-height: 1.5; }
+.twai-plan-current small {
+  color: #83c9a7;
+  font-size: 9px;
+}
+@media (max-width: 640px) {
+  .twai-plan-active-notice { align-items: flex-start; }
+  .twai-plan-active-status { align-self: center; }
+}
+
+.twai-plan-verifying {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 36px auto;
+  padding: 34px 20px;
+  color: #f4f7fb;
+  text-align: center;
+}
+.twai-plan-verifying strong { font-size: 13px; }
+.twai-plan-verifying > span:last-child {
+  color: #aab6c5;
+  font-size: 10px;
+}
+.twai-plan-verifying-spinner {
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255,255,255,.14);
+  border-top-color: #b9cbea;
+  border-radius: 50%;
+  animation: twai-plan-spin .75s linear infinite;
+}
+@keyframes twai-plan-spin { to { transform: rotate(360deg); } }
+

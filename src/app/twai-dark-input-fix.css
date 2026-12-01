@@ -1,0 +1,108 @@
+/* Trader Bridge — global dark-mode form control fix.
+   Imported after the existing theme layers so focused fields never flash white.
+   Light mode is intentionally untouched. */
+
+html[data-theme="dark"] {
+  color-scheme: dark !important;
+}
+
+/* All editable fields on every route: public pages, auth, contact, tools and dashboard. */
+html[data-theme="dark"] body :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]):not([type="hidden"]),
+  textarea,
+  select
+) {
+  color-scheme: dark !important;
+  color: #f4f4f4 !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+  caret-color: #ffffff !important;
+  background-color: #0b0b0b !important;
+  background-image: none !important;
+  border-color: #343434 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025) !important;
+}
+
+/* Focus, click and keyboard focus keep exactly the same dark surface. */
+html[data-theme="dark"] body :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="reset"]):not([type="button"]):not([type="image"]):not([type="hidden"]),
+  textarea,
+  select
+):is(:focus, :focus-visible, :active) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  background-color: #101010 !important;
+  background-image: none !important;
+  border-color: #686868 !important;
+  outline: 2px solid rgba(255, 255, 255, .15) !important;
+  outline-offset: 1px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 0 0 2px rgba(255, 255, 255, .045) !important;
+}
+
+/* Textareas used by the home prompt and workspace composer stay visibly dark. */
+html[data-theme="dark"] body textarea,
+html[data-theme="dark"] body textarea:focus,
+html[data-theme="dark"] body textarea:focus-visible {
+  background-color: #0b0b0b !important;
+  color: #f4f4f4 !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+}
+
+html[data-theme="dark"] body :is(input, textarea)::placeholder {
+  color: #858585 !important;
+  -webkit-text-fill-color: #858585 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] body select option,
+html[data-theme="dark"] body select optgroup {
+  color: #f1f1f1 !important;
+  background-color: #111111 !important;
+}
+
+/* Prevent Chrome / Edge saved-password and autofill paints from turning fields white. */
+html[data-theme="dark"] body input:-webkit-autofill,
+html[data-theme="dark"] body input:-webkit-autofill:hover,
+html[data-theme="dark"] body input:-webkit-autofill:focus,
+html[data-theme="dark"] body input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0b0b0b inset !important;
+  box-shadow: 0 0 0 1000px #0b0b0b inset !important;
+  -webkit-text-fill-color: #f4f4f4 !important;
+  caret-color: #ffffff !important;
+  background-color: #0b0b0b !important;
+}
+
+html[data-theme="dark"] body input:-moz-autofill {
+  color: #f4f4f4 !important;
+  background-color: #0b0b0b !important;
+  filter: none !important;
+}
+
+html[data-theme="dark"] body input[type="checkbox"],
+html[data-theme="dark"] body input[type="radio"] {
+  color-scheme: dark !important;
+  accent-color: #f4f4f4 !important;
+}
+
+html[data-theme="dark"] body input[type="file"] {
+  color: #bdbdbd !important;
+  background-color: #0b0b0b !important;
+  border-color: #343434 !important;
+}
+
+html[data-theme="dark"] body input[type="file"]::file-selector-button {
+  color: #f4f4f4 !important;
+  background: #1a1a1a !important;
+  border: 1px solid #414141 !important;
+  border-radius: 7px;
+  padding: 6px 10px;
+  margin-inline-end: 10px;
+}
+
+html[data-theme="dark"] body :is(input, textarea, select):disabled {
+  color: #858585 !important;
+  -webkit-text-fill-color: #858585 !important;
+  background-color: #080808 !important;
+  border-color: #292929 !important;
+  opacity: .72;
+}

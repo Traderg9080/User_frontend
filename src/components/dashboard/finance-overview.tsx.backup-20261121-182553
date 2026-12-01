@@ -1,0 +1,223 @@
+"use client";
+
+import { useMemo, useState, type FormEvent } from "react";
+import {
+  ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Bell, BookmarkPlus,
+  CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3,
+  Compass, ExternalLink, Globe2, LineChart, Newspaper, Plus, Search, Send,
+  ShieldCheck, SlidersHorizontal, Sparkles, Star, TrendingUp, X,
+} from "lucide-react";
+import { markets } from "@/data";
+
+type Market = (typeof markets)[number];
+type FinanceAsset = Market & { detail?: string };
+type Props = {
+  watchlist: string[];
+  alertsCount: number;
+  onWatchlistChange: (next: string[] | ((previous: string[]) => string[])) => void;
+  onNavigate: (page: string) => void;
+  onAsk: (prompt: string) => void;
+};
+
+// Demonstration-only index quotes, not market prices. Never present these as live data.
+const overviewIndices: FinanceAsset[] = [
+  { symbol: "SPX", name: "S&P 500", pair: "US index", price: 5804.31, change: 0.74, category: "Indices", color: "#58b4ad", values: [37,40,38,46,42,48,53,49,55,52,59,64,61,66,62,70,73,72,77,81,79,85,84,91,90,97,94,103], detail: "US large-cap benchmark" },
+  { symbol: "NDX", name: "Nasdaq 100", pair: "US index", price: 20781.24, change: 1.19, category: "Indices", color: "#58b4ad", values: [23,31,29,35,33,42,37,45,52,48,57,54,66,64,71,68,73,78,84,80,88,92,90,102,98,110,106,116], detail: "US technology index" },
+  { symbol: "NIFTY", name: "NIFTY 50", pair: "India index", price: 24912.67, change: 0.56, category: "Indices", color: "#58b4ad", values: [32,29,34,38,36,41,45,44,41,49,48,52,57,54,60,58,61,63,66,67,65,70,74,72,79,76,81,85], detail: "India equity benchmark" },
+  { symbol: "SENSEX", name: "BSE Sensex", pair: "India index", price: 81320.8, change: -0.31, category: "Indices", color: "#d67b7b", values: [104,100,102,97,96,91,95,89,86,90,84,80,83,78,74,76,70,73,68,66,69,63,60,58,62,56,54,50], detail: "India large-cap equities" },
+];
+
+const allAssets: FinanceAsset[] = [...markets, ...overviewIndices];
+const categories = ["All markets", "Indices", "Stocks", "Crypto", "Forex"] as const;
+const periods = ["1D", "1W", "1M", "3M", "1Y"] as const;
+const exploreTools = [
+  { title: "Market news AI", copy: "Understand news impact", icon: Newspaper, route: "Trading News AI" },
+  { title: "Economic calendar", copy: "Review upcoming catalysts", icon: CalendarDays, route: "Economic Calendar" },
+  { title: "Chart & Strategy AI", copy: "Research chart structure", icon: LineChart, route: "Chart & Strategy AI" },
+  { title: "Risk planner", copy: "Plan before you trade", icon: ShieldCheck, route: "Risk Planner" },
+];
+
+function usd(value: number) {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: value < 10 ? 4 : 2,
+    maximumFractionDigits: value < 10 ? 4 : 2,
+  }).format(value);
+}
+function percent(value: number) { return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`; }
+
+function Sparkline({ values, rising, large = false, period = "1D" }: { values: number[]; rising: boolean; large?: boolean; period?: string }) {
+  const color = rising ? "#42ad98" : "#d47c80";
+  const transformed = values.map((value, index) => value + Math.sin(index * (period === "1D" ? 0.6 : period === "1W" ? 1.1 : period === "1M" ? 1.7 : period === "3M" ? 2.1 : 2.6)) * (large ? 4 : 2));
+  const min = Math.min(...transformed) - 11;
+  const max = Math.max(...transformed) + 11;
+  const width = 600;
+  const height = large ? 244 : 74;
+  const pad = large ? 13 : 5;
+  const pts = transformed.map((v, i) => ({ x: pad + i * (width - 2 * pad) / Math.max(1, transformed.length - 1), y: height - pad - (v - min) * (height - 2 * pad) / (max - min) }));
+  const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  return (
+    <svg className={`finance-sparkline ${large ? "is-large" : ""}`} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Illustrative ${period} ${rising ? "rising" : "falling"} trend`}>
+      {large && [0.2, 0.45, 0.7, 0.95].map((level) => <line key={level} x1="0" x2={width} y1={height * level} y2={height * level} stroke="currentColor" strokeDasharray="3 7" strokeWidth="0.8" opacity=".22" />)}
+      <path d={`${line} L ${pts[pts.length - 1].x} ${height} L ${pts[0].x} ${height} Z`} fill={color} opacity=".09" />
+      <path d={line} stroke={color} strokeWidth={large ? "2.6" : "2.1"} strokeLinecap="round" strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke" />
+      {large && <circle cx={pts[pts.length-1].x} cy={pts[pts.length-1].y} r="4.5" fill={color} stroke="var(--finance-card)" strokeWidth="2" />}
+    </svg>
+  );
+}
+function Change({ value }: { value: number }) {
+  return <span className={`finance-change ${value >= 0 ? "is-up" : "is-down"}`}>
+    {value >= 0 ? <ArrowUpRight size={13}/> : <ArrowDownRight size={13}/>}{percent(value)}
+  </span>;
+}
+function AssetGlyph({ asset }: { asset: FinanceAsset }) {
+  const icon = asset.symbol === "BTC" ? "₿" : asset.symbol === "ETH" ? "Ξ" : asset.symbol === "AAPL" ? "●" : asset.symbol === "NVDA" ? "N" : asset.category === "Indices" ? "↗" : "€";
+  return <span className={`finance-asset-glyph finance-glyph-${asset.category.toLowerCase()}`} aria-hidden="true">{icon}</span>;
+}
+
+export function FinanceOverview({ watchlist, alertsCount, onWatchlistChange, onNavigate, onAsk }: Props) {
+  const [marketType, setMarketType] = useState("Indian markets");
+  const [category, setCategory] = useState<(typeof categories)[number]>("All markets");
+  const [selectedSymbol, setSelectedSymbol] = useState("BTC");
+  const [timeframe, setTimeframe] = useState<(typeof periods)[number]>("1D");
+  const [search, setSearch] = useState("");
+  const [question, setQuestion] = useState("");
+  const [marketPickerOpen, setMarketPickerOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const selected = allAssets.find((asset) => asset.symbol === selectedSymbol) ?? allAssets[0];
+  const marketTypeAssets = useMemo(() => {
+    if (marketType === "Indian markets") return overviewIndices.filter((asset) => ["NIFTY", "SENSEX"].includes(asset.symbol));
+    if (marketType === "Forex markets") return allAssets.filter((asset) => asset.category === "Forex");
+    return allAssets.filter((asset) => asset.category === "Crypto");
+  }, [marketType]);
+  const indexCards = marketTypeAssets.slice(0, 4);
+  const matchedAssets = useMemo(() => marketTypeAssets.filter((asset) =>
+    (category === "All markets" || asset.category === category) &&
+    `${asset.name} ${asset.symbol} ${asset.pair}`.toLowerCase().includes(search.trim().toLowerCase())
+  ), [category, search, marketTypeAssets]);
+  const sortable = [...matchedAssets].sort((a, b) => b.change - a.change);
+  const displayAssets = showAll ? sortable : sortable.slice(0, 6);
+  const personalWatchlist = watchlist.map((symbol) => allAssets.find((asset) => asset.symbol === symbol)).filter((asset): asset is FinanceAsset => Boolean(asset));
+
+  function toggleWatchlist(symbol: string) {
+    onWatchlistChange((previous) => previous.includes(symbol) ? previous.filter((item) => item !== symbol) : [...previous, symbol]);
+  }
+  function submitQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (question.trim().length >= 3) onAsk(question.trim());
+  }
+  function openAsset(asset: FinanceAsset) {
+    setSelectedSymbol(asset.symbol);
+    document.getElementById("finance-featured-chart")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  return (
+    <div className="finance-overview" aria-label="Trader World AI market overview">
+      <div className="finance-heading-bar">
+        <div className="finance-heading-copy">
+          <div className="finance-eyebrow"><span className="finance-eyebrow-mark" />TRADER WORLD / MARKET INTELLIGENCE</div>
+          <h1>Finance <span className="finance-heading-muted">Overview</span></h1>
+          <p>One place for markets, research and better trading decisions.</p>
+        </div>
+        <div className="finance-heading-actions">
+          <span className="finance-demo-pill"><span /> DEMO MARKET DATA</span>
+          <button className="finance-outline-button" type="button" onClick={() => onNavigate("Alerts")}><Bell size={15} /> Price alerts <span className="finance-notification-count">{alertsCount}</span></button>
+        </div>
+      </div>
+
+      <div className="finance-market-nav">
+        <div className="finance-region-wrapper">
+          <button type="button" aria-expanded={marketPickerOpen} className="finance-region-toggle" onClick={() => setMarketPickerOpen(!marketPickerOpen)}><Globe2 size={15}/>{marketType}<ChevronDown size={14}/></button>
+          {marketPickerOpen && <div className="finance-region-popover" role="group" aria-label="Choose market">
+            {["Indian markets", "Forex markets", "Cryptocurrency markets"].map((market) => <button type="button" key={market} onClick={() => { setMarketType(market); setCategory("All markets"); setShowAll(false); setMarketPickerOpen(false); const first = market === "Indian markets" ? "NIFTY" : market === "Forex markets" ? "EUR" : "BTC"; setSelectedSymbol(first); }}><span>{market}</span>{market === marketType && <Check size={14}/>}</button>)}
+          </div>}
+        </div>
+        <div className="finance-nav-divider" />
+        <div className="finance-nav-tabs" role="group" aria-label="Asset class filters">
+          {categories.map((tab) => <button key={tab} type="button" className={category === tab ? "is-active" : ""} onClick={() => { setCategory(tab); setShowAll(false); }}>{tab}</button>)}
+        </div>
+      </div>
+
+      <div className="finance-index-strip" aria-label={`${marketType} market snapshot`}>
+        {indexCards.map((asset) => <button className={`finance-index-card ${selectedSymbol === asset.symbol ? "is-selected" : ""}`} key={asset.symbol} type="button" onClick={() => openAsset(asset)}>
+          <div className="finance-index-name"><strong>{asset.name}</strong><Change value={asset.change}/></div>
+          <div className="finance-index-bottom"><div><span>{asset.symbol}</span><b>{usd(asset.price)}</b></div><Sparkline values={asset.values} rising={asset.change >= 0}/></div>
+        </button>)}
+        {indexCards.length === 0 && <div className="finance-empty-search">No instruments are configured for this market yet.</div>}
+      </div>
+
+      <div className="finance-columns">
+        <div className="finance-primary-column">
+          <section className="finance-panel finance-ask-panel" aria-labelledby="finance-ask-heading">
+            <div className="finance-ask-copy"><span className="finance-ask-spark"><Sparkles size={18}/></span><div><h2 id="finance-ask-heading">Ask Trader World AI</h2><p>Get context, explore an instrument, or research a trading idea.</p></div></div>
+            <form className="finance-ask-form" onSubmit={submitQuestion}>
+              <Search size={19} aria-hidden="true" />
+              <label className="sr-only" htmlFor="finance-question">Ask a finance question</label>
+              <input id="finance-question" value={question} maxLength={2000} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about markets, assets, forex, brokers..." />
+              <button type="submit" disabled={question.trim().length < 3} aria-label="Ask Trader World AI"><ArrowRight size={18}/></button>
+            </form>
+            <div className="finance-prompt-row"><span>Try asking:</span>{["Why is gold moving?", "Analyze BTC trend", "Compare forex brokers"].map((prompt) => <button type="button" key={prompt} onClick={() => setQuestion(prompt)}>{prompt}</button>)}</div>
+          </section>
+
+          <section className="finance-panel finance-chart-panel" id="finance-featured-chart" aria-labelledby="finance-chart-heading">
+            <div className="finance-panel-header"><div><span className="finance-kicker">MARKET DETAIL</span><h2 id="finance-chart-heading">Market performance</h2></div><button type="button" className="finance-text-link" onClick={() => onNavigate("Chart & Strategy AI")}>Analyze with AI <ArrowUpRight size={15}/></button></div>
+            <div className="finance-selected-market">
+              <div className="finance-selected-title"><AssetGlyph asset={selected}/><div><strong>{selected.name}</strong><span>{selected.symbol} · {selected.pair}</span></div></div>
+              {markets.some((asset) => asset.symbol === selected.symbol) && <button className={`finance-save-asset ${watchlist.includes(selected.symbol) ? "is-saved" : ""}`} type="button" aria-label={watchlist.includes(selected.symbol) ? `Remove ${selected.name} from watchlist` : `Save ${selected.name} to watchlist`} onClick={() => toggleWatchlist(selected.symbol)}><Star size={17} fill={watchlist.includes(selected.symbol) ? "currentColor" : "none"}/></button>}
+            </div>
+            <div className="finance-quote-row"><div className="finance-large-quote">{usd(selected.price)}</div><Change value={selected.change}/><span className="finance-demo-caption">Illustrative USD quote</span></div>
+            <div className="finance-chart-periods" role="group" aria-label="Chart range">{periods.map((period) => <button type="button" key={period} className={timeframe === period ? "is-active" : ""} onClick={() => setTimeframe(period)}>{period}</button>)}</div>
+            <div className="finance-large-chart"><Sparkline values={selected.values} rising={selected.change >= 0} large period={timeframe}/></div>
+            <div className="finance-chart-axis"><span>Earlier</span><span>{timeframe} sample history</span><span>Latest</span></div>
+            <div className="finance-chart-footer"><span><span className="finance-live-off-dot"/> Static demonstration values — not live quotes</span><button type="button" onClick={() => onAsk(`Explain the market structure and risks to research for ${selected.name} (${selected.symbol}).`)}>Research {selected.symbol} <ArrowRight size={14}/></button></div>
+          </section>
+
+          <section className="finance-panel finance-movers-panel" aria-labelledby="finance-movers-heading">
+            <div className="finance-panel-header"><div><span className="finance-kicker">MARKET DISCOVERY</span><h2 id="finance-movers-heading">Explore assets</h2></div><span className="finance-section-meta">Sample prices · sorted by change</span></div>
+            <div className="finance-asset-filters"><div className="finance-find-asset"><Search size={16}/><label className="sr-only" htmlFor="finance-search">Find an asset</label><input id="finance-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by asset or ticker"/>{search && <button type="button" aria-label="Clear asset search" onClick={() => setSearch("")}><X size={14}/></button>}</div><span><SlidersHorizontal size={14}/> {matchedAssets.length} assets</span></div>
+            <div className="finance-market-table" role="table" aria-label={`${marketType} asset list`}>
+              <div className="finance-table-head" role="row"><span role="columnheader">Asset</span><span role="columnheader">Price</span><span role="columnheader">Change</span><span role="columnheader">Chart</span><span role="columnheader">Save</span></div>
+              {displayAssets.map((asset) => <div className={`finance-table-row ${asset.symbol === selectedSymbol ? "is-selected" : ""}`} key={asset.symbol} role="row">
+                <button className="finance-table-asset" role="cell" type="button" onClick={() => openAsset(asset)}><AssetGlyph asset={asset}/><span><strong>{asset.name}</strong><small>{asset.symbol} · {asset.category}</small></span></button>
+                <span className="finance-table-price" role="cell">{usd(asset.price)}</span><span role="cell"><Change value={asset.change}/></span><span className="finance-table-spark" role="cell"><Sparkline values={asset.values} rising={asset.change >= 0} /></span>
+                <span className="finance-table-save" role="cell">{markets.some((item) => item.symbol === asset.symbol) ? <button type="button" aria-label={`${watchlist.includes(asset.symbol) ? "Remove" : "Add"} ${asset.name} ${watchlist.includes(asset.symbol) ? "from" : "to"} watchlist`} onClick={() => toggleWatchlist(asset.symbol)}><Star size={16} fill={watchlist.includes(asset.symbol) ? "currentColor" : "none"}/></button> : <span className="finance-table-unavailable">—</span>}</span>
+              </div>)}
+              {matchedAssets.length === 0 && <p className="finance-empty-search">No assets match your search. Try another symbol.</p>}
+            </div>
+            {matchedAssets.length > 6 && <button type="button" className="finance-show-more" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer assets" : `Show all ${matchedAssets.length} assets`} <ChevronDown size={15} className={showAll ? "is-rotated" : ""}/></button>}
+          </section>
+        </div>
+
+        <aside className="finance-secondary-column" aria-label="Personal market tools">
+          <section className="finance-panel finance-watchlist-panel" aria-labelledby="finance-watchlist-heading">
+            <div className="finance-panel-header"><div><span className="finance-kicker">PERSONAL TRACKING</span><h2 id="finance-watchlist-heading">Your watchlist</h2></div><button type="button" className="finance-icon-link" aria-label="View watchlist" onClick={() => onNavigate("Watchlist")}><ArrowUpRight size={17}/></button></div>
+            <p className="finance-side-helper">Keep the markets you follow in one place.</p>
+            <div className="finance-watchlist-rows">{personalWatchlist.length > 0 ? personalWatchlist.map((asset) => <button key={asset.symbol} type="button" className="finance-watchlist-row" onClick={() => openAsset(asset)}><AssetGlyph asset={asset}/><span className="finance-watchlist-name"><strong>{asset.name}</strong><small>{asset.symbol}</small></span><span className="finance-watchlist-number"><strong>{usd(asset.price)}</strong><Change value={asset.change}/></span></button>) : <div className="finance-empty-watchlist"><BookmarkPlus size={21}/><p>Star an asset to build your watchlist.</p></div>}</div>
+            <button className="finance-side-action" type="button" onClick={() => onNavigate("Watchlist")}>Open watchlist <ArrowRight size={15}/></button>
+          </section>
+
+          <section className="finance-panel finance-insight-panel" aria-labelledby="finance-insight-heading"><div className="finance-panel-header"><div><span className="finance-kicker">YOUR INTELLIGENCE DESK</span><h2 id="finance-insight-heading">Research assistant</h2></div><Sparkles size={17}/></div>
+            <p>Go from a market question to a structured research workflow.</p>
+            <div className="finance-insight-suggestions">{[
+              { label: "What drives currency pairs?", prompt: "What macro factors typically drive major forex currency pairs?" },
+              { label: "How do I assess market risk?", prompt: "Help me evaluate market risk before I enter a trade." },
+              { label: "Explore my watchlist", prompt: `Help me research these assets: ${watchlist.length ? watchlist.join(", ") : "BTC, ETH"}.` },
+            ].map((item) => <button type="button" key={item.label} onClick={() => onAsk(item.prompt)}>{item.label}<ArrowUpRight size={14}/></button>)}</div>
+            <button className="finance-insight-primary" type="button" onClick={() => onNavigate("AI assistant")}>Open AI assistant <Sparkles size={14}/></button>
+          </section>
+
+          <section className="finance-panel finance-sentiment-panel" aria-labelledby="finance-pulse-heading"><div className="finance-panel-header"><div><span className="finance-kicker">RESEARCH STATUS</span><h2 id="finance-pulse-heading">Market pulse</h2></div><BarChart3 size={17}/></div>
+            <div className="finance-sentiment-visual"><span>Demo dashboard</span><div className="finance-sentiment-bars" aria-hidden="true">{[3,5,8,6,9,12,13,10,13,11,12,9,7,10,8,6,7,5,6,4,5,3].map((height, index) => <i key={index} style={{ height: `${height * 3}px` }}/>)}</div></div>
+            <p>Visual indicators are illustrative. Connect an authorized quote and news provider for live sentiment analysis.</p>
+            <button className="finance-side-action" type="button" onClick={() => onNavigate("Daily Market Brief")}>Go to daily market brief <ArrowRight size={15}/></button>
+          </section>
+          <section className="finance-panel finance-quick-panel" aria-labelledby="finance-quick-heading"><div className="finance-panel-header"><div><span className="finance-kicker">QUICK ACCESS</span><h2 id="finance-quick-heading">Tools & research</h2></div><Compass size={17}/></div>
+            {exploreTools.map(({ title, copy, icon: Icon, route }) => <button className="finance-quick-link" key={title} type="button" onClick={() => onNavigate(route)}><span className="finance-quick-icon"><Icon size={17}/></span><span><strong>{title}</strong><small>{copy}</small></span><ChevronRight size={15}/></button>)}
+            <button className="finance-side-action" type="button" onClick={() => onNavigate("Tool library")}>Browse all tools <ArrowRight size={15}/></button>
+          </section>
+        </aside>
+      </div>
+      <div className="finance-footer-info"><CircleHelp size={14}/><span>Preview mode: every price, percentage and chart on this screen is sample data, not an actual market feed. Research is educational, not investment advice.</span></div>
+    </div>
+  );
+}

@@ -14,9 +14,9 @@ const candles = closes.map((close, i) => {
   const open = i === 0 ? 56 : closes[i - 1];
   const wiggleUp = 3 + ((i * 7) % 8);
   const wiggleDown = 2 + ((i * 11) % 7);
-  return { x: i * 20 + 18, open, close, high: Math.max(open, close) + wiggleUp, low: Math.min(open, close) - wiggleDown };
+  return { x: 14 + (i / (closes.length - 1)) * 1072, open, close, high: Math.max(open, close) + wiggleUp, low: Math.min(open, close) - wiggleDown };
 });
-const priceToY = (value: number) => 343 - value * 1.75;
+const priceToY = (value: number) => 432 - (value - 60) * 3.4;
 const path = candles.map((c, i) => `${i ? "L" : "M"}${c.x} ${priceToY(c.close).toFixed(1)}`).join(" ");
 
 export function MarketAtmosphere({ compact = false }: { compact?: boolean }) {

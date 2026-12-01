@@ -1,4 +1,4 @@
-/* TRADER WORLD AI — UNIFIED GLOBAL UI SYSTEM V26
+/* TRADER BRIDGE — UNIFIED GLOBAL UI SYSTEM V26
    One shared control palette across public pages, auth screens and dashboard.
    Layout, routes, handlers and page-specific composition remain owned by components. */
 :root {
@@ -421,4 +421,4 @@ html body :is(button, a, input, select, textarea) {
     transform: none !important;
   }
 }
-/* END TRADER WORLD AI — UNIFIED GLOBAL UI SYSTEM V26 */
+/* END TRADER BRIDGE — UNIFIED GLOBAL UI SYSTEM V26 */

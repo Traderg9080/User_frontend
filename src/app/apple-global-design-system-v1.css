@@ -1,0 +1,283 @@
+/*
+ * Trader Bridge — Apple-style global design system V1
+ * Presentation-only layer. Keeps all routes, components, state and handlers intact.
+ * Dark mode is the default; the existing theme toggle and light mode remain supported.
+ */
+
+:root {
+  --apple-ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --apple-bg: #000000;
+  --apple-surface: #0b0b0c;
+  --apple-surface-raised: #1c1c1e;
+  --apple-surface-hover: #242426;
+  --apple-ink: #f5f5f7;
+  --apple-secondary: #a1a1a6;
+  --apple-muted: #8e8e93;
+  --apple-border: #2c2c2e;
+  --apple-border-strong: #48484a;
+  --apple-inverse-bg: #f5f5f7;
+  --apple-inverse-ink: #000000;
+  --apple-focus: rgba(245, 245, 247, .28);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --apple-bg: #ffffff;
+  --apple-surface: #f5f5f7;
+  --apple-surface-raised: #ffffff;
+  --apple-surface-hover: #ebebed;
+  --apple-ink: #1c1c1e;
+  --apple-secondary: #636366;
+  --apple-muted: #8e8e93;
+  --apple-border: #d1d1d6;
+  --apple-border-strong: #aeaeb2;
+  --apple-inverse-bg: #1c1c1e;
+  --apple-inverse-ink: #ffffff;
+  --apple-focus: rgba(28, 28, 30, .22);
+  color-scheme: light;
+}
+
+/* Shared Apple typography across public pages, authentication and dashboard. */
+html body,
+html body :is(
+  button, [role="button"], a, input, textarea, select, option, label,
+  h1, h2, h3, h4, h5, h6, p, span, small, strong, b, em, li, dt, dd,
+  th, td, summary, figcaption, legend
+) {
+  font-family: var(--apple-ui-font) !important;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body {
+  background: var(--apple-bg) !important;
+  color: var(--apple-ink) !important;
+}
+
+html body :is(code, pre, kbd, samp, .chat-md-code, .chat-md-pre, .mono, .monospace) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+  font-feature-settings: normal;
+  text-rendering: auto;
+}
+
+html body :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--apple-ink);
+  letter-spacing: -.025em;
+  font-weight: 650;
+}
+
+html body :is(p, li, label, small, .muted, .helper-text, .field-hint) {
+  text-wrap: pretty;
+}
+
+/* Keep semantic market colors intact; all neutral surfaces share Apple tokens. */
+html[data-theme="dark"] .workspace.workspace-full {
+  --background: var(--apple-bg);
+  --foreground: var(--apple-ink);
+  --ink: var(--apple-ink);
+  --muted: var(--apple-secondary);
+  --line: var(--apple-border);
+  --finance-canvas: var(--apple-bg);
+  --finance-card: #111113;
+  --finance-card-raised: var(--apple-surface-raised);
+  --finance-text: var(--apple-ink);
+  --finance-subtle: #c1c1c6;
+  --finance-muted: var(--apple-secondary);
+  --finance-border: var(--apple-border);
+  --finance-accent: var(--apple-ink);
+  --finance-accent-soft: rgba(245, 245, 247, .08);
+  --finance-input: #0b0b0c;
+  --premium-base: var(--apple-bg);
+  --premium-panel: #111113;
+  --premium-panel-strong: var(--apple-surface-raised);
+  --premium-sidebar: #080809;
+  --premium-topbar: var(--apple-bg);
+  --premium-border: var(--apple-border);
+  --premium-border-strong: var(--apple-border-strong);
+  --premium-ink: var(--apple-ink);
+  --premium-muted: var(--apple-secondary);
+  --premium-faint: var(--apple-muted);
+  --twai-ui-bg: var(--apple-bg);
+  --twai-ui-surface: #111113;
+  --twai-ui-surface-soft: #171719;
+  --twai-ui-surface-hover: var(--apple-surface-raised);
+  --twai-ui-ink: var(--apple-ink);
+  --twai-ui-muted: var(--apple-secondary);
+  --twai-ui-faint: var(--apple-muted);
+  --twai-ui-border: var(--apple-border);
+  --twai-ui-border-strong: var(--apple-border-strong);
+  --twai-ui-primary: var(--apple-inverse-bg);
+  --twai-ui-primary-hover: #ffffff;
+  --twai-ui-accent: var(--apple-ink);
+  --twai-ui-focus: var(--apple-focus);
+}
+
+html[data-theme="light"] .workspace.workspace-full {
+  --background: var(--apple-bg);
+  --foreground: var(--apple-ink);
+  --ink: var(--apple-ink);
+  --muted: var(--apple-secondary);
+  --line: var(--apple-border);
+  --finance-canvas: var(--apple-bg);
+  --finance-card: var(--apple-surface-raised);
+  --finance-card-raised: var(--apple-surface);
+  --finance-text: var(--apple-ink);
+  --finance-subtle: var(--apple-secondary);
+  --finance-muted: var(--apple-muted);
+  --finance-border: var(--apple-border);
+  --finance-accent: var(--apple-ink);
+  --finance-accent-soft: rgba(28, 28, 30, .06);
+  --finance-input: #ffffff;
+  --premium-base: var(--apple-bg);
+  --premium-panel: var(--apple-surface-raised);
+  --premium-panel-strong: var(--apple-surface);
+  --premium-sidebar: #fafafa;
+  --premium-topbar: var(--apple-bg);
+  --premium-border: var(--apple-border);
+  --premium-border-strong: var(--apple-border-strong);
+  --premium-ink: var(--apple-ink);
+  --premium-muted: var(--apple-secondary);
+  --premium-faint: var(--apple-muted);
+  --twai-ui-bg: var(--apple-bg);
+  --twai-ui-surface: var(--apple-surface-raised);
+  --twai-ui-surface-soft: var(--apple-surface);
+  --twai-ui-surface-hover: var(--apple-surface-hover);
+  --twai-ui-ink: var(--apple-ink);
+  --twai-ui-muted: var(--apple-secondary);
+  --twai-ui-faint: var(--apple-muted);
+  --twai-ui-border: var(--apple-border);
+  --twai-ui-border-strong: var(--apple-border-strong);
+  --twai-ui-primary: var(--apple-inverse-bg);
+  --twai-ui-primary-hover: #000000;
+  --twai-ui-accent: var(--apple-ink);
+  --twai-ui-focus: var(--apple-focus);
+}
+
+html[data-theme="dark"] body :is(.workspace.workspace-full, .workspace-full .workspace-body, .workspace-full .workspace-main) {
+  color: var(--apple-ink);
+}
+html[data-theme="light"] body :is(.workspace.workspace-full, .workspace-full .workspace-body, .workspace-full .workspace-main) {
+  color: var(--apple-ink);
+}
+
+/* Primary / inverse buttons: light face + black text in dark mode; dark face + white text in light mode. */
+html[data-theme="dark"] body :is(
+  .button-primary, a.button-primary, .btn.primary, .primary-button,
+  .dashboard-hero-primary, .assistant-send-button, .assistant-context-done,
+  .ctx-pop-foot .ctx-done, .intelligence-new-action, .auth-submit,
+  .twai-contact-submit, .nav-cta, .intelligence-ask-form button,
+  .finance-ask-form button[type="submit"], .module-placeholder .btn,
+  .workspace-full form button[type="submit"], .assistant-send-button
+) {
+  background: var(--apple-inverse-bg) !important;
+  background-color: var(--apple-inverse-bg) !important;
+  background-image: none !important;
+  color: var(--apple-inverse-ink) !important;
+  -webkit-text-fill-color: var(--apple-inverse-ink) !important;
+  border-color: var(--apple-inverse-bg) !important;
+}
+
+html[data-theme="light"] body :is(
+  .button-primary, a.button-primary, .btn.primary, .primary-button,
+  .dashboard-hero-primary, .assistant-send-button, .assistant-context-done,
+  .ctx-pop-foot .ctx-done, .intelligence-new-action, .auth-submit,
+  .twai-contact-submit, .nav-cta, .intelligence-ask-form button,
+  .finance-ask-form button[type="submit"], .module-placeholder .btn,
+  .workspace-full form button[type="submit"]
+) {
+  background: var(--apple-inverse-bg) !important;
+  background-color: var(--apple-inverse-bg) !important;
+  background-image: none !important;
+  color: var(--apple-inverse-ink) !important;
+  -webkit-text-fill-color: var(--apple-inverse-ink) !important;
+  border-color: var(--apple-inverse-bg) !important;
+}
+
+/* Secondary and outlined buttons use a theme-matched surface and readable foreground. */
+html[data-theme="dark"] body :is(
+  .button-secondary, .auth-back, .twai-contact-back, .finance-outline-button,
+  .topbar-new-research, .sidebar-new-chat, .ctx-trigger, .ctx-pop-foot button:not(.ctx-done),
+  .ctx-options button:not(.is-selected), .assistant-starters button,
+  .assistant-guided-choice-grid button, .ai-library-filter button:not(.active),
+  .finance-chart-periods button:not(.is-active), .timeframes button:not(.is-active)
+) {
+  background: var(--apple-surface) !important;
+  background-color: var(--apple-surface) !important;
+  background-image: none !important;
+  color: var(--apple-ink) !important;
+  -webkit-text-fill-color: var(--apple-ink) !important;
+  border-color: var(--apple-border) !important;
+}
+
+html[data-theme="light"] body :is(
+  .button-secondary, .auth-back, .twai-contact-back, .finance-outline-button,
+  .topbar-new-research, .sidebar-new-chat, .ctx-trigger, .ctx-pop-foot button:not(.ctx-done),
+  .ctx-options button:not(.is-selected), .assistant-starters button,
+  .assistant-guided-choice-grid button, .ai-library-filter button:not(.active),
+  .finance-chart-periods button:not(.is-active), .timeframes button:not(.is-active)
+) {
+  background: var(--apple-surface-raised) !important;
+  background-color: var(--apple-surface-raised) !important;
+  background-image: none !important;
+  color: var(--apple-ink) !important;
+  -webkit-text-fill-color: var(--apple-ink) !important;
+  border-color: var(--apple-border) !important;
+}
+
+/* Selected chips/tabs invert with the theme, so text always contrasts with their face. */
+html[data-theme="dark"] body :is(
+  .ctx-options button.is-selected, .ai-library-filter button.active,
+  .finance-chart-periods button.is-active, .timeframes button.is-active,
+  .market-filters button.active, .dashboard-page-switcher button.active
+) {
+  background: var(--apple-inverse-bg) !important;
+  color: var(--apple-inverse-ink) !important;
+  -webkit-text-fill-color: var(--apple-inverse-ink) !important;
+  border-color: var(--apple-inverse-bg) !important;
+}
+html[data-theme="light"] body :is(
+  .ctx-options button.is-selected, .ai-library-filter button.active,
+  .finance-chart-periods button.is-active, .timeframes button.is-active,
+  .market-filters button.active, .dashboard-page-switcher button.active
+) {
+  background: var(--apple-inverse-bg) !important;
+  color: var(--apple-inverse-ink) !important;
+  -webkit-text-fill-color: var(--apple-inverse-ink) !important;
+  border-color: var(--apple-inverse-bg) !important;
+}
+
+/* Small utility controls keep text/icon contrast without changing dimensions or handlers. */
+html[data-theme="dark"] body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) svg {
+  color: currentColor;
+}
+html[data-theme="light"] body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) svg {
+  color: currentColor;
+}
+
+html body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) {
+  font-weight: 560;
+  letter-spacing: -.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+html body :is(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]):focus-visible,
+html body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus-visible {
+  outline: 2px solid var(--apple-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Preserve market gain/loss semantics and intentional alert colors. */
+html body :is(.positive, .is-positive, .market-up, .price-up, .gain) { color: #30d158; }
+html body :is(.negative, .is-negative, .market-down, .price-down, .loss) { color: #ff453a; }
+
+@media (prefers-reduced-motion: reduce) {
+  html body *, html body *::before, html body *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

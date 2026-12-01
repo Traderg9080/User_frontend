@@ -1,0 +1,104 @@
+/* Trader Bridge — restore the independent show/hide topbar control.
+   Load this file LAST from app/layout.tsx so it wins over legacy display:none rules. */
+
+@media (min-width: 761px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle {
+    position: absolute !important;
+    top: 14px !important;
+    right: 13px !important;
+    z-index: 2147482500 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #eeeeee !important;
+    background: rgba(15, 15, 15, 0.97) !important;
+    background-image: none !important;
+    border: 1px solid #343434 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255,255,255,.04) !important;
+    cursor: pointer !important;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle:hover {
+    color: #ffffff !important;
+    background: #202020 !important;
+    border-color: #555555 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle:focus-visible {
+    outline: 2px solid #a3a3a3 !important;
+    outline-offset: 3px !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle:active {
+    transform: translateY(0) scale(.97) !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+
+  /* Reserve a dedicated lane so the toggle never covers the profile/actions. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar {
+    padding-right: 66px !important;
+  }
+
+  /* Keep the hide state functional even when older premium styles force it visible. */
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 0 !important;
+    width: 100% !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-100%) !important;
+    box-shadow: none !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden + .workspace-main {
+    margin-top: 0 !important;
+  }
+}
+
+/* Mobile intentionally keeps its compact header visible; the hamburger remains the nav control. */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .dashboard-topbar-slide-toggle {
+    display: none !important;
+  }
+
+  html[data-theme] body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar.is-slide-hidden {
+    display: flex !important;
+    flex: 0 0 56px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding: 0 10px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+}

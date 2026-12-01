@@ -1,0 +1,596 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Trader World AI — Finance Overview Preview</title><style>
+*{box-sizing:border-box}html,body{padding:0;margin:0;background:#101313;font-family:Inter,system-ui,Arial,sans-serif;color:#f0f2ef}button,input{font:inherit}button{cursor:pointer} .workspace.workspace-full{position:fixed;inset:0;display:flex;background:#101313}.workspace-sidebar{background:#111515;width:237px;flex:0 0 237px;border-right:1px solid #2b3331;padding:26px 13px;display:flex;flex-direction:column}.sidebar-brand{font-size:16px;font-weight:750;display:flex;gap:10px;align-items:center;padding:4px 9px 25px}.sidebar-brand-mark{background:#246f62;width:31px;height:31px;border-radius:9px;display:grid;place-items:center;color:#fff}.sidebar-nav-note{font-size:9px;letter-spacing:.12em;color:#7e8986;margin:20px 14px 10px}.sidebar-nav-row{display:flex;gap:12px;align-items:center;padding:12px 13px;color:#a1aaa8;border-radius:9px;font-size:12px}.sidebar-nav-row.active{color:#e8efed;background:rgba(111,202,181,.1)}.sidebar-nav-row .sicon{width:18px;color:#8bd3c6;font-size:16px}.sidebar-bottom{margin-top:auto;border-top:1px solid #2b3331;padding:16px;color:#a1aaa8;font-size:11px}.workspace-body{display:flex;flex:1;min-width:0;flex-direction:column}.workspace-topbar{height:65px;min-height:65px;border-bottom:1px solid #2b3331;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:12px;color:#a1aaa8}.workspace-topbar strong{color:white}.topbar-actions{display:flex;gap:12px;align-items:center}.topbar-actions span{border:1px solid #2b3331;padding:10px;border-radius:8px}.workspace-main{overflow:auto;padding:25px 32px 45px;flex:1}.finance-overview{max-width:1450px;margin:auto}.finance-ask-form{min-height:49px}.finance-ask-form input{background:none;border:0;color:#fff;flex:1;min-width:0;outline:0}.finance-ask-form button{background:#8bd3c6;border:0;border-radius:8px;padding:9px;color:#132c26;font-weight:800}.finance-table-asset{color:inherit}.finance-chart-periods button{color:#7e8986}.finance-index-card {color:#fff}.preview-chart{height:215px;width:100%}.preview-chart polyline{fill:none;stroke:#42ad98;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.preview-chart line{stroke:#2b3331;stroke-dasharray:3 7}.preview-mini{width:100%;height:42px}.preview-mini polyline{fill:none;stroke:#42ad98;stroke-width:2.4}.preview-pill{font-size:9px;display:inline-flex;color:#47b89c}.finance-table-row,.finance-table-head{width:100%}.finance-table-row .finance-sparkline{width:85px}.finance-table-asset small{display:block}.finance-watchlist-number{margin-left:auto}
+
+/* TRADER WORLD / FINANCE REFERENCE EDITION
+   Perplexity-Finance-inspired information architecture, with original branding.
+   No live market data or third-party artwork is bundled in this interface. */
+html[data-theme="dark"] .workspace.workspace-full {
+  --finance-canvas: #101313;
+  --finance-card: #171b1b;
+  --finance-card-raised: #1b2020;
+  --finance-text: #f0f2ef;
+  --finance-subtle: #a1aaa8;
+  --finance-muted: #7e8986;
+  --finance-border: #2b3331;
+  --finance-accent: #8bd3c6;
+  --finance-accent-soft: rgba(93, 188, 171, .11);
+  --finance-input: #131717;
+  --premium-base: #101313;
+  --premium-panel: #171b1b;
+  --premium-panel-strong: #1b2020;
+  --premium-sidebar: #111515;
+  --premium-topbar: #151a19;
+  --premium-border: #28312e;
+  --premium-border-strong: #37443f;
+  --premium-ink: #f0f2ef;
+  --premium-muted: #a2aeaa;
+  --premium-faint: #80918a;
+  --premium-accent: #8bd3c6;
+  --premium-accent-solid: #7bcdbb;
+  --premium-active-bg: rgba(111, 202, 181, .10);
+  --premium-input: #171c1b;
+}
+html[data-theme="light"] .workspace.workspace-full {
+  --finance-canvas: #fbfaf7;
+  --finance-card: #ffffff;
+  --finance-card-raised: #f8f8f6;
+  --finance-text: #1b2422;
+  --finance-subtle: #64706c;
+  --finance-muted: #81908a;
+  --finance-border: #e4e7e3;
+  --finance-accent: #126858;
+  --finance-accent-soft: rgba(28, 119, 102, .07);
+  --finance-input: #f8f9f7;
+  --premium-base: #fbfaf7;
+  --premium-panel: #ffffff;
+  --premium-panel-strong: #f8f8f6;
+  --premium-sidebar: #f6f7f4;
+  --premium-topbar: #ffffff;
+  --premium-border: #e5e8e3;
+  --premium-border-strong: #ccd7d0;
+  --premium-ink: #1b2422;
+  --premium-muted: #66746d;
+  --premium-faint: #86928b;
+  --premium-accent: #126858;
+  --premium-accent-solid: #126858;
+  --premium-active-bg: rgba(28, 119, 102, .08);
+  --premium-input: #f7f8f6;
+}
+html body .workspace.workspace-full > .workspace-body { padding: 0 !important; }
+html body .workspace.workspace-full .twai-ambient { background: var(--finance-canvas) !important; }
+html body .workspace.workspace-full .twai-ambient :is(.twai-ambient-chart,.twai-ambient-grid,.twai-ambient-orb,.twai-ambient-sweep) { opacity: 0 !important; }
+html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed) { width: 237px !important; min-width: 237px !important; max-width: 237px !important; flex-basis: 237px !important; padding: 21px 13px 14px !important; }
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) { width: 65px !important; min-width: 65px !important; max-width: 65px !important; flex-basis: 65px !important; }
+html body .workspace.workspace-full .workspace-sidebar .brand .brand-icon { border-radius: 9px !important; background: #246f62 !important; color: white !important; box-shadow: none !important; border: 0 !important; }
+html body .workspace.workspace-full .workspace-sidebar .brand-ai { color: var(--finance-accent) !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut { min-height: 58px !important; border-radius: 9px !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcuts { gap: 6px !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-new-chat { border-radius: 9px !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links button { border-radius: 8px !important; }
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-links button.active,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut.is-selected { background: var(--premium-active-bg) !important; color: var(--finance-text) !important; }
+html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar,
+html body .workspace.workspace-full.is-ai-assistant > .workspace-body > .workspace-topbar.dashboard-slide-topbar { margin: 0 !important; padding: 0 30px !important; border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid var(--finance-border) !important; background: var(--premium-topbar) !important; box-shadow: none !important; min-height: 65px !important; height: 65px !important; max-height: 65px !important; flex-basis: 65px !important; }
+html body .workspace.workspace-full .topbar-new-research { border-radius: 8px !important; }
+html body .workspace.workspace-full .workspace-main { padding: 25px 32px 42px !important; }
+html body .workspace.workspace-full.is-ai-assistant .workspace-main { padding: 0 15px 12px !important; }
+
+.finance-overview { max-width: 1450px; margin: 0 auto; color: var(--finance-text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; }
+.finance-overview * { box-sizing: border-box; }
+.finance-overview button { font-family: inherit; cursor: pointer; }
+.finance-overview button:focus-visible { outline: 2px solid var(--finance-accent) !important; outline-offset: 2px; }
+.finance-overview h1,.finance-overview h2,.finance-overview h3,.finance-overview p { margin: 0; }
+.finance-overview h1,.finance-overview h2,.finance-overview strong { color: var(--finance-text) !important; }
+.finance-overview button:disabled { cursor: not-allowed !important; }
+.finance-heading-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 24px; }
+.finance-eyebrow,.finance-kicker { font-size: 10px; font-weight: 740; letter-spacing: .125em; color: var(--finance-muted); }
+.finance-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 9px; }
+.finance-eyebrow-mark { width: 7px; height: 7px; background: var(--finance-accent); border-radius: 50%; box-shadow: 0 0 0 4px var(--finance-accent-soft); }
+.finance-heading-bar h1 { font-size: clamp(28px, 2.7vw, 38px); font-weight: 700; letter-spacing: -.055em; line-height: 1.25; }
+.finance-heading-muted { font-weight: 480; color: var(--finance-subtle); }
+.finance-heading-copy > p { font-size: 12px; margin: 8px 0 0; color: var(--finance-subtle); }
+.finance-heading-actions { display:flex; align-items:center; gap: 12px; flex-shrink: 0; }
+.finance-demo-pill { display:inline-flex; align-items:center; gap:8px; white-space: nowrap; font-size:9px; letter-spacing: .09em; color: var(--finance-subtle); font-weight: 700; }
+.finance-demo-pill > span { width: 7px; height: 7px; background: #d5a564; border-radius: 50%; }
+.finance-outline-button { display: inline-flex; align-items: center; gap: 8px; background: var(--finance-card); border: 1px solid var(--finance-border); border-radius: 8px; padding: 10px 13px; color: var(--finance-text); font-size: 11px; font-weight: 670; }
+.finance-outline-button:hover { border-color: var(--finance-accent); background: var(--finance-accent-soft); }
+.finance-notification-count { display:inline-grid; place-items:center; min-width: 17px; height:17px; padding:0 4px; border-radius: 5px; background:var(--finance-accent-soft); color:var(--finance-accent); font-size:10px; }
+.finance-market-nav { display:flex; align-items:center; gap: 17px; border-bottom: 1px solid var(--finance-border); min-width:0; margin-bottom: 18px; }
+.finance-region-wrapper { position:relative; flex-shrink:0; z-index:3; }
+.finance-region-toggle { display:flex; align-items:center; gap:8px; padding: 13px 4px; background:transparent; border:0; color: var(--finance-text); font-size:12px; font-weight:700; }
+.finance-region-toggle svg:first-child { color:var(--finance-accent); }
+.finance-region-toggle svg:last-child { color:var(--finance-muted); }
+.finance-nav-divider { width:1px; height:22px; background:var(--finance-border); flex-shrink:0; }
+.finance-nav-tabs { display:flex; gap: 16px; align-items:center; overflow-x:auto; scrollbar-width:none; }
+.finance-nav-tabs::-webkit-scrollbar { display:none; }
+.finance-nav-tabs button { height:46px; padding: 0 5px; background:transparent; border:0; border-bottom:2px solid transparent; white-space:nowrap; color:var(--finance-subtle); font-size:12px; font-weight:600; }
+.finance-nav-tabs button:hover { color:var(--finance-text); }
+.finance-nav-tabs button.is-active { border-bottom-color:var(--finance-accent); color:var(--finance-text); }
+.finance-region-popover { position:absolute; left:0; top:43px; width:190px; background:var(--finance-card-raised); border:1px solid var(--finance-border); border-radius:10px; padding:6px; box-shadow: 0 16px 38px rgba(0,0,0,.17); }
+.finance-region-popover button { width:100%; background:transparent; border:0; padding:11px 9px; border-radius:7px; display:flex; justify-content:space-between; align-items:center; gap:6px; color:var(--finance-text); font-size:12px; text-align:left; }
+.finance-region-popover button:hover { background:var(--finance-accent-soft); }
+.finance-region-popover button svg { color:var(--finance-accent); }
+.finance-index-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin: 0 0 17px; }
+.finance-index-card { display:block; width:100%; min-width:0; padding:17px 17px 13px; text-align:left; color:var(--finance-text); background:var(--finance-card); border:1px solid var(--finance-border); border-radius:11px; transition:.18s ease; }
+.finance-index-card:hover,.finance-index-card.is-selected { border-color:rgba(99,187,169,.55); background:var(--finance-card-raised); }
+.finance-index-name { display:flex; justify-content:space-between; align-items:center; gap:5px; margin-bottom:4px; }
+.finance-index-name > strong { font-size:12px; font-weight:680; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.finance-index-bottom { display:flex; align-items:end; gap:5px; justify-content:space-between; }
+.finance-index-bottom > div:first-child { display:flex; flex-direction:column; gap:3px; }
+.finance-index-bottom > div:first-child span { font-size:10px; color:var(--finance-muted); }
+.finance-index-bottom b { font-size:19px; letter-spacing:-.05em; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.finance-sparkline { display:block; min-width:0; width:100%; height:48px; overflow:visible; color:var(--finance-border); }
+.finance-index-bottom .finance-sparkline { width:clamp(65px, 6vw, 130px); height:42px; flex:1; max-width:130px; }
+.finance-change { display:inline-flex; align-items:center; gap:2px; white-space:nowrap; font-size:11px; font-weight:710; font-variant-numeric:tabular-nums; }
+.finance-change.is-up { color:#47b89c; }
+.finance-change.is-down { color:#d57a7d; }
+.finance-columns { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(275px,.94fr); align-items:start; gap:17px; }
+.finance-primary-column,.finance-secondary-column { min-width:0; display:grid; gap:17px; }
+.finance-overview .finance-panel { min-width:0; background:var(--finance-card); border:1px solid var(--finance-border); border-radius:12px; padding:21px; color:var(--finance-text); }
+.finance-overview .finance-panel-header { display:flex; align-items:start; justify-content:space-between; gap:12px; margin-bottom:19px; }
+.finance-panel-header h2 { font-size:17px; font-weight:710; letter-spacing:-.035em; margin:6px 0 0; }
+.finance-panel-header > svg { color:var(--finance-accent); margin-top:9px; }
+.finance-text-link,.finance-icon-link { color:var(--finance-accent); background:transparent; border:0; display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:660; white-space:nowrap; padding:7px 0; }
+.finance-icon-link { padding:4px; }
+.finance-text-link:hover,.finance-icon-link:hover { opacity:.75; }
+.finance-overview .finance-ask-panel { padding:24px; background: radial-gradient(ellipse 65% 90% at 96% -10%, var(--finance-accent-soft), transparent 85%), var(--finance-card); }
+.finance-ask-copy { display:flex; align-items:center; gap:11px; margin-bottom:19px; }
+.finance-ask-spark { display:grid; place-items:center; background:var(--finance-accent-soft); border:1px solid rgba(97,173,156,.25); color:var(--finance-accent); width:38px; height:38px; border-radius:10px; flex-shrink:0; }
+.finance-ask-copy h2 { font-size:17px; font-weight:710; letter-spacing:-.035em; }
+.finance-ask-copy p { margin-top:5px; font-size:12px; color:var(--finance-subtle); }
+.finance-ask-form { display:flex; align-items:center; gap:12px; padding:7px 7px 7px 15px; width:100%; border:1px solid var(--finance-border); background:var(--finance-input); border-radius:10px; }
+.finance-ask-form > svg { color:var(--finance-subtle); flex-shrink:0; }
+html body .workspace.workspace-full .finance-ask-form input { width:100%; flex:1; border:0 !important; outline:0 !important; padding:8px 0 !important; min-width:0; font-size:12px; background:transparent !important; color:var(--finance-text) !important; box-shadow:none !important; }
+html body .workspace.workspace-full .finance-ask-form input:focus-visible { outline:none !important; }
+html body .workspace.workspace-full .finance-ask-form button[type="submit"] { display:grid; place-items:center; border:0 !important; border-radius:8px; background:var(--finance-accent) !important; color:var(--finance-canvas) !important; width:34px; height:34px; min-width:34px; box-shadow:none !important; }
+html body .workspace.workspace-full .finance-ask-form button[type="submit"]:disabled { opacity:.38; }
+.finance-prompt-row { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:12px; }
+.finance-prompt-row span { font-size:10px; color:var(--finance-muted); margin-right:3px; }
+.finance-prompt-row button { padding:6px 9px; border:1px solid var(--finance-border); border-radius:7px; background:var(--finance-card-raised); color:var(--finance-subtle); font-size:10px; }
+.finance-prompt-row button:hover { color:var(--finance-text); border-color:var(--finance-accent); }
+.finance-selected-market { display:flex; gap:12px; align-items:center; justify-content:space-between; }
+.finance-selected-title { display:flex; align-items:center; gap:10px; }
+.finance-selected-title > div { display:flex; flex-direction:column; gap:4px; }
+.finance-selected-title strong { font-size:14px; }
+.finance-selected-title > div span { color:var(--finance-subtle); font-size:11px; }
+.finance-asset-glyph { width:32px; height:32px; flex-shrink:0; display:inline-grid; place-items:center; border:1px solid var(--finance-border); border-radius:9px; background:#313938; color:#eef6f2; font-weight:760; font-size:17px; }
+.finance-glyph-crypto { background:#65492d; color:#ffcf80; border-color:#6e5234; }
+.finance-glyph-stocks { background:#273936; color:#aed9ce; border-color:#34514b; }
+.finance-glyph-forex { background:#29384c; color:#c4d9f0; border-color:#344b64; }
+.finance-glyph-indices { background:#273b38; color:#a8d7cc; border-color:#34554e; }
+.finance-save-asset { width:31px; height:31px; display:grid; place-items:center; background:transparent; border:1px solid var(--finance-border); border-radius:7px; color:var(--finance-muted); }
+.finance-save-asset:hover,.finance-save-asset.is-saved { color:#e5b468; border-color:rgba(229,180,104,.5); }
+.finance-quote-row { display:flex; align-items:center; gap:13px; flex-wrap:wrap; margin:14px 0 16px; }
+.finance-large-quote { font-size:34px; font-weight:720; line-height:1.1; letter-spacing:-.055em; font-variant-numeric:tabular-nums; }
+.finance-demo-caption { font-size:10px; color:var(--finance-muted); }
+.finance-chart-periods { display:flex; gap:5px; margin:0 0 15px; }
+.finance-chart-periods button { padding:7px 12px; color:var(--finance-muted); background:transparent; border:0; border-radius:7px; font-size:11px; font-weight:710; }
+.finance-chart-periods button:hover { color:var(--finance-text); background:var(--finance-card-raised); }
+.finance-chart-periods button.is-active { background:var(--finance-accent-soft); color:var(--finance-accent); }
+.finance-large-chart { padding:0 0 5px; }
+.finance-sparkline.is-large { width:100%; height:226px; color:var(--finance-border); }
+.finance-chart-axis { display:flex; justify-content:space-between; gap:10px; margin:6px 0 20px; color:var(--finance-muted); font-size:10px; }
+.finance-chart-footer { border-top:1px solid var(--finance-border); padding-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.finance-chart-footer > span { display:inline-flex; align-items:center; gap:7px; font-size:10px; color:var(--finance-muted); }
+.finance-live-off-dot { width:6px; height:6px; background:#c99965; border-radius:50%; }
+.finance-chart-footer > button { display:inline-flex; align-items:center; gap:6px; color:var(--finance-accent); background:transparent; border:0; font-size:11px; font-weight:680; white-space:nowrap; }
+.finance-section-meta { font-size:10px; color:var(--finance-muted); margin-top:5px; }
+.finance-asset-filters { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:15px; }
+.finance-find-asset { display:flex; align-items:center; gap:7px; flex:1; max-width:320px; border:1px solid var(--finance-border); border-radius:8px; background:var(--finance-input); padding:0 11px; color:var(--finance-muted); }
+html body .workspace.workspace-full .finance-find-asset input { background:transparent !important; border:0 !important; outline:0 !important; box-shadow:none !important; padding:10px 0 !important; min-width:0; width:100%; font-size:11px; }
+.finance-find-asset button { background:transparent; color:var(--finance-muted); border:0; padding:5px; }
+.finance-asset-filters > span { display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--finance-muted); }
+.finance-market-table { width:100%; overflow:hidden; }
+.finance-table-head,.finance-table-row { display:grid; grid-template-columns:minmax(135px, 1.55fr) minmax(82px,.76fr) minmax(74px,.7fr) minmax(80px,.94fr) 32px; align-items:center; gap:10px; }
+.finance-table-head { padding:0 11px 12px; color:var(--finance-muted); font-size:10px; font-weight:640; }
+.finance-table-row { padding:10px 11px; border-top:1px solid var(--finance-border); }
+.finance-table-row:hover,.finance-table-row.is-selected { background:var(--finance-accent-soft); }
+.finance-table-asset { display:flex; align-items:center; gap:10px; min-width:0; padding:0; background:transparent; border:0; text-align:left; }
+.finance-table-asset .finance-asset-glyph { width:30px; height:30px; border-radius:8px; font-size:15px; }
+.finance-table-asset > span:last-child { display:flex; flex-direction:column; min-width:0; gap:4px; }
+.finance-table-asset strong { font-size:11px; font-weight:700; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+.finance-table-asset small { font-size:10px; color:var(--finance-muted); white-space:nowrap; }
+.finance-table-price { color:var(--finance-text); font-size:11px; font-weight:650; font-variant-numeric:tabular-nums; }
+.finance-table-row .finance-change { font-size:10px; }
+.finance-table-row .finance-sparkline { width:100%; height:36px; }
+.finance-table-save button { display:grid; place-items:center; width:28px; height:28px; border-radius:6px; border:0; background:transparent; color:var(--finance-muted); }
+.finance-table-save button:has(svg[fill="currentColor"]) { color:#e0ad6a; }
+.finance-table-save button:hover { background:var(--finance-card-raised); color:var(--finance-accent); }
+.finance-table-unavailable { color:var(--finance-muted); }
+.finance-empty-search { padding:22px 10px; color:var(--finance-subtle); font-size:12px; }
+.finance-show-more { display:flex; justify-content:center; align-items:center; gap:6px; width:100%; margin-top:9px; padding:10px; background:transparent; border:0; color:var(--finance-accent); font-size:11px; font-weight:680; }
+.finance-show-more .is-rotated { transform:rotate(180deg); }
+.finance-overview .finance-secondary-column .finance-panel { padding:20px; }
+.finance-secondary-column .finance-panel-header { margin-bottom:12px; }
+.finance-side-helper,.finance-insight-panel > p,.finance-sentiment-panel > p { font-size:11px; color:var(--finance-subtle); line-height:1.6; }
+.finance-watchlist-rows { margin:14px 0 3px; }
+.finance-watchlist-row { display:flex; align-items:center; gap:9px; width:100%; text-align:left; background:transparent; border:0; border-top:1px solid var(--finance-border); padding:12px 0; }
+.finance-watchlist-row:hover { background:var(--finance-accent-soft); }
+.finance-watchlist-row .finance-asset-glyph { width:32px; height:32px; }
+.finance-watchlist-name { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.finance-watchlist-name strong { display:block; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.finance-watchlist-name small { font-size:10px; color:var(--finance-muted); }
+.finance-watchlist-number { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.finance-watchlist-number strong { font-size:11px; font-variant-numeric:tabular-nums; }
+.finance-watchlist-number .finance-change { font-size:10px; }
+.finance-empty-watchlist { display:flex; align-items:center; gap:8px; padding:15px 0; color:var(--finance-muted); }
+.finance-empty-watchlist p { font-size:11px; }
+.finance-side-action { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:13px 0 0; margin-top:9px; border:0; border-top:1px solid var(--finance-border); background:transparent; text-align:left; color:var(--finance-accent); font-size:11px; font-weight:680; }
+.finance-side-action:hover { opacity:.7; }
+.finance-insight-suggestions { display:grid; gap:8px; margin:17px 0; }
+.finance-insight-suggestions button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; background:var(--finance-card-raised); border:1px solid var(--finance-border); border-radius:8px; padding:12px; color:var(--finance-text); font-size:11px; }
+.finance-insight-suggestions button:hover { border-color:var(--finance-accent); }
+.finance-insight-suggestions svg { color:var(--finance-accent); flex-shrink:0; }
+.finance-insight-primary { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; background:var(--finance-accent-soft); border:1px solid rgba(94,180,161,.27); border-radius:8px; padding:12px; color:var(--finance-accent); font-size:11px; font-weight:750; }
+.finance-insight-primary:hover { border-color:var(--finance-accent); }
+.finance-sentiment-visual { border-radius:9px; background:var(--finance-card-raised); border:1px solid var(--finance-border); padding:13px; margin:13px 0 12px; }
+.finance-sentiment-visual > span { font-size:11px; color:var(--finance-subtle); font-weight:600; }
+.finance-sentiment-bars { display:flex; align-items:end; gap:4px; height:49px; margin-top:5px; }
+.finance-sentiment-bars i { display:block; flex:1; min-width:1px; max-height:45px; background:#5b988a; border-radius:2px 2px 0 0; opacity:.75; }
+.finance-sentiment-bars i:nth-child(3n) { opacity:.35; }
+.finance-sentiment-bars i:nth-child(4n) { background:#b68f74; }
+.finance-quick-link { display:flex; align-items:center; gap:11px; padding:12px 0; width:100%; background:transparent; border:0; border-top:1px solid var(--finance-border); text-align:left; color:var(--finance-text); }
+.finance-quick-link .finance-quick-icon { width:32px; height:32px; border:1px solid var(--finance-border); border-radius:8px; background:var(--finance-card-raised); display:grid; place-items:center; color:var(--finance-accent); }
+.finance-quick-link > span:nth-child(2) { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.finance-quick-link strong { font-size:11px; }
+.finance-quick-link small { font-size:10px; color:var(--finance-muted); }
+.finance-quick-link > svg { color:var(--finance-muted); }
+.finance-quick-link:hover strong { color:var(--finance-accent) !important; }
+.finance-footer-info { display:flex; align-items:flex-start; gap:8px; color:var(--finance-muted); font-size:10px; line-height:1.6; padding:21px 0 3px; }
+.finance-footer-info svg { flex-shrink:0; margin-top:1px; }
+
+@media (max-width: 1180px) {
+  .finance-index-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .finance-columns { grid-template-columns:minmax(0,1.45fr) minmax(255px,.9fr); }
+  html body .workspace.workspace-full .workspace-main { padding:22px 23px 35px !important; }
+  .finance-table-head,.finance-table-row { grid-template-columns:minmax(105px,1.4fr) minmax(65px,.75fr) minmax(65px,.7fr) 32px; }
+  .finance-table-head span:nth-child(4),.finance-table-spark { display:none; }
+}
+@media (max-width: 900px) {
+  .finance-columns { grid-template-columns:1fr; }
+  .finance-secondary-column { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .finance-index-strip { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .finance-index-card { padding:13px; }
+  .finance-index-bottom b { font-size:16px; }
+  .finance-index-bottom .finance-sparkline { display:none; }
+  .finance-watchlist-panel,.finance-insight-panel { min-height:244px; }
+}
+@media (max-width: 720px) {
+  html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar,
+  html body .workspace.workspace-full.is-ai-assistant > .workspace-body > .workspace-topbar.dashboard-slide-topbar { padding:0 15px !important; }
+  html body .workspace.workspace-full .workspace-main { padding:16px 14px 30px !important; }
+  .finance-heading-bar { align-items:start; flex-direction:column; gap:13px; }
+  .finance-heading-bar h1 { font-size:30px; }
+  .finance-market-nav { gap:10px; }
+  .finance-nav-tabs { gap:12px; }
+  .finance-nav-tabs button { font-size:11px; }
+  .finance-index-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .finance-secondary-column { grid-template-columns:1fr; }
+  .finance-index-bottom .finance-sparkline { display:block; }
+  .finance-overview .finance-panel,.finance-overview .finance-secondary-column .finance-panel { padding:17px; }
+  .finance-quote-row { gap:8px; }
+  .finance-large-quote { font-size:30px; }
+  .finance-sparkline.is-large { height:205px; }
+  .finance-section-meta { display:none; }
+}
+@media (max-width: 400px) {
+  .finance-demo-pill { font-size:8px; }
+  .finance-outline-button { padding:8px 10px; }
+  .finance-index-bottom .finance-sparkline { display:none; }
+  .finance-table-head,.finance-table-row { grid-template-columns:minmax(103px,1.6fr) minmax(65px,1fr) minmax(59px,.8fr) 26px; gap:5px; padding-left:4px; padding-right:4px; }
+  .finance-table-price,.finance-table-row .finance-change { font-size:9px; }
+  .finance-find-asset { max-width:100%; }
+  .finance-asset-filters > span { display:none; }
+  .finance-chart-footer { flex-direction:column; align-items:start; }
+}
+@media (prefers-reduced-motion: reduce) { .finance-overview *, .finance-overview *::before, .finance-overview *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+/*
+ * Trader World AI — screenshot palette correction (19 Nov 2026)
+ * COLOR-ONLY layer. Do not add dimensions, positioning, spacing, or layout here.
+ * The existing Finance Overview markup and responsive alignment are unchanged.
+ * Screenshot reference: Perplexity Finance dark UI supplied by the client.
+ */
+html[data-theme="dark"] .workspace.workspace-full {
+  /* Screenshot main surface #15171b, card/sidebar #1b1d21 */
+  --finance-canvas: #15171b;
+  --finance-card: #1b1d21;
+  --finance-card-raised: #222429;
+  --finance-text: #eef0f4;
+  --finance-subtle: #b0b4bf;
+  --finance-muted: #888e9b;
+  --finance-border: #303238;
+  --finance-accent: #cbd3e3;
+  --finance-accent-soft: rgba(199, 207, 222, .095);
+  --finance-input: #202227;
+  --finance-up: #49bb6c;
+  --finance-down: #ee6a79;
+  --premium-base: #15171b;
+  --premium-panel: #1b1d21;
+  --premium-panel-strong: #222429;
+  --premium-sidebar: #1b1d21;
+  --premium-topbar: #15171b;
+  --premium-border: #303238;
+  --premium-border-strong: #41444e;
+  --premium-ink: #eef0f4;
+  --premium-muted: #b0b4bf;
+  --premium-faint: #888e9b;
+  --premium-accent: #cbd3e3;
+  --premium-accent-solid: #d9dee8;
+  --premium-active-bg: rgba(208, 216, 228, .09);
+  --premium-input: #202227;
+  --premium-shadow: 0 18px 56px rgba(0, 0, 0, .23);
+  --twai-ui-bg: #15171b;
+  --twai-ui-surface: #1b1d21;
+  --twai-ui-surface-soft: #202227;
+  --twai-ui-surface-hover: #272930;
+  --twai-ui-ink: #eef0f4;
+  --twai-ui-muted: #b0b4bf;
+  --twai-ui-faint: #888e9b;
+  --twai-ui-border: #303238;
+  --twai-ui-border-strong: #41444e;
+  --twai-ui-primary: #d6dbe5;
+  --twai-ui-primary-hover: #ffffff;
+  --twai-ui-accent: #cbd3e3;
+  --twai-ui-focus: rgba(211, 219, 235, .22);
+  --twai-ui-shadow: 0 8px 24px rgba(0,0,0,.16);
+  --twai-ui-shadow-hover: 0 12px 30px rgba(0,0,0,.24);
+  color-scheme: dark;
+}
+
+/* Consistent neutral light theme prevents inverted labels and mixed surfaces
+   if the user switches themes; the reference-inspired palette is default dark. */
+html[data-theme="light"] .workspace.workspace-full {
+  --finance-canvas: #f5f6f8;
+  --finance-card: #ffffff;
+  --finance-card-raised: #f1f3f6;
+  --finance-text: #20242b;
+  --finance-subtle: #555d69;
+  --finance-muted: #6d7683;
+  --finance-border: #dce0e6;
+  --finance-accent: #384d6c;
+  --finance-accent-soft: rgba(56, 77, 108, .08);
+  --finance-input: #f6f7f9;
+  --finance-up: #168644;
+  --finance-down: #c6384d;
+  --premium-base: #f5f6f8;
+  --premium-panel: #ffffff;
+  --premium-panel-strong: #f1f3f6;
+  --premium-sidebar: #f7f8fa;
+  --premium-topbar: #ffffff;
+  --premium-border: #dce0e6;
+  --premium-border-strong: #bcc4cf;
+  --premium-ink: #20242b;
+  --premium-muted: #555d69;
+  --premium-faint: #6d7683;
+  --premium-accent: #384d6c;
+  --premium-accent-solid: #384d6c;
+  --premium-active-bg: rgba(56, 77, 108, .08);
+  --premium-input: #f6f7f9;
+  --premium-shadow: 0 18px 56px rgba(20,29,44,.07);
+  --twai-ui-bg: #f5f6f8;
+  --twai-ui-surface: #ffffff;
+  --twai-ui-surface-soft: #f1f3f6;
+  --twai-ui-surface-hover: #e9edf2;
+  --twai-ui-ink: #20242b;
+  --twai-ui-muted: #555d69;
+  --twai-ui-faint: #6d7683;
+  --twai-ui-border: #dce0e6;
+  --twai-ui-border-strong: #bcc4cf;
+  --twai-ui-primary: #384d6c;
+  --twai-ui-primary-hover: #253954;
+  --twai-ui-accent: #384d6c;
+  --twai-ui-focus: rgba(56, 77, 108, .2);
+  --twai-ui-shadow: 0 8px 24px rgba(20,29,44,.05);
+  --twai-ui-shadow-hover: 0 12px 30px rgba(20,29,44,.09);
+  color-scheme: light;
+}
+
+/* FIX: retain neutral canvas/sidebar/header across all dashboard pages. */
+html body .workspace.workspace-full,
+html body .workspace.workspace-full .twai-ambient { background: var(--finance-canvas) !important; color: var(--finance-text) !important; }
+html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed),
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) {
+  background: var(--premium-sidebar) !important;
+  border-color: var(--premium-border) !important;
+}
+html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar,
+html body .workspace.workspace-full.is-ai-assistant > .workspace-body > .workspace-topbar.dashboard-slide-topbar {
+  background: var(--premium-topbar) !important;
+  border-color: var(--premium-border) !important;
+  color: var(--premium-ink) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .brand .brand-icon {
+  background: var(--finance-card-raised) !important;
+  color: var(--finance-text) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .brand-ai,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut svg,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item > button.active svg {
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-new-chat:hover,
+html body .workspace.workspace-full .topbar-new-research:hover {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item > button.active {
+  box-shadow: inset 3px 0 0 var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item .tiny-ai {
+  background: var(--finance-accent-soft) !important;
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .topbar-popover,
+html body .workspace.workspace-full .workspace-main :is(.panel, .intelligence-glass, .summary-card, .ai-tool-card) {
+  background: var(--finance-card) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+
+/* FIX: financial cards use identical color tokens regardless of older CSS. */
+html body .workspace.workspace-full .finance-overview { color: var(--finance-text) !important; }
+html body .workspace.workspace-full .finance-overview :is(h1, h2, h3, h4, strong) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-heading-copy > p, .finance-ask-copy > div > p, .finance-side-helper, .finance-insight-panel > p, .finance-sentiment-panel > p) {
+  color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-kicker, .finance-eyebrow, .finance-demo-caption, .finance-section-meta, .finance-chart-axis, .finance-footer-info) {
+  color: var(--finance-muted) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-heading-muted {
+  color: var(--finance-subtle) !important;
+  -webkit-text-fill-color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-panel,
+html body .workspace.workspace-full .finance-overview .finance-index-card,
+html body .workspace.workspace-full .finance-overview .finance-ask-panel {
+  color: var(--finance-text) !important;
+  background: var(--finance-card) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-index-card:is(:hover, .is-selected) {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--premium-border-strong) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-index-bottom > div:first-child span,
+html body .workspace.workspace-full .finance-overview .finance-demo-pill,
+html body .workspace.workspace-full .finance-overview .finance-prompt-row span,
+html body .workspace.workspace-full .finance-overview .finance-table-head,
+html body .workspace.workspace-full .finance-overview .finance-chart-footer > span,
+html body .workspace.workspace-full .finance-overview .finance-watchlist-name small,
+html body .workspace.workspace-full .finance-overview .finance-table-asset small {
+  color: var(--finance-muted) !important;
+  -webkit-text-fill-color: var(--finance-muted) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-ask-form, .finance-find-asset) {
+  background: var(--finance-input) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(input, input:focus, input:active) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview input::placeholder {
+  color: var(--finance-muted) !important;
+  -webkit-text-fill-color: var(--finance-muted) !important;
+  opacity: 1 !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-nav-tabs button, .finance-chart-periods button) {
+  color: var(--finance-subtle) !important;
+  -webkit-text-fill-color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-nav-tabs button.is-active, .finance-chart-periods button.is-active) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-nav-tabs button.is-active {
+  border-bottom-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-text-link, .finance-icon-link, .finance-side-action, .finance-chart-footer > button, .finance-show-more) {
+  color: var(--finance-accent) !important;
+  -webkit-text-fill-color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-prompt-row button, .finance-insight-suggestions button, .finance-sentiment-visual) {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-watchlist-row, .finance-table-row, .finance-market-nav, .finance-chart-footer, .finance-side-action) {
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-watchlist-row, .finance-table-row):hover,
+html body .workspace.workspace-full .finance-overview .finance-table-row.is-selected {
+  background: var(--finance-accent-soft) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-change.is-up {
+  color: var(--finance-up) !important;
+  -webkit-text-fill-color: var(--finance-up) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-change.is-down {
+  color: var(--finance-down) !important;
+  -webkit-text-fill-color: var(--finance-down) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-sparkline path[stroke="#42ad98"] { stroke: var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline path[stroke="#d47c80"] { stroke: var(--finance-down) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline :is(path, circle)[fill="#42ad98"] { fill: var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline :is(path, circle)[fill="#d47c80"] { fill: var(--finance-down) !important; }
+html body .workspace.workspace-full .finance-overview .finance-asset-glyph {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-glyph-crypto { color: #e6bb78 !important; }
+html body .workspace.workspace-full .finance-overview .finance-glyph-stocks { color: #98b8e9 !important; }
+html body .workspace.workspace-full .finance-overview .finance-glyph-forex { color: #c8b6ed !important; }
+html body .workspace.workspace-full .finance-overview .finance-save-asset:is(:hover,.is-saved),
+html body .workspace.workspace-full .finance-overview .finance-table-save button:has(svg[fill="currentColor"]) { color:#e8bc71 !important; }
+html body .workspace.workspace-full .finance-overview .finance-insight-primary {
+  color: var(--finance-text) !important;
+  background: var(--finance-accent-soft) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-sentiment-bars i { background:var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sentiment-bars i:nth-child(4n) { background:var(--finance-down) !important; }
+
+/* FIX: button label contrast and old blue hero leaks on secondary tools. */
+html body .workspace.workspace-full .finance-ask-form button[type="submit"] {
+  background:var(--finance-accent) !important;
+  color:var(--finance-canvas) !important;
+  -webkit-text-fill-color:var(--finance-canvas) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full.is-ai-assistant .assistant-send-button {
+  background: #d5dbe6 !important;
+  color: #16191e !important;
+  -webkit-text-fill-color: #16191e !important;
+  border-color: #d5dbe6 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero {
+  background: linear-gradient(112deg,#22252d,#1c1e23) !important;
+  border-color: var(--finance-border) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-primary {
+  background:#d5dbe6 !important;
+  color:#17191d !important;
+  -webkit-text-fill-color:#17191d !important;
+  border-color:#d5dbe6 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-eyebrow { color:#cbd3e3 !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero {
+  background: linear-gradient(112deg, #d9e0e9, #eef1f5) !important;
+  border-color: var(--finance-border) !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero :is(h1,h2) { color:var(--finance-text) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero p { color:var(--finance-subtle) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-eyebrow { color:var(--finance-accent) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-primary {
+  background:#384d6c !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  border-color:#384d6c !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-ask-form button[type="submit"] {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-crypto { color:#9b651d !important; }
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-stocks { color:#30578e !important; }
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-forex { color:#6d51a3 !important; }
+
+
+/* Preview-only color correction, no placement/size changes */
+html,body { background:#15171b; color:#eef0f4; }
+html body .workspace.workspace-full .workspace-topbar {background:var(--premium-topbar)!important; border-color:var(--premium-border)!important;color:var(--finance-text)!important;}
+html body .workspace.workspace-full .workspace-topbar strong {color:var(--finance-text)!important;}
+html body .workspace.workspace-full .sidebar-brand-mark {background:var(--finance-card-raised)!important;color:var(--finance-text)!important;}
+html body .workspace.workspace-full .sidebar-nav-row {color:var(--finance-subtle)!important;}
+html body .workspace.workspace-full .sidebar-nav-row.active {background:var(--finance-accent-soft)!important;color:var(--finance-text)!important;}
+html body .workspace.workspace-full .sidebar-nav-row .sicon {color:var(--finance-accent)!important;}
+html body .workspace.workspace-full .preview-chart polyline,html body .workspace.workspace-full .preview-mini polyline {stroke:var(--finance-up)!important;}
+html body .workspace.workspace-full .preview-chart line {stroke:var(--finance-border)!important;}
+html body .workspace.workspace-full .finance-ask-form button {background:var(--finance-accent)!important;color:var(--finance-canvas)!important;}
+
+</style></head><body><div class="workspace workspace-full"><aside class="workspace-sidebar"><div class="sidebar-brand"><span class="sidebar-brand-mark">T</span>Trader World <span style="color:#8bd3c6">AI</span></div><div class="sidebar-nav-note">WORKSPACE</div><div class="sidebar-nav-row active"><span class="sicon">◫</span> Overview</div><div class="sidebar-nav-row"><span class="sicon">✦</span> AI assistant</div><div class="sidebar-nav-row"><span class="sicon">▤</span> Market intelligence</div><div class="sidebar-nav-row"><span class="sicon">☆</span> Watchlist</div><div class="sidebar-nav-row"><span class="sicon">◷</span> Price alerts</div><div class="sidebar-nav-note">TRADING TOOLS</div><div class="sidebar-nav-row"><span class="sicon">▦</span> Chart & Strategy AI</div><div class="sidebar-nav-row"><span class="sicon">⧉</span> Broker comparison</div><div class="sidebar-nav-row"><span class="sicon">◈</span> Risk planner</div><div class="sidebar-nav-row"><span class="sicon">≡</span> Economic calendar</div><div class="sidebar-bottom">● Demo data · Not live<br><br><strong style="color:#fff">T Trader</strong>　Starter account</div></aside><div class="workspace-body"><header class="workspace-topbar"><div><span>Trader World AI</span>　/　<strong>Finance Overview</strong></div><div class="topbar-actions"><span>+ New research</span><span>☼</span><span>♙ Trader</span></div></header><main class="workspace-main"><div class="finance-overview"><div class="finance-heading-bar"><div class="finance-heading-copy"><div class="finance-eyebrow"><span class="finance-eyebrow-mark"></span>TRADER WORLD / MARKET INTELLIGENCE</div><h1>Finance <span class="finance-heading-muted">Overview</span></h1><p>One place for markets, research and better trading decisions.</p></div><div class="finance-heading-actions"><span class="finance-demo-pill"><span></span>DEMO MARKET DATA</span><button class="finance-outline-button">♧ Price alerts　<span class="finance-notification-count">0</span></button></div></div><div class="finance-market-nav"><button class="finance-region-toggle">◉ Global markets ⌄</button><div class="finance-nav-divider"></div><div class="finance-nav-tabs"><button class="is-active">All markets</button><button>Indices</button><button>Stocks</button><button>Crypto</button><button>Forex</button></div></div><div class="finance-index-strip"><button class="finance-index-card"><div class="finance-index-name"><strong>S&P 500</strong><span class="finance-change is-up">↗ +0.74%</span></div><div class="finance-index-bottom"><div><span>SPX</span><b>5,804.31</b></div><div style="width:90px"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></div></div></button><button class="finance-index-card"><div class="finance-index-name"><strong>Nasdaq 100</strong><span class="finance-change is-up">↗ +1.19%</span></div><div class="finance-index-bottom"><div><span>NDX</span><b>20,781.24</b></div><div style="width:90px"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></div></div></button><button class="finance-index-card"><div class="finance-index-name"><strong>Bitcoin</strong><span class="finance-change is-up">↗ +2.84%</span></div><div class="finance-index-bottom"><div><span>BTC</span><b>67,432.80</b></div><div style="width:90px"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></div></div></button><button class="finance-index-card"><div class="finance-index-name"><strong>Ethereum</strong><span class="finance-change is-up">↗ +1.62%</span></div><div class="finance-index-bottom"><div><span>ETH</span><b>3,521.46</b></div><div style="width:90px"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></div></div></button></div><div class="finance-columns"><div class="finance-primary-column"><section class="finance-panel finance-ask-panel"><div class="finance-ask-copy"><span class="finance-ask-spark">✦</span><div><h2>Ask Trader World AI</h2><p>Get context, explore an instrument, or research a trading idea.</p></div></div><div class="finance-ask-form"><span>⌕</span><input placeholder="Ask about markets, assets, forex, brokers..." /><button>→</button></div><div class="finance-prompt-row"><span>Try asking:</span><button>Why is gold moving?</button><button>Analyze BTC trend</button><button>Compare forex brokers</button></div></section><section class="finance-panel finance-chart-panel"><div class="finance-panel-header"><div><span class="finance-kicker">MARKET DETAIL</span><h2>Market performance</h2></div><button class="finance-text-link">Analyze with AI ↗</button></div><div class="finance-selected-market"><div class="finance-selected-title"><span class="finance-asset-glyph finance-glyph-crypto">₿</span><div><strong>Bitcoin</strong><span>BTC · BTC / USD</span></div></div><button class="finance-save-asset">★</button></div><div class="finance-quote-row"><div class="finance-large-quote">67,432.80</div><span class="finance-change is-up">↗ +2.84%</span><span class="finance-demo-caption">Illustrative USD quote</span></div><div class="finance-chart-periods"><button class="is-active">1D</button><button>1W</button><button>1M</button><button>3M</button><button>1Y</button></div><div class="finance-large-chart"><svg class="preview-chart" viewBox="0 0 600 228" preserveAspectRatio="none"><line x1="0" x2="600" y1="35" y2="35" /><line x1="0" x2="600" y1="90" y2="90" /><line x1="0" x2="600" y1="145" y2="145" /><line x1="0" x2="600" y1="200" y2="200" /><polyline points="10,206.4 33,194.8 56,197.1 79,178.5 102,185.5 125,166.9 148,171.6 171,162.3 194,155.3 217,160.0 240,132.1 263,139.1 286,129.8 309,134.4 332,108.9 355,118.2 378,104.3 401,99.6 424,106.6 447,76.4 470,85.7 493,62.5 516,71.8 539,50.9 562,41.6"/><circle cx="562" cy="41.6" r="5" fill="#42ad98" /></svg></div><div class="finance-chart-axis"><span>Earlier</span><span>1D sample history</span><span>Latest</span></div><div class="finance-chart-footer"><span><span class="finance-live-off-dot"></span> Static demonstration values — not live quotes</span><button>Research BTC →</button></div></section><section class="finance-panel finance-movers-panel"><div class="finance-panel-header"><div><span class="finance-kicker">MARKET DISCOVERY</span><h2>Explore assets</h2></div><span class="finance-section-meta">Sample prices · sorted by change</span></div><div class="finance-asset-filters"><div class="finance-find-asset">⌕ &nbsp; Search by asset or ticker</div><span>≡ 9 assets</span></div><div class="finance-market-table"><div class="finance-table-head"><span>Asset</span><span>Price</span><span>Change</span><span>Chart</span><span>Save</span></div><div class="finance-table-row"><button class="finance-table-asset"><span class="finance-asset-glyph">N</span><span><strong>NVIDIA</strong><small>NVDA · Market</small></span></button><span class="finance-table-price">126.57</span><span class="finance-change is-up">↗ +3.12%</span><span class="finance-table-spark"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></span><span class="finance-table-save">☆</span></div><div class="finance-table-row"><button class="finance-table-asset"><span class="finance-asset-glyph">₿</span><span><strong>Bitcoin</strong><small>BTC · Market</small></span></button><span class="finance-table-price">67,432.80</span><span class="finance-change is-up">↗ +2.84%</span><span class="finance-table-spark"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></span><span class="finance-table-save">☆</span></div><div class="finance-table-row"><button class="finance-table-asset"><span class="finance-asset-glyph">Ξ</span><span><strong>Ethereum</strong><small>ETH · Market</small></span></button><span class="finance-table-price">3,521.46</span><span class="finance-change is-up">↗ +1.62%</span><span class="finance-table-spark"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></span><span class="finance-table-save">☆</span></div><div class="finance-table-row"><button class="finance-table-asset"><span class="finance-asset-glyph">↗</span><span><strong>S&P 500</strong><small>SPX · Market</small></span></button><span class="finance-table-price">5,804.31</span><span class="finance-change is-up">↗ +0.74%</span><span class="finance-table-spark"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></span><span class="finance-table-save">☆</span></div><div class="finance-table-row"><button class="finance-table-asset"><span class="finance-asset-glyph">€</span><span><strong>Euro / US Dollar</strong><small>EUR · Market</small></span></button><span class="finance-table-price">1.0864</span><span class="finance-change is-up">↗ +0.21%</span><span class="finance-table-spark"><svg viewBox="0 0 100 45" class="preview-mini" preserveAspectRatio="none"><polyline stroke="#42ad98" points="0,45.0 4,42.7 8,43.2 12,39.5 16,40.9 20,37.2 24,38.1 28,36.3 32,34.9 36,35.8 40,30.3 44,31.7 48,29.8 52,30.7 56,25.7 60,27.5 64,24.8 68,23.8 72,25.2 76,19.2 80,21.1 84,16.5 88,18.3 92,14.2 96,12.3"/></svg></span><span class="finance-table-save">☆</span></div></div></section></div><aside class="finance-secondary-column"><section class="finance-panel finance-watchlist-panel"><div class="finance-panel-header"><div><span class="finance-kicker">PERSONAL TRACKING</span><h2>Your watchlist</h2></div><button class="finance-icon-link">↗</button></div><p class="finance-side-helper">Keep the markets you follow in one place.</p><div class="finance-watchlist-rows"><div class="finance-watchlist-row"><span class="finance-asset-glyph">₿</span><span class="finance-watchlist-name"><strong>Bitcoin</strong><small>BTC</small></span><span class="finance-watchlist-number"><strong>67,432.80</strong><span class="finance-change is-up">+2.84%</span></span></div><div class="finance-watchlist-row"><span class="finance-asset-glyph">Ξ</span><span class="finance-watchlist-name"><strong>Ethereum</strong><small>ETH</small></span><span class="finance-watchlist-number"><strong>3,521.46</strong><span class="finance-change is-up">+1.62%</span></span></div></div><button class="finance-side-action">Open watchlist →</button></section><section class="finance-panel finance-insight-panel"><div class="finance-panel-header"><div><span class="finance-kicker">YOUR INTELLIGENCE DESK</span><h2>Research assistant</h2></div><span style="color:#8bd3c6">✦</span></div><p>Go from a market question to a structured research workflow.</p><div class="finance-insight-suggestions"><button>What drives currency pairs? ↗</button><button>How do I assess market risk? ↗</button><button>Explore my watchlist ↗</button></div><button class="finance-insight-primary">Open AI assistant ✦</button></section><section class="finance-panel finance-sentiment-panel"><div class="finance-panel-header"><div><span class="finance-kicker">RESEARCH STATUS</span><h2>Market pulse</h2></div></div><div class="finance-sentiment-visual"><span>Demo dashboard</span><div class="finance-sentiment-bars"><i style="height:9px"></i><i style="height:15px"></i><i style="height:24px"></i><i style="height:18px"></i><i style="height:27px"></i><i style="height:36px"></i><i style="height:39px"></i><i style="height:30px"></i><i style="height:39px"></i><i style="height:33px"></i><i style="height:36px"></i><i style="height:27px"></i><i style="height:21px"></i><i style="height:30px"></i><i style="height:24px"></i><i style="height:18px"></i><i style="height:21px"></i><i style="height:15px"></i><i style="height:18px"></i><i style="height:12px"></i><i style="height:15px"></i><i style="height:9px"></i></div></div><p>Visual indicators are illustrative. Connect a quote and news provider for live market sentiment.</p><button class="finance-side-action">Go to daily market brief →</button></section></aside></div><div class="finance-footer-info">ⓘ Preview only · Prices, percentage changes, and charts shown are demo data.</div></div></main></div></div></body></html>

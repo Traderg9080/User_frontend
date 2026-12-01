@@ -242,7 +242,7 @@ export function AssistantDemo() {
               <Sparkles size={23} />
             </span>
             <div>
-              <h3>Ask Trader World AI</h3>
+              <h3>Ask Trader Bridge</h3>
               <small>trader-world-ai · online</small>
             </div>
             <span className="scanning">SIMULATED DEMO</span>

@@ -1,0 +1,282 @@
+/* Trader Bridge V12 — make the four sidebar categories a vertical icon rail.
+   The expanded sidebar and mobile drawer retain their existing layouts. */
+
+@media (min-width: 761px) {
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open)::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Brand stays centered at the top of the rail. */
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row > .brand {
+    display: grid !important;
+    place-items: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row > .brand .brand-icon {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-brand-row .brand > span:not(.brand-icon) {
+    display: none !important;
+  }
+
+  /* New Chat becomes one centered plus icon. */
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-new-chat {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 auto 10px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 1px solid #292929 !important;
+    border-radius: 12px !important;
+    color: #f4f4f4 !important;
+    background: #0c0c0c !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-new-chat > span {
+    display: none !important;
+  }
+
+  /* Four categories: vertical stack (1, 2, 3, 4), never a 2×2 grid. */
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 auto 8px !important;
+    padding: 0 !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 1px solid #292929 !important;
+    border-radius: 12px !important;
+    color: #d4d4d4 !important;
+    -webkit-text-fill-color: #d4d4d4 !important;
+    background: #0b0b0b !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-align: center !important;
+    cursor: pointer !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut > span {
+    display: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut > svg {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    color: currentColor !important;
+    stroke: currentColor !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut.is-selected {
+    color: #090909 !important;
+    -webkit-text-fill-color: #090909 !important;
+    background: #f4f4f4 !important;
+    border-color: #f4f4f4 !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut:hover,
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut:focus-visible {
+    color: #ffffff !important;
+    background: #202020 !important;
+    border-color: #505050 !important;
+    outline: 2px solid rgba(255,255,255,.18) !important;
+    outline-offset: 2px !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-category-shortcuts > .sidebar-category-shortcut.is-selected:hover {
+    color: #090909 !important;
+    -webkit-text-fill-color: #090909 !important;
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+  }
+
+  /* Recent Chats remains a single message icon; count is a small corner badge. */
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-history-section {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 2px auto 0 !important;
+    padding: 8px 0 0 !important;
+    border-top: 1px solid #242424 !important;
+    border-bottom: 0 !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-history-section > .sidebar-history-heading {
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 1px solid #292929 !important;
+    border-radius: 12px !important;
+    color: #d4d4d4 !important;
+    background: #0b0b0b !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-history-section > .sidebar-history-heading > span:not(.sidebar-history-count),
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-history-section > .sidebar-history-heading > svg:last-child {
+    display: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-history-section > .sidebar-history-heading > .sidebar-history-count {
+    position: absolute !important;
+    top: 3px !important;
+    right: 3px !important;
+    display: grid !important;
+    place-items: center !important;
+    min-width: 14px !important;
+    height: 14px !important;
+    padding: 0 3px !important;
+    border-radius: 999px !important;
+    color: #ffffff !important;
+    background: #333333 !important;
+    font-size: 8px !important;
+    line-height: 1 !important;
+  }
+
+  /* Keep Help and the profile as centered icons at the foot of the rail. */
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: auto 0 0 !important;
+    padding: 10px 0 4px !important;
+    border-top: 1px solid #242424 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .demo-label {
+    display: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .sidebar-help-support {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 42px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 1px solid #292929 !important;
+    border-radius: 12px !important;
+    color: #cfcfcf !important;
+    background: #0b0b0b !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .sidebar-help-support > span {
+    display: none !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .profile {
+    display: grid !important;
+    place-items: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    margin: 0 auto !important;
+    padding: 5px !important;
+    border: 1px solid #292929 !important;
+    border-radius: 12px !important;
+    background: #0b0b0b !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .profile > .avatar {
+    display: grid !important;
+    place-items: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .profile > div,
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) > .sidebar-bottom > .profile > svg {
+    display: none !important;
+  }
+
+  /* The existing topbar control stays visible, keyboard accessible and easy to find. */
+  html[data-theme="dark"] body .workspace.workspace-full .workspace-topbar .sidebar-toggle {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    color: #f5f5f5 !important;
+    -webkit-text-fill-color: #f5f5f5 !important;
+    background: #101010 !important;
+    border: 1px solid #343434 !important;
+    border-radius: 11px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    cursor: pointer !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full .workspace-topbar .sidebar-toggle:hover,
+  html[data-theme="dark"] body .workspace.workspace-full .workspace-topbar .sidebar-toggle:focus-visible {
+    background: #242424 !important;
+    border-color: #666666 !important;
+    outline: 2px solid rgba(255,255,255,.18) !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* In the mobile drawer, always show the expanded labels and 2×2 category grid. */
+@media (max-width: 760px) {
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.mobile-open .sidebar-category-shortcuts {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.mobile-open .sidebar-category-shortcut > span,
+  html[data-theme="dark"] body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed.mobile-open .sidebar-category-shortcut > span {
+    display: inline !important;
+  }
+}

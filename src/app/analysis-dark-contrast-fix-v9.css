@@ -1,0 +1,139 @@
+/* Trader Bridge — V9 Analysis & Dashboard dark-mode contrast repair.
+   Loaded after the existing theme stack so active controls cannot inherit
+   white text on a white active surface. Light mode is intentionally untouched. */
+
+/* Shared tabs, segmented controls and time-range selectors used across the
+   Analysis, Markets and related dashboard pages. */
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .tool-tabs,
+  .finance-chart-periods,
+  .segments,
+  .timeframes,
+  .market-filters,
+  .billing-toggle
+) > button {
+  color: #c7c7c7 !important;
+  -webkit-text-fill-color: #c7c7c7 !important;
+  background: #101010 !important;
+  background-color: #101010 !important;
+  background-image: none !important;
+  border: 1px solid #292929 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .tool-tabs,
+  .finance-chart-periods,
+  .segments,
+  .timeframes,
+  .market-filters,
+  .billing-toggle
+) > button:is(.is-active, .active, [aria-selected="true"], [aria-pressed="true"]) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #242424 !important;
+  background-color: #242424 !important;
+  background-image: none !important;
+  border: 1px solid #444444 !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.025) !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .tool-tabs,
+  .finance-chart-periods,
+  .segments,
+  .timeframes,
+  .market-filters,
+  .billing-toggle
+) > button:not(:disabled):hover {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #1b1b1b !important;
+  background-color: #1b1b1b !important;
+  border-color: #3b3b3b !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .tool-tabs,
+  .finance-chart-periods,
+  .segments,
+  .timeframes,
+  .market-filters,
+  .billing-toggle
+) > button:is(.is-active, .active, [aria-selected="true"], [aria-pressed="true"]):not(:disabled):hover {
+  background: #303030 !important;
+  background-color: #303030 !important;
+  border-color: #505050 !important;
+}
+
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .tool-tabs,
+  .finance-chart-periods,
+  .segments,
+  .timeframes,
+  .market-filters,
+  .billing-toggle
+) > button :is(svg, span, strong, small) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Alerts page: use a dark section header instead of the legacy grey/light bar. */
+html[data-theme="dark"] body .workspace.workspace-full .tool-panel > .panel-heading {
+  color: #ffffff !important;
+  background: #0a0a0a !important;
+  background-color: #0a0a0a !important;
+  background-image: none !important;
+  border: 1px solid #292929 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .tool-panel > .panel-heading :is(h1, h2, h3, h4, p, span, strong) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Recent Chats count pill: no white-on-white badge in the shared sidebar. */
+html[data-theme="dark"] body .workspace.workspace-full .workspace-sidebar .sidebar-history-count {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: #222222 !important;
+  background-color: #222222 !important;
+  border: 1px solid #3a3a3a !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .workspace-sidebar .sidebar-history-heading {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  background: #0a0a0a !important;
+  background-color: #0a0a0a !important;
+  border-color: #292929 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .workspace-sidebar .sidebar-history-heading > svg {
+  color: #bdbdbd !important;
+  stroke: #bdbdbd !important;
+}
+
+/* Avoid browser/default light control paint inside dark dashboard modules. */
+html[data-theme="dark"] body .workspace.workspace-full :is(
+  .analysis-tools,
+  .tool-panel,
+  .news-layout,
+  .finance-overview
+) :is(button[aria-pressed="true"], button[aria-selected="true"]) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] body .workspace.workspace-full :is(
+    .tool-tabs,
+    .finance-chart-periods,
+    .segments,
+    .timeframes,
+    .market-filters,
+    .billing-toggle
+  ) > button {
+    transition: none !important;
+  }
+}

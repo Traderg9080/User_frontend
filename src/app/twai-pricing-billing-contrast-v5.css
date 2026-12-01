@@ -1,0 +1,114 @@
+/*
+ * Trader Bridge — pricing billing toggle contrast fix V5
+ * Dark mode only. The active billing option is a high-contrast white pill;
+ * the inactive option remains a dark pill with readable white text.
+ */
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  padding: 5px !important;
+  border: 1px solid #343434 !important;
+  border-radius: 999px !important;
+  background: #080808 !important;
+  background-image: none !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  gap: 7px !important;
+  min-width: 92px !important;
+  min-height: 38px !important;
+  padding: 9px 16px !important;
+  border: 1px solid #383838 !important;
+  border-radius: 999px !important;
+  background: #151515 !important;
+  background-color: #151515 !important;
+  background-image: none !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  letter-spacing: .005em !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease !important;
+}
+
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button:not(.active):not([aria-pressed="true"]):hover {
+  background: #222222 !important;
+  background-color: #222222 !important;
+  border-color: #555555 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button:is(.active, [aria-pressed="true"]) {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  color: #090909 !important;
+  -webkit-text-fill-color: #090909 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, .12) !important;
+}
+
+/* The "2 months free" badge must remain readable in both toggle states. */
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 18px !important;
+  padding: 3px 7px !important;
+  border: 1px solid #505050 !important;
+  border-radius: 999px !important;
+  background: #292929 !important;
+  background-color: #292929 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: .01em !important;
+  white-space: nowrap !important;
+}
+
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button:is(.active, [aria-pressed="true"]) > span {
+  border-color: #d0d0d0 !important;
+  background: #e8e8e8 !important;
+  background-color: #e8e8e8 !important;
+  color: #101010 !important;
+  -webkit-text-fill-color: #101010 !important;
+}
+
+html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button:focus-visible {
+  outline: 2px solid #bdbdbd !important;
+  outline-offset: 3px !important;
+}
+
+@media (max-width: 420px) {
+  html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button {
+    min-width: 84px !important;
+    min-height: 36px !important;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+  }
+
+  html[data-theme="dark"] body .pricing-route .billing-wrap .billing-toggle > button > span {
+    padding: 3px 5px !important;
+    font-size: 8px !important;
+  }
+}

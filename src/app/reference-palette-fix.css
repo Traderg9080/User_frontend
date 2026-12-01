@@ -1,0 +1,295 @@
+/*
+ * Trader Bridge — screenshot palette correction (19 Nov 2026)
+ * COLOR-ONLY layer. Do not add dimensions, positioning, spacing, or layout here.
+ * The existing Finance Overview markup and responsive alignment are unchanged.
+ * Screenshot reference: Perplexity Finance dark UI supplied by the client.
+ */
+html[data-theme="dark"] .workspace.workspace-full {
+  /* Screenshot main surface #15171b, card/sidebar #1b1d21 */
+  --finance-canvas: #15171b;
+  --finance-card: #1b1d21;
+  --finance-card-raised: #222429;
+  --finance-text: #eef0f4;
+  --finance-subtle: #b0b4bf;
+  --finance-muted: #888e9b;
+  --finance-border: #303238;
+  --finance-accent: #cbd3e3;
+  --finance-accent-soft: rgba(199, 207, 222, .095);
+  --finance-input: #202227;
+  --finance-up: #49bb6c;
+  --finance-down: #ee6a79;
+  --premium-base: #15171b;
+  --premium-panel: #1b1d21;
+  --premium-panel-strong: #222429;
+  --premium-sidebar: #1b1d21;
+  --premium-topbar: #15171b;
+  --premium-border: #303238;
+  --premium-border-strong: #41444e;
+  --premium-ink: #eef0f4;
+  --premium-muted: #b0b4bf;
+  --premium-faint: #888e9b;
+  --premium-accent: #cbd3e3;
+  --premium-accent-solid: #d9dee8;
+  --premium-active-bg: rgba(208, 216, 228, .09);
+  --premium-input: #202227;
+  --premium-shadow: 0 18px 56px rgba(0, 0, 0, .23);
+  --twai-ui-bg: #15171b;
+  --twai-ui-surface: #1b1d21;
+  --twai-ui-surface-soft: #202227;
+  --twai-ui-surface-hover: #272930;
+  --twai-ui-ink: #eef0f4;
+  --twai-ui-muted: #b0b4bf;
+  --twai-ui-faint: #888e9b;
+  --twai-ui-border: #303238;
+  --twai-ui-border-strong: #41444e;
+  --twai-ui-primary: #d6dbe5;
+  --twai-ui-primary-hover: #ffffff;
+  --twai-ui-accent: #cbd3e3;
+  --twai-ui-focus: rgba(211, 219, 235, .22);
+  --twai-ui-shadow: 0 8px 24px rgba(0,0,0,.16);
+  --twai-ui-shadow-hover: 0 12px 30px rgba(0,0,0,.24);
+  color-scheme: dark;
+}
+
+/* Consistent neutral light theme prevents inverted labels and mixed surfaces
+   if the user switches themes; the reference-inspired palette is default dark. */
+html[data-theme="light"] .workspace.workspace-full {
+  --finance-canvas: #f5f6f8;
+  --finance-card: #ffffff;
+  --finance-card-raised: #f1f3f6;
+  --finance-text: #20242b;
+  --finance-subtle: #555d69;
+  --finance-muted: #6d7683;
+  --finance-border: #dce0e6;
+  --finance-accent: #384d6c;
+  --finance-accent-soft: rgba(56, 77, 108, .08);
+  --finance-input: #f6f7f9;
+  --finance-up: #168644;
+  --finance-down: #c6384d;
+  --premium-base: #f5f6f8;
+  --premium-panel: #ffffff;
+  --premium-panel-strong: #f1f3f6;
+  --premium-sidebar: #f7f8fa;
+  --premium-topbar: #ffffff;
+  --premium-border: #dce0e6;
+  --premium-border-strong: #bcc4cf;
+  --premium-ink: #20242b;
+  --premium-muted: #555d69;
+  --premium-faint: #6d7683;
+  --premium-accent: #384d6c;
+  --premium-accent-solid: #384d6c;
+  --premium-active-bg: rgba(56, 77, 108, .08);
+  --premium-input: #f6f7f9;
+  --premium-shadow: 0 18px 56px rgba(20,29,44,.07);
+  --twai-ui-bg: #f5f6f8;
+  --twai-ui-surface: #ffffff;
+  --twai-ui-surface-soft: #f1f3f6;
+  --twai-ui-surface-hover: #e9edf2;
+  --twai-ui-ink: #20242b;
+  --twai-ui-muted: #555d69;
+  --twai-ui-faint: #6d7683;
+  --twai-ui-border: #dce0e6;
+  --twai-ui-border-strong: #bcc4cf;
+  --twai-ui-primary: #384d6c;
+  --twai-ui-primary-hover: #253954;
+  --twai-ui-accent: #384d6c;
+  --twai-ui-focus: rgba(56, 77, 108, .2);
+  --twai-ui-shadow: 0 8px 24px rgba(20,29,44,.05);
+  --twai-ui-shadow-hover: 0 12px 30px rgba(20,29,44,.09);
+  color-scheme: light;
+}
+
+/* FIX: retain neutral canvas/sidebar/header across all dashboard pages. */
+html body .workspace.workspace-full,
+html body .workspace.workspace-full .twai-ambient { background: var(--finance-canvas) !important; color: var(--finance-text) !important; }
+html body .workspace.workspace-full > aside.workspace-sidebar:not(.is-collapsed),
+html body .workspace.workspace-full > aside.workspace-sidebar.is-collapsed:not(.mobile-open) {
+  background: var(--premium-sidebar) !important;
+  border-color: var(--premium-border) !important;
+}
+html body .workspace.workspace-full > .workspace-body > .workspace-topbar.dashboard-slide-topbar,
+html body .workspace.workspace-full.is-ai-assistant > .workspace-body > .workspace-topbar.dashboard-slide-topbar {
+  background: var(--premium-topbar) !important;
+  border-color: var(--premium-border) !important;
+  color: var(--premium-ink) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .brand .brand-icon {
+  background: var(--finance-card-raised) !important;
+  color: var(--finance-text) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .brand-ai,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut svg,
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item > button.active svg {
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-new-chat:hover,
+html body .workspace.workspace-full .topbar-new-research:hover {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item > button.active {
+  box-shadow: inset 3px 0 0 var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .workspace-sidebar .sidebar-nav-item .tiny-ai {
+  background: var(--finance-accent-soft) !important;
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .topbar-popover,
+html body .workspace.workspace-full .workspace-main :is(.panel, .intelligence-glass, .summary-card, .ai-tool-card) {
+  background: var(--finance-card) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+
+/* FIX: financial cards use identical color tokens regardless of older CSS. */
+html body .workspace.workspace-full .finance-overview { color: var(--finance-text) !important; }
+html body .workspace.workspace-full .finance-overview :is(h1, h2, h3, h4, strong) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-heading-copy > p, .finance-ask-copy > div > p, .finance-side-helper, .finance-insight-panel > p, .finance-sentiment-panel > p) {
+  color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-kicker, .finance-eyebrow, .finance-demo-caption, .finance-section-meta, .finance-chart-axis, .finance-footer-info) {
+  color: var(--finance-muted) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-heading-muted {
+  color: var(--finance-subtle) !important;
+  -webkit-text-fill-color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-panel,
+html body .workspace.workspace-full .finance-overview .finance-index-card,
+html body .workspace.workspace-full .finance-overview .finance-ask-panel {
+  color: var(--finance-text) !important;
+  background: var(--finance-card) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-index-card:is(:hover, .is-selected) {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--premium-border-strong) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-index-bottom > div:first-child span,
+html body .workspace.workspace-full .finance-overview .finance-demo-pill,
+html body .workspace.workspace-full .finance-overview .finance-prompt-row span,
+html body .workspace.workspace-full .finance-overview .finance-table-head,
+html body .workspace.workspace-full .finance-overview .finance-chart-footer > span,
+html body .workspace.workspace-full .finance-overview .finance-watchlist-name small,
+html body .workspace.workspace-full .finance-overview .finance-table-asset small {
+  color: var(--finance-muted) !important;
+  -webkit-text-fill-color: var(--finance-muted) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-ask-form, .finance-find-asset) {
+  background: var(--finance-input) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(input, input:focus, input:active) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview input::placeholder {
+  color: var(--finance-muted) !important;
+  -webkit-text-fill-color: var(--finance-muted) !important;
+  opacity: 1 !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-nav-tabs button, .finance-chart-periods button) {
+  color: var(--finance-subtle) !important;
+  -webkit-text-fill-color: var(--finance-subtle) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-nav-tabs button.is-active, .finance-chart-periods button.is-active) {
+  color: var(--finance-text) !important;
+  -webkit-text-fill-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-nav-tabs button.is-active {
+  border-bottom-color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-text-link, .finance-icon-link, .finance-side-action, .finance-chart-footer > button, .finance-show-more) {
+  color: var(--finance-accent) !important;
+  -webkit-text-fill-color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-prompt-row button, .finance-insight-suggestions button, .finance-sentiment-visual) {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-text) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-watchlist-row, .finance-table-row, .finance-market-nav, .finance-chart-footer, .finance-side-action) {
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview :is(.finance-watchlist-row, .finance-table-row):hover,
+html body .workspace.workspace-full .finance-overview .finance-table-row.is-selected {
+  background: var(--finance-accent-soft) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-change.is-up {
+  color: var(--finance-up) !important;
+  -webkit-text-fill-color: var(--finance-up) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-change.is-down {
+  color: var(--finance-down) !important;
+  -webkit-text-fill-color: var(--finance-down) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-sparkline path[stroke="#42ad98"] { stroke: var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline path[stroke="#d47c80"] { stroke: var(--finance-down) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline :is(path, circle)[fill="#42ad98"] { fill: var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sparkline :is(path, circle)[fill="#d47c80"] { fill: var(--finance-down) !important; }
+html body .workspace.workspace-full .finance-overview .finance-asset-glyph {
+  background: var(--finance-card-raised) !important;
+  border-color: var(--finance-border) !important;
+  color: var(--finance-accent) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-glyph-crypto { color: #e6bb78 !important; }
+html body .workspace.workspace-full .finance-overview .finance-glyph-stocks { color: #98b8e9 !important; }
+html body .workspace.workspace-full .finance-overview .finance-glyph-forex { color: #c8b6ed !important; }
+html body .workspace.workspace-full .finance-overview .finance-save-asset:is(:hover,.is-saved),
+html body .workspace.workspace-full .finance-overview .finance-table-save button:has(svg[fill="currentColor"]) { color:#e8bc71 !important; }
+html body .workspace.workspace-full .finance-overview .finance-insight-primary {
+  color: var(--finance-text) !important;
+  background: var(--finance-accent-soft) !important;
+  border-color: var(--finance-border) !important;
+}
+html body .workspace.workspace-full .finance-overview .finance-sentiment-bars i { background:var(--finance-up) !important; }
+html body .workspace.workspace-full .finance-overview .finance-sentiment-bars i:nth-child(4n) { background:var(--finance-down) !important; }
+
+/* FIX: button label contrast and old blue hero leaks on secondary tools. */
+html body .workspace.workspace-full .finance-ask-form button[type="submit"] {
+  background:var(--finance-accent) !important;
+  color:var(--finance-canvas) !important;
+  -webkit-text-fill-color:var(--finance-canvas) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full.is-ai-assistant .assistant-send-button {
+  background: #d5dbe6 !important;
+  color: #16191e !important;
+  -webkit-text-fill-color: #16191e !important;
+  border-color: #d5dbe6 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero {
+  background: linear-gradient(112deg,#22252d,#1c1e23) !important;
+  border-color: var(--finance-border) !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-primary {
+  background:#d5dbe6 !important;
+  color:#17191d !important;
+  -webkit-text-fill-color:#17191d !important;
+  border-color:#d5dbe6 !important;
+}
+html[data-theme="dark"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-eyebrow { color:#cbd3e3 !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero {
+  background: linear-gradient(112deg, #d9e0e9, #eef1f5) !important;
+  border-color: var(--finance-border) !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero :is(h1,h2) { color:var(--finance-text) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero p { color:var(--finance-subtle) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-eyebrow { color:var(--finance-accent) !important; }
+html[data-theme="light"] body .workspace.workspace-full .dashboard-hero .dashboard-hero-primary {
+  background:#384d6c !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  border-color:#384d6c !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-ask-form button[type="submit"] {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+}
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-crypto { color:#9b651d !important; }
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-stocks { color:#30578e !important; }
+html[data-theme="light"] body .workspace.workspace-full .finance-overview .finance-glyph-forex { color:#6d51a3 !important; }
