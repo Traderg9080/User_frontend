@@ -35,7 +35,7 @@ export function UserProfileModal({ open, profile, onClose, onUpdated, required =
     setWhatsappNumber(profile.whatsappNumber ?? "");
     setCareer(profile.career ?? "");
     setCountry(profile.country ?? "");
-  }, [profile, open]);
+  }, [profile?.id, open]);
 
   const profileComplete = Boolean(name.trim() && phone.trim() && whatsappNumber.trim() && career.trim() && country.trim());
   const closeProfile = () => {
@@ -177,5 +177,7 @@ export function UserProfileModal({ open, profile, onClose, onUpdated, required =
     </div>
   );
 }
+
+
 
 
