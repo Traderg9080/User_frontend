@@ -327,3 +327,11 @@
 .creditDisabledNotice { border: 1px solid rgba(255,255,255,.1); border-radius: 13px; padding: 16px; color: #aab1bd; background: rgba(255,255,255,.025); font-size: 11px; line-height: 1.6; }
 .creditRequestHistory { display: flex; flex-direction: column; gap: 12px; margin-top: 9px; }
 @media (max-width: 820px) { .creditPurchaseGrid { grid-template-columns: 1fr; } .creditWalletSummary { min-height: 190px; } }
+
+/* V38: wallet credit balance displayed on Plans & Billing */
+.currentPlan{flex-wrap:wrap}
+.walletCreditsPill{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid rgba(167,243,208,.24);border-radius:13px;background:linear-gradient(120deg,rgba(16,185,129,.12),rgba(255,255,255,.035));color:#a7f3d0;min-width:150px}
+.walletCreditsPill>span{display:flex;flex-direction:column;gap:2px}
+.walletCreditsPill small{font-size:9px;letter-spacing:.09em;font-weight:750;color:#9ca3af}
+.walletCreditsPill strong{font-size:18px;line-height:1.1;color:#f9fafb;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.walletCreditsPill{width:100%;order:3}.currentRight{margin-left:0}}

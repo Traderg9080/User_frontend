@@ -69,7 +69,7 @@ function walletPurchaseQuote(plan: Plan, data: CenterData) {
   return Math.max(1, Math.ceil((amount / data.wallet.currencyPerCredit) - 1e-9));
 }
 
-export function SubscriptionCenter({ moduleAccess }: { moduleAccess: SubscriptionAccess | null }) {
+export function SubscriptionCenter({ moduleAccess, walletCredits = 0 }: { moduleAccess: SubscriptionAccess | null; walletCredits?: number }) {
   const [data, setData] = useState<CenterData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -290,7 +290,7 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
             ? `Active${activeExpiry ? ` · expires ${new Date(activeExpiry).toLocaleDateString()}` : ""}`
             : "Free access · choose a package to unlock more workspace tools"}</small>
         </div>
-        <div className={styles.currentRight}><ShieldCheck size={15} /> Access is confirmed by your account</div>
+        <div className={styles.walletCreditsPill} aria-live="polite"><Wallet size={17} /><span><small>WALLET CREDITS</small><strong>{Number.isFinite(walletCredits) ? walletCredits.toLocaleString() : "â€”"}</strong></span></div><div className={styles.currentRight}><ShieldCheck size={15} /> Access is confirmed by your account</div>
       </section>
 
       {submitMessage && <div className={styles.successNotice} role="status"><Check size={17} /> {submitMessage}</div>}

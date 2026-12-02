@@ -158,8 +158,8 @@ export function PairLegs({ instrumentId, market, legs, loading, convert, selecte
   </>;
 }
 
-export function Shell({ title, accent, subtitle, live, onRefresh, refreshing, actions, children }: { title: string; accent: string; subtitle: string; live?: Date | null; onRefresh?: () => void; refreshing?: boolean; actions?: ReactNode; children?: ReactNode }) {
-  return <div className="intel-live news-live cal-live" aria-label={`${title} ${accent}`}>
+export function Shell({ title, accent, subtitle, live, onRefresh, refreshing, actions, className, children }: { title: string; accent: string; subtitle: string; live?: Date | null; onRefresh?: () => void; refreshing?: boolean; actions?: ReactNode; className?: string; children?: ReactNode }) {
+  return <div className={["intel-live", "news-live", "cal-live", className].filter(Boolean).join(" ")} aria-label={`${title} ${accent}`}>
     <div className="news-head">
       <div>
         <div className="finance-eyebrow"><span className="finance-eyebrow-mark"/>TRADER WORLD / MARKET INTELLIGENCE</div>

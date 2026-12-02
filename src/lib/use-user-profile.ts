@@ -35,7 +35,7 @@ export function useUserProfile() {
     const onVisible = () => { if (document.visibilityState === "visible") load(); };
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === "visible") load();
-    }, 60_000);
+    }, 15_000);
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisible);
 

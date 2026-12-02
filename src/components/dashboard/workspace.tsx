@@ -290,7 +290,7 @@ export function Workspace({
   const [category, setCategory] = useState("All markets");
   const [query, setQuery] = useState("");
   const { data, update, storageError } = useWorkspace();
-  const { profile, setProfile } = useUserProfile();
+  const { profile, setProfile, refreshProfile } = useUserProfile();
   const [userProfileOpen, setUserProfileOpen] = useState(false);
   const [passportEditOpen, setPassportEditOpen] = useState(false);
   const [passwordEditOpen, setPasswordEditOpen] = useState(false);
@@ -1308,7 +1308,7 @@ export function Workspace({
                 <div className={`topbar-popover-anchor ${profileMenuOpen ? "popover-is-open" : ""}`}>
                   <button
                     className={`topbar-profile-action ${profileMenuOpen ? "is-active" : ""}`}
-                    onClick={() => { setProfileMenuOpen((v) => !v); setNotificationsOpen(false); }}
+                    onClick={() => { const opening = !profileMenuOpen; setProfileMenuOpen(opening); setNotificationsOpen(false); if (opening) void refreshProfile().catch(() => undefined); }}
                     aria-expanded={profileMenuOpen}
                     aria-label="Open user profile"
                     title="Your profile"
@@ -1326,10 +1326,10 @@ export function Workspace({
                       <div className="profile-detail-list">
                         <div><span>Account status</span><strong>{profile?.status ?? "Loading"}</strong></div>
                         <div><span>Current plan</span><strong>{getDisplayPlanLabel(profile?.planLabel)}</strong></div>
-                        <div><span>Credits</span><strong>{profile?.credits ?? 0}</strong></div>
+                        <div><span>Wallet credits</span><strong>{(profile?.credits ?? 0).toLocaleString()}</strong></div>
                       </div>
                       <button className="topbar-plan-link" onClick={() => { setPlanModalOpen(true); setProfileMenuOpen(false); }}><CreditCard size={15}/> View plans and upgrades <ArrowUpRight size={13}/></button>
-                      <button className="profile-menu-link" onClick={() => { setUserProfileOpen(true); setProfileMenuOpen(false); }}><UserRound size={16}/> Open profile <ArrowUpRight size={14}/></button>
+                      <button className="profile-menu-link" onClick={() => { void refreshProfile().catch(() => undefined); setUserProfileOpen(true); setProfileMenuOpen(false); }}><UserRound size={16}/> Open profile <ArrowUpRight size={14}/></button>
                       <button className="profile-menu-link" onClick={() => { setActiveTab("Subscriptions"); setMenuCategory("account"); setProfileMenuOpen(false); }}><CreditCard size={16}/> Plans &amp; billing <ArrowUpRight size={14}/></button>
                       <button className="profile-menu-link" onClick={() => { setActiveTab("Help"); setProfileMenuOpen(false); }}><ShieldCheck size={16}/> Account &amp; settings <ArrowUpRight size={14}/></button>
                       <button className="profile-menu-link signout-link" onClick={async () => { try { const { logoutUser } = await import("@/services/auth"); await logoutUser(); } finally { window.location.assign("/login"); } }}><LogOut size={16}/> Sign out</button>
@@ -1581,7 +1581,7 @@ export function Workspace({
             </section>
           )}
           {activeTab === "Subscriptions" && (
-            <SubscriptionCenter moduleAccess={moduleAccess} />
+            <SubscriptionCenter moduleAccess={moduleAccess} walletCredits={profile?.credits ?? 0} />
           )}
           {activeTab === "Help" && <SupportCenter />}
           {!builtTabs.includes(activeTab) && (

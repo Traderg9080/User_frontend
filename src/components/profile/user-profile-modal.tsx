@@ -149,7 +149,7 @@ export function UserProfileModal({ open, profile, onClose, onUpdated }: Props) {
           </div>
           <div className="user-profile-meta">
             <span>Plan <strong>{profile?.planLabel || "Starter"}</strong></span>
-            <span>Credits <strong>{profile?.credits ?? 0}</strong></span>
+            <span>Wallet credits <strong>{(profile?.credits ?? 0).toLocaleString()}</strong></span>
             <span>AI requests <strong>{profile?.aiRequests ?? 0}</strong></span>
             <span>Account <strong>{profile?.status || "—"}</strong></span>
           </div>
