@@ -152,7 +152,7 @@ export function UserProfileModal({ open, profile, onClose, onUpdated, required =
         )}
         <form className="user-profile-form" onSubmit={submit}>
           {required && <p className="user-profile-required-note">Complete these profile details to continue to your workspace.</p>}
-          <label>Full name<input required minLength={2} value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={80} required /></label>
+          <label>Full name<input required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label>Email address<input value={profile?.email ?? ""} readOnly /></label>
           <div className="user-profile-form-grid">
             <label>Phone number<input required={required} value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="+91..." /></label>
@@ -177,4 +177,5 @@ export function UserProfileModal({ open, profile, onClose, onUpdated, required =
     </div>
   );
 }
+
 
