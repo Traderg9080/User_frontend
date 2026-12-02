@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect, useRef, useCallback, useMemo, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import {
@@ -292,6 +292,17 @@ export function Workspace({
   const { data, update, storageError } = useWorkspace();
   const { profile, setProfile, refreshProfile } = useUserProfile();
   const [userProfileOpen, setUserProfileOpen] = useState(false);
+  useEffect(() => {
+    if (!profile) return;
+    const complete = Boolean(
+      profile.name?.trim() &&
+      profile.phone?.trim() &&
+      profile.whatsappNumber?.trim() &&
+      profile.career?.trim() &&
+      profile.country?.trim()
+    );
+    if (!complete) setUserProfileOpen(true);
+  }, [profile]);
   const [passportEditOpen, setPassportEditOpen] = useState(false);
   const [passwordEditOpen, setPasswordEditOpen] = useState(false);
   const [passportName, setPassportName] = useState("Trader");
@@ -559,7 +570,7 @@ export function Workspace({
     const nextMessages: Message[] = [...messages, { role: "user", text: parsed.data }];
     const predictionMode = /prediction/i.test(assistantTopic) || /\b(predict|prediction|forecast|price target|where (?:will|could) .* (?:go|trade))\b/i.test(parsed.data);
     const predictionInstructions = predictionMode ? [
-      "AI PRICE PREDICTION MODE â€” provide a conditional, evidence-based forecast, not a guarantee or trading signal.",
+      "AI PRICE PREDICTION MODE Ã¢â‚¬â€ provide a conditional, evidence-based forecast, not a guarantee or trading signal.",
       `Forecast horizon: use the selected trading style timeframe${assistantTimeframe ? ` (${assistantTimeframe})` : " if set"}; otherwise clearly state and justify a short-term horizon rather than silently assuming one.`,
       "Structure the answer as: (1) current observed price and data timestamp, (2) directional bias: bullish, bearish or neutral, (3) base/upside/downside scenarios, (4) expected range or levels only when they can be derived from supplied data with assumptions stated, (5) confidence: low/moderate/high with reasons, (6) catalysts and confirmation triggers, (7) invalidation conditions and key risks.",
       "Use the selected pair's supplied chart observations and live quote when available. Clearly separate observed facts from forecast assumptions. Do not invent prices, probabilities, OHLC candles, trading volume, RSI, moving averages, news or indicator readings. If data is missing or insufficient, say so and give a qualitative scenario or ask for the required instrument/data. Never present a forecast as certain or as personalized financial advice.",
@@ -892,7 +903,7 @@ export function Workspace({
       const rate = (value: number) => Number(value.toPrecision(9)).toString();
       const source = response.data?.source || "Historical market-data provider";
       return [
-        "ACTUAL SELECTED PAIR CHART DATA — use this supplied series when the user asks to analyze the visible chart:",
+        "ACTUAL SELECTED PAIR CHART DATA â€” use this supplied series when the user asks to analyze the visible chart:",
         `Pair: ${pairLabel} (${base} quoted in ${quote}); chart range: ${range}; y-axis unit: ${quote} per ${base}.`,
         `Data source: ${source}; valid close-price points returned: ${points.length}; sampled observations supplied: ${sampled.length}.`,
 
@@ -926,10 +937,10 @@ export function Workspace({
   ];
 
   const assistantStyleChoices = [
-    { label: "Scalping", detail: "1m–5m", timeframe: "5m" },
-    { label: "Intraday", detail: "15m–1H", timeframe: "1H" },
-    { label: "Swing", detail: "4H–1D", timeframe: "1D" },
-    { label: "Position", detail: "1W–1M", timeframe: "1W" },
+    { label: "Scalping", detail: "1mâ€“5m", timeframe: "5m" },
+    { label: "Intraday", detail: "15mâ€“1H", timeframe: "1H" },
+    { label: "Swing", detail: "4Hâ€“1D", timeframe: "1D" },
+    { label: "Position", detail: "1Wâ€“1M", timeframe: "1W" },
   ];
 
   function chooseAssistantMarket(value: string) {
@@ -987,7 +998,7 @@ export function Workspace({
     <div className="assistant-guided-flow">
       <div className="assistant-guided-intro">
         <span className="assistant-guided-kicker">TRADER WORLD AI</span>
-        <p>Hi! I’ll help you set up your market view. Let’s start with one quick question.</p>
+        <p>Hi! Iâ€™ll help you set up your market view. Letâ€™s start with one quick question.</p>
       </div>
 
       {assistantFlowStep > 0 && (
@@ -995,7 +1006,7 @@ export function Workspace({
           <div><small>Market</small><strong>{assistantMarketType}</strong></div>
           {assistantFlowStep > 1 && <div><small>Instrument</small><strong>{assistantInstrument}</strong></div>}
           {assistantFlowStep > 2 && <div><small>Focus</small><strong>{assistantTopic}</strong></div>}
-          {assistantFlowStep > 3 && <div><small>Style</small><strong>{assistantStyle} · {assistantTimeframe}</strong></div>}
+          {assistantFlowStep > 3 && <div><small>Style</small><strong>{assistantStyle} Â· {assistantTimeframe}</strong></div>}
           {assistantFlowStep > 4 && <div><small>Experience</small><strong>{assistantExperience}</strong></div>}
         </div>
       )}
@@ -1004,13 +1015,13 @@ export function Workspace({
         <span className="assistant-guided-bot-name">Trader World AI</span>
         <p>{assistantFlowQuestion}</p>
         {assistantFlowStep === 1 && <small>Choose a pair below. For example, Forex includes EUR/USD and GBP/JPY.</small>}
-        {assistantFlowStep === 3 && <small>I’ll use the matching chart timeframe with your selected trading style.</small>}
+        {assistantFlowStep === 3 && <small>Iâ€™ll use the matching chart timeframe with your selected trading style.</small>}
       </div>
 
       {assistantFlowStep === 0 && (
         <div className="assistant-guided-choice-grid market-types">
           {["Forex", "Crypto", "Stocks", "Commodities", "Indices"].map((option) => (
-            <button type="button" key={option} onClick={() => chooseAssistantMarket(option)}>{option}<span>›</span></button>
+            <button type="button" key={option} onClick={() => chooseAssistantMarket(option)}>{option}<span>â€º</span></button>
           ))}
         </div>
       )}
@@ -1018,16 +1029,16 @@ export function Workspace({
       {assistantFlowStep === 1 && (
         <div className="assistant-guided-choice-grid instruments">
           {(assistantInstrumentChoices[assistantMarketType] ?? []).map((option) => (
-            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>›</span></button>
+            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>â€º</span></button>
           ))}
-          <button type="button" onClick={() => chooseAssistantFlowOption("Other / I’ll specify in chat")}>Other / I’ll specify<span>›</span></button>
+          <button type="button" onClick={() => chooseAssistantFlowOption("Other / Iâ€™ll specify in chat")}>Other / Iâ€™ll specify<span>â€º</span></button>
         </div>
       )}
 
       {assistantFlowStep === 2 && (
         <div className="assistant-guided-choice-grid goals">
           {assistantGoalChoices.map((option) => (
-            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>›</span></button>
+            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>â€º</span></button>
           ))}
         </div>
       )}
@@ -1036,7 +1047,7 @@ export function Workspace({
         <div className="assistant-guided-choice-grid styles">
           {assistantStyleChoices.map((option) => (
             <button type="button" key={option.label} onClick={() => chooseAssistantFlowOption(option.label)}>
-              <strong>{option.label}</strong><small>{option.detail}</small><span>›</span>
+              <strong>{option.label}</strong><small>{option.detail}</small><span>â€º</span>
             </button>
           ))}
         </div>
@@ -1045,15 +1056,15 @@ export function Workspace({
       {assistantFlowStep === 4 && (
         <div className="assistant-guided-choice-grid experience">
           {["Beginner", "Intermediate", "Advanced"].map((option) => (
-            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>›</span></button>
+            <button type="button" key={option} onClick={() => chooseAssistantFlowOption(option)}>{option}<span>â€º</span></button>
           ))}
         </div>
       )}
 
       {assistantReady && (
         <div className="assistant-guided-ready">
-          <div className="assistant-guided-ready-title">You’re all set</div>
-          <p>{assistantMarketType} · {assistantInstrument} · {assistantTopic} · {assistantStyle} ({assistantTimeframe}) · {assistantExperience}</p>
+          <div className="assistant-guided-ready-title">Youâ€™re all set</div>
+          <p>{assistantMarketType} Â· {assistantInstrument} Â· {assistantTopic} Â· {assistantStyle} ({assistantTimeframe}) Â· {assistantExperience}</p>
           <button type="button" onClick={() => setAssistantFlowStep(0)}>Change my setup</button>
         </div>
       )}
@@ -1087,7 +1098,7 @@ export function Workspace({
               <span className="ai-welcome-eyebrow"><span className="ai-welcome-status" /> YOUR AI TRADING RESEARCH DESK <span className="ai-welcome-eyebrow-divider">/</span> TRADER WORLD AI</span>
               <span className="ai-chat-welcome-icon"><Sparkles size={28} strokeWidth={1.5}/></span>
               <h2>Clarity for every <em>market decision.</em></h2>
-              <p>Ask questions, explore charts, compare trading providers and plan your risk — all in one intelligent workspace.</p>
+              <p>Ask questions, explore charts, compare trading providers and plan your risk â€” all in one intelligent workspace.</p>
               <div className="assistant-starters" aria-label="Suggested ways to begin">
                 {[
                   { label: "Analyze a chart", prompt: "Help me analyze the market structure of my chart", icon: ChartNoAxesCombined },
@@ -1128,7 +1139,7 @@ export function Workspace({
         <div className="mx-4 mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span><strong>Free plan:</strong> {FREE_DAILY_AI_ANALYSES} AI analyses per day.</span>
-            <span className="text-xs">{aiUsage?.limit === FREE_DAILY_AI_ANALYSES ? `${aiUsage.used}/${FREE_DAILY_AI_ANALYSES} used · ${aiUsage.remaining ?? Math.max(0, FREE_DAILY_AI_ANALYSES - aiUsage.used)} left` : "2 analyses per UTC day · Upgrade to Plus for full access"}</span>
+            <span className="text-xs">{aiUsage?.limit === FREE_DAILY_AI_ANALYSES ? `${aiUsage.used}/${FREE_DAILY_AI_ANALYSES} used Â· ${aiUsage.remaining ?? Math.max(0, FREE_DAILY_AI_ANALYSES - aiUsage.used)} left` : "2 analyses per UTC day Â· Upgrade to Plus for full access"}</span>
           </div>
           <a href="/pricing" className="mt-1 inline-flex text-xs font-semibold underline underline-offset-2">View Plus plans</a>
         </div>
@@ -1175,7 +1186,7 @@ export function Workspace({
             onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={3900} rows={2} required/>
           <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3} aria-label="Send message"><Send size={17}/></button>
         </div>
-        <div className="assistant-composer-footer"><span>Enter to send · Shift+Enter for a new line</span><span>{aiMeta || "Admin-configured AI · live prices, news and calendar"}</span></div>
+        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{aiMeta || "Admin-configured AI Â· live prices, news and calendar"}</span></div>
       </form>
       {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}{chatTokenTopupRequired && chatCanBuyWalletCredits && <> <a href="/dashboard/credits-usage#wallet-credit-topup" className="font-semibold underline underline-offset-2">Buy wallet credits</a></>}</p>}
       <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
@@ -1277,12 +1288,12 @@ export function Workspace({
                       <div className="popover-heading">
                         <div><strong>Notifications</strong><small>{unreadNotificationCount ? `${unreadNotificationCount} unread update${unreadNotificationCount === 1 ? "" : "s"}` : "Your workspace updates"}</small></div>
                         <button className="popover-text-action" type="button" onClick={() => void handleMarkAllNotificationsRead()} disabled={markingAllNotificationsRead || unreadNotificationCount === 0}>
-                          {markingAllNotificationsRead ? "Saving…" : "Mark all read"}
+                          {markingAllNotificationsRead ? "Savingâ€¦" : "Mark all read"}
                         </button>
                       </div>
                       <div className="notification-list" aria-live="polite">
-                        {notificationsLoading && notifications.length === 0 && <div className="notification-state">Loading your notifications…</div>}
-                        {!notificationsLoading && notifications.length === 0 && !notificationsError && <div className="notification-state"><strong>You’re all caught up</strong><span>Account, subscription and workspace updates will appear here.</span></div>}
+                        {notificationsLoading && notifications.length === 0 && <div className="notification-state">Loading your notificationsâ€¦</div>}
+                        {!notificationsLoading && notifications.length === 0 && !notificationsError && <div className="notification-state"><strong>Youâ€™re all caught up</strong><span>Account, subscription and workspace updates will appear here.</span></div>}
                         {notifications.map((item) => (
                           <button
                             type="button"
@@ -1294,7 +1305,7 @@ export function Workspace({
                             <span className="notification-entry-copy">
                               <strong>{item.title}</strong>
                               <span className="notification-entry-message">{item.message}</span>
-                              <small>{item.senderLabel || "Trader Bridge"} · {formatNotificationTime(item.createdAt)}</small>
+                              <small>{item.senderLabel || "Trader Bridge"} Â· {formatNotificationTime(item.createdAt)}</small>
                             </span>
                             {!item.readAt && <span className="notification-unread-indicator" aria-label="Unread" />}
                           </button>
@@ -1462,7 +1473,7 @@ export function Workspace({
                 Targets are saved to your account and checked against live prices (shown in {displayCurrency}) while this page is open.
               </p>
               {alertsError && <p className="form-error" role="alert">{alertsError}</p>}
-              {!alertsLoaded && <p className="muted">Loading saved price alerts…</p>}
+              {!alertsLoaded && <p className="muted">Loading saved price alertsâ€¦</p>}
               <div className="saved-analysis-list-heading">
                 <h4>Your saved alerts</h4>
                 <label className="saved-analysis-search"><Search size={15} /><input aria-label="Search alerts" value={alertSearch} onChange={(event) => setAlertSearch(event.target.value)} placeholder="Search alerts" /></label>
@@ -1484,8 +1495,8 @@ export function Workspace({
                       </strong>
                       <small>
                         {now?.value != null ? `Live now ${formatNumber(now.value)} ${now.unit}` : "No live price for this symbol"}
-                        {a.direction ? ` · alert when ${a.direction === "above" ? "price rises to" : "price falls to"} target` : ""}
-                        {a.currency && a.currency !== displayCurrency ? ` · set in ${a.currency}` : ""}
+                        {a.direction ? ` Â· alert when ${a.direction === "above" ? "price rises to" : "price falls to"} target` : ""}
+                        {a.currency && a.currency !== displayCurrency ? ` Â· set in ${a.currency}` : ""}
                       </small>
                     </div>
                     <button
@@ -1592,7 +1603,7 @@ export function Workspace({
               <p>This module is part of your Trader World workspace. Its dedicated interactive screens will be added in the upcoming module updates. For now, explore the dashboard, watchlist, AI assistant, alerts and journal.</p>
               <div className="module-placeholder-actions">
                 <button className="button button-primary button-small" onClick={() => setActiveTab("Overview")}>Back to overview <ArrowUpRight size={14}/></button>
-                <span className="module-demo-note"><span/> Frontend demo · No API connected</span>
+                <span className="module-demo-note"><span/> Frontend demo Â· No API connected</span>
               </div>
             </section>
           )}
@@ -1612,7 +1623,7 @@ export function Workspace({
             <p className="subscription-lock-eyebrow">PACKAGE ACCESS</p>
             <h2 id="subscription-lock-title">{lockedModuleLabel} is locked</h2>
             <p>This menu item is not included in your current package. Choose a package that includes this module to unlock it.</p>
-            {moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` · expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
+            {moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` Â· expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
             <div className="subscription-lock-actions">
               <button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button>
               <button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button>
@@ -1645,10 +1656,10 @@ export function Workspace({
           <form onSubmit={saveAlert} className="stack-form">
             <label htmlFor="alert-symbol">Instrument</label>
             <select id="alert-symbol" name="symbol" value={alertSymbol || live.ticker[0]?.symbol || ""} onChange={(event) => setAlertSymbol(event.target.value)} required>
-              {live.ticker.length === 0 && <option value="">Loading live instruments…</option>}
+              {live.ticker.length === 0 && <option value="">Loading live instrumentsâ€¦</option>}
               {live.ticker.map((item) => {
                 const price = live.convert(item.lastPrice, item.priceUnit);
-                return <option key={item.id} value={item.symbol}>{item.name || item.symbol} ({item.symbol}){price.value != null ? ` · ${formatNumber(price.value)} ${price.unit}` : ""}</option>;
+                return <option key={item.id} value={item.symbol}>{item.name || item.symbol} ({item.symbol}){price.value != null ? ` Â· ${formatNumber(price.value)} ${price.unit}` : ""}</option>;
               })}
             </select>
             <label htmlFor="alert-price">Target price ({displayCurrency})</label>
@@ -1684,8 +1695,10 @@ export function Workspace({
         profile={profile}
         onClose={() => setUserProfileOpen(false)}
         onUpdated={(updated) => setProfile(updated)}
+        required={Boolean(profile && !(profile.name?.trim() && profile.phone?.trim() && profile.whatsappNumber?.trim() && profile.career?.trim() && profile.country?.trim()))}
       />
     </div>
   );
 }
+
 
