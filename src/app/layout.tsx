@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import "./globals.css";
 import "./ai-first.css";
 import "./obsidian-glass.css";
@@ -41,8 +41,9 @@ import "./assistant-chat-sticky-chart-context-v19.css";
 import "./assistant-chat-composer-viewport-v20.css";
 import "./twai-markets-dropdown-layer-v9.css";
 import "./apple-global-design-system-v1.css";
+import "./twai-mobile-dashboard-final-v21.css";
 export const metadata: Metadata = {
-  title: "Trader Bridge â€” Clearer Market Thinking",
+  title: "Trader Bridge Ã¢â‚¬â€ Clearer Market Thinking",
   description: "A calm trading research workspace with AI assistance, risk tools, and market intelligence.",
   icons: { icon: '/favicon.svg' },
 };
