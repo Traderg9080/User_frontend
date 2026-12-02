@@ -214,6 +214,33 @@
   .user-profile-form-grid, .twai-plan-modal-body .pricing-grid, .pricing-grid { grid-template-columns: minmax(0,1fr) !important; }
 }
 
+
+/* ===== V21b: AI ASSISTANT MOBILE (restores the V20 fixed-height chat chain that the generic rules above broke) ===== */
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant { display: block !important; height: 100dvh !important; min-height: 100dvh !important; max-height: 100dvh !important; overflow: hidden !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant > .workspace-body { display: flex !important; flex-direction: column !important; height: 100dvh !important; min-height: 0 !important; max-height: 100dvh !important; overflow: hidden !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant > .workspace-body > header.workspace-topbar { position: relative !important; flex: 0 0 auto !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant > .workspace-body > .workspace-subnav { flex: 0 0 auto !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .workspace-main { display: flex !important; flex: 1 1 0 !important; flex-direction: column !important; align-items: stretch !important; height: auto !important; min-height: 0 !important; padding: 0 !important; overflow: hidden !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .dashboard-module-ai-assistant,
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-page { display: flex !important; flex: 1 1 0 !important; flex-direction: column !important; width: 100% !important; max-width: 100% !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-shell { display: flex !important; flex: 1 1 0 !important; flex-direction: column !important; width: 100% !important; height: auto !important; min-height: 0 !important; max-height: none !important; padding: 4px 6px max(6px, env(safe-area-inset-bottom)) !important; gap: 6px !important; overflow: hidden !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-pair-chart-block-pinned { flex: 0 1 auto !important; max-height: 28dvh !important; overflow: hidden !important; position: relative !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-chat-transcript { display: block !important; flex: 1 1 0 !important; width: 100% !important; max-width: 100% !important; height: auto !important; min-height: 80px !important; max-height: none !important; padding: 6px 4px 10px !important; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer { position: relative !important; bottom: auto !important; flex: 0 0 auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 7px 8px max(7px, env(safe-area-inset-bottom)) !important; border-radius: 16px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-composer-row { display: flex !important; align-items: flex-end !important; gap: 6px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-composer-row textarea { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; min-height: 44px !important; max-height: min(120px, 18dvh) !important; font-size: 16px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-attach-button, html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-send-button { flex: 0 0 auto !important; width: 42px !important; min-width: 42px !important; height: 42px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-composer-footer { display: none !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-disclaimer { display: none !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-welcome, html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .ai-chat-welcome { width: 100% !important; max-width: 100% !important; padding: 8px 4px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-starters { grid-template-columns: minmax(0,1fr) !important; gap: 8px !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-welcome-actions { flex-wrap: wrap !important; justify-content: center !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .assistant-guided-choice-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full.is-ai-assistant .chat-message { max-width: 100% !important; }
+}
+/* ===== END V21b ===== */
+
 /* ---- Small phones ---- */
 @media (max-width: 420px) {
   html[data-theme] body .workspace.workspace-full.workspace-full.workspace-full.workspace-full > .workspace-body > header.workspace-topbar { padding-inline: 8px !important; gap: 6px !important; }

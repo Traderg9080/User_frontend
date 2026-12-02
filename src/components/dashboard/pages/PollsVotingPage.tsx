@@ -277,7 +277,7 @@ export function PollsVotingPage({ children }: { children?: ReactNode }) {
                     const created = poll.createdAt || poll.created_at || poll.startsAt;
                     const isNew = !!created && Date.now() - new Date(created).getTime() <= 7 * 24 * 60 * 60 * 1000;
                     return (
-                      <div className="polls-voting-rail-item" key={poll.id}>
+                      <div className={`polls-voting-rail-item${isNew ? " has-new-badge" : ""}`} key={poll.id}>
                         {isNew && <span className="poll-vote-new-badge">✦ New</span>}
                         <PollCard
                           poll={poll}

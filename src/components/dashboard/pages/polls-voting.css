@@ -254,7 +254,7 @@
 .poll-vote-option-label { gap:8px; }
 .poll-vote-option-image { flex:0 0 auto; width:27px; height:25px; border-radius:6px; object-fit:cover; border:1px solid rgba(255,255,255,.13); }
 .poll-vote-new-badge {
-  position:absolute; z-index:2; top:9px; left:9px; display:inline-flex; align-items:center;
+  position:absolute; z-index:2; top:9px; right:10px; left:auto; display:inline-flex; align-items:center;
   padding:4px 8px; border-radius:999px; border:1px solid rgba(135,190,255,.3);
   background:rgba(12,25,42,.82); color:#d8ebff; font-size:9px; font-weight:750;
   box-shadow:0 4px 16px rgba(0,0,0,.2); pointer-events:none;
@@ -304,3 +304,7 @@
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
 }
+
+/* NEW badge sits in the card's top-right corner; reserve its row so it never covers the category/deadline. */
+.polls-voting-rail-item.has-new-badge .poll-vote-card-topline { padding-top: 34px; }
+.polls-voting-rail-item .poll-vote-new-badge { top: 9px; right: 10px; left: auto; }
