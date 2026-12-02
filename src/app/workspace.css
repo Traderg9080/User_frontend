@@ -3822,3 +3822,232 @@ html body .workspace.workspace-full .workspace-body > header.workspace-topbar .n
 .workspace-sidebar .trader-bridge-single-logo { display:block; width:154px; max-width:100%; height:48px; object-fit:contain; object-position:left center; }
 .workspace-sidebar.is-collapsed .trader-bridge-single-brand { justify-content:center; }
 .workspace-sidebar.is-collapsed .trader-bridge-single-logo { width:38px; height:38px; object-fit:contain; }
+
+/* TWAI MOBILE DASHBOARD UX FIX V1 */
+/* Mobile-only overrides. Desktop/tablet layouts and application logic are untouched. */
+@media (max-width: 760px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  body:has(.workspace.workspace-full) {
+    min-width: 0;
+  }
+  .workspace.workspace-full {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    overflow-x: clip !important;
+  }
+  .workspace.workspace-full .workspace-body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow-x: clip !important;
+  }
+
+  /* Compact, sticky top bar with room for touch targets. */
+  .workspace.workspace-full .workspace-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 58px !important;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    flex-wrap: nowrap !important;
+  }
+  .workspace.workspace-full .workspace-topbar > span,
+  .workspace.workspace-full .workspace-topbar > div {
+    min-width: 0 !important;
+    gap: 8px !important;
+  }
+  .workspace.workspace-full .workspace-topbar button,
+  .workspace.workspace-full .workspace-topbar a {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    touch-action: manipulation;
+  }
+  .workspace.workspace-full .workspace-topbar .breadcrumb,
+  .workspace.workspace-full .workspace-topbar .data-badge {
+    display: none !important;
+  }
+
+  /* Sidebar becomes a real off-canvas drawer instead of consuming dashboard width. */
+  .workspace.workspace-full .workspace-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 1000 !important;
+    width: min(86vw, 330px) !important;
+    max-width: 330px !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    border-right: 1px solid rgba(255,255,255,.12) !important;
+    border-bottom: 0 !important;
+    transform: translateX(-105%) !important;
+    transition: transform .22s ease !important;
+    box-shadow: 18px 0 48px rgba(0,0,0,.32) !important;
+  }
+  .workspace.workspace-full .workspace-sidebar.mobile-open {
+    transform: translateX(0) !important;
+  }
+  .workspace.workspace-full .sidebar-scrim {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999 !important;
+    background: rgba(0,0,0,.58) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    border: 0 !important;
+  }
+  .workspace.workspace-full .workspace-sidebar.mobile-open ~ .sidebar-scrim,
+  .workspace.workspace-full .sidebar-scrim:has(+ .workspace-sidebar.mobile-open) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  .workspace.workspace-full .workspace-sidebar .sidebar-close {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+  .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcuts {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 8px !important;
+  }
+  .workspace.workspace-full .workspace-sidebar .sidebar-category-shortcut {
+    min-height: 44px !important;
+    justify-content: flex-start !important;
+    padding: 9px 10px !important;
+  }
+  .workspace.workspace-full .workspace-sidebar .sidebar-bottom {
+    display: flex !important;
+    flex-direction: column !important;
+    margin-top: auto !important;
+    padding-top: 18px !important;
+  }
+  .workspace.workspace-full .workspace-sidebar .sidebar-history-section {
+    min-height: 0 !important;
+  }
+
+  /* Sub-navigation stays horizontally scrollable and never widens the page. */
+  .workspace.workspace-full .workspace-subnav {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px 10px 4px !important;
+    box-sizing: border-box !important;
+  }
+  .workspace.workspace-full .workspace-subnav-capsule {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    border-radius: 16px !important;
+    gap: 6px !important;
+  }
+  .workspace.workspace-full .subnav-scroll {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .workspace.workspace-full .subnav-scroll button {
+    min-height: 40px !important;
+    padding-inline: 12px !important;
+  }
+
+  /* Dashboard content and cards use the phone viewport, not desktop fixed widths. */
+  .workspace.workspace-full .workspace-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 16px 12px calc(24px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+  }
+  .workspace.workspace-full .workspace-title {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+  .workspace.workspace-full .workspace-title h2 {
+    font-size: clamp(20px, 6vw, 26px) !important;
+    line-height: 1.15 !important;
+  }
+  .workspace.workspace-full .workspace-grid,
+  .workspace.workspace-full .market-summaries {
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 10px !important;
+  }
+  .workspace.workspace-full .summary-card,
+  .workspace.workspace-full .finance-card,
+  .workspace.workspace-full .panel,
+  .workspace.workspace-full .dashboard-module-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .workspace.workspace-full img,
+  .workspace.workspace-full video,
+  .workspace.workspace-full canvas,
+  .workspace.workspace-full svg {
+    max-width: 100%;
+  }
+  .workspace.workspace-full table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .workspace.workspace-full input,
+  .workspace.workspace-full select,
+  .workspace.workspace-full textarea {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    font-size: 16px !important;
+  }
+  .workspace.workspace-full button,
+  .workspace.workspace-full a {
+    touch-action: manipulation;
+  }
+  .workspace.workspace-full .modal,
+  .workspace.workspace-full [role="dialog"] {
+    max-width: calc(100vw - 20px) !important;
+  }
+}
+@media (max-width: 420px) {
+  .workspace.workspace-full .workspace-main {
+    padding-inline: 10px !important;
+  }
+  .workspace.workspace-full .workspace-topbar {
+    padding-inline: 9px !important;
+  }
+  .workspace.workspace-full .workspace-sidebar {
+    width: min(90vw, 310px) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace.workspace-full .workspace-sidebar {
+    transition: none !important;
+  }
+}
+/* END TWAI MOBILE DASHBOARD UX FIX V1 */
