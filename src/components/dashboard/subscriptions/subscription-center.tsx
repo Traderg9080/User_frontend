@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { api } from "@/services/api-client";
 import type { SubscriptionAccess } from "@/services/subscription-access";
+import { getUserCreditsOverview, submitManualWalletCreditTopup, type UserCreditsOverview } from "@/services/credits";
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronRight, CircleHelp, Clock3, Copy,
-  CreditCard, FileCheck2, LockKeyhole, RefreshCw, ShieldCheck, UploadCloud, Wallet, X,
+  ArrowLeft, ArrowRight, BadgeCheck, Banknote, Check, ChevronRight, CircleHelp, Clock3, Copy,
+  CreditCard, FileCheck2, LockKeyhole, RefreshCw, ShieldCheck, UploadCloud, Wallet, WalletCards, X,
 } from "lucide-react";
 import styles from "./subscription-center.module.css";
 
@@ -29,6 +30,9 @@ type PurchaseRequest = {
 };
 type CenterData = {
   plans: Plan[]; paymentOptions: PaymentOption[]; requests: PurchaseRequest[]; access: SubscriptionAccess;
+  wallet: { balance: number; status: "ACTIVE" | "SUSPENDED"; currencyCode: "INR" | "USD"; currencyPerCredit: number };
+  walletPricing: { usdToInrRate: number };
+  walletCheckoutEnabled: boolean;
 };
 type Envelope<T> = { success: boolean; data: T; message?: string };
 type PaymentMethod = "CRYPTO" | "BANK" | "UPI" | "OTHER";
@@ -53,6 +57,17 @@ function statusTone(status: string) {
   return styles.statusPending;
 }
 function humanize(value: string) { return value.replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function walletPurchaseQuote(plan: Plan, data: CenterData) {
+  let amount = plan.price;
+  if (plan.currency !== data.wallet.currencyCode) {
+    const rate = data.walletPricing.usdToInrRate;
+    if (!(rate > 0)) return null;
+    if (plan.currency === "USD" && data.wallet.currencyCode === "INR") amount = plan.price * rate;
+    else if (plan.currency === "INR" && data.wallet.currencyCode === "USD") amount = plan.price / rate;
+    else return null;
+  }
+  return Math.max(1, Math.ceil((amount / data.wallet.currencyPerCredit) - 1e-9));
+}
 
 export function SubscriptionCenter({ moduleAccess }: { moduleAccess: SubscriptionAccess | null }) {
   const [data, setData] = useState<CenterData | null>(null);
@@ -65,18 +80,35 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
   const [notes, setNotes] = useState("");
   const [proof, setProof] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [walletPurchasing, setWalletPurchasing] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitMessage, setSubmitMessage] = useState("");
   const [copied, setCopied] = useState("");
+  const [creditOverview, setCreditOverview] = useState<UserCreditsOverview | null>(null);
+  const [creditCheckoutOpen, setCreditCheckoutOpen] = useState(false);
+  const [creditPackCount, setCreditPackCount] = useState(1);
+  const [creditPaymentMethod, setCreditPaymentMethod] = useState<"CRYPTO" | "UPI" | "BANK" | "OTHER">("UPI");
+  const [creditPaymentReference, setCreditPaymentReference] = useState("");
+  const [creditPaymentNotes, setCreditPaymentNotes] = useState("");
+  const [creditPaymentProof, setCreditPaymentProof] = useState<File | null>(null);
+  const [creditSubmitting, setCreditSubmitting] = useState(false);
+  const [creditSubmitError, setCreditSubmitError] = useState("");
+  const [creditSubmitMessage, setCreditSubmitMessage] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const response = await api.get<Envelope<CenterData>>("/user/subscriptions/catalog", { timeout: 20000 });
+      const [catalogResult, creditsResult] = await Promise.allSettled([
+        api.get<Envelope<CenterData>>("/user/subscriptions/catalog", { timeout: 20000 }),
+        getUserCreditsOverview(),
+      ]);
+      if (catalogResult.status !== "fulfilled") throw catalogResult.reason;
+      const response = catalogResult.value;
       if (!response.data?.success || !response.data.data) throw new Error("Subscription information was not returned by the server.");
       setData(response.data.data);
       setWalletId((current) => current || response.data.data.paymentOptions[0]?.id || "");
+      setCreditOverview(creditsResult.status === "fulfilled" ? creditsResult.value : null);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load subscription plans.");
     } finally { setLoading(false); }
@@ -110,6 +142,15 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
   const currentPlanId = data?.access?.planId || moduleAccess?.planId || null;
   const requests = data?.requests ?? [];
   const paymentOptions = data?.paymentOptions ?? [];
+  const creditTopup = creditOverview?.walletCreditTopup ?? null;
+  const creditWallet = creditOverview?.wallet ?? null;
+  const creditPackPrice = (creditTopup?.priceInr ?? 0) * creditPackCount;
+  const creditPackCredits = (creditTopup?.creditsPerPack ?? 0) * creditPackCount;
+  const estimatedPackTokens = creditTopup?.autoTokenConversionEnabled
+    ? creditPackCredits * creditTopup.aiTokensPerCredit : 0;
+  const hasPendingCreditRequest = Boolean(creditTopup?.requests?.some((request) => request.status === "PENDING"));
+  const walletQuote = selectedPlan && data ? walletPurchaseQuote(selectedPlan, data) : null;
+  const walletCanPay = Boolean(data && selectedPlan && walletQuote !== null && data.wallet.status === "ACTIVE" && data.wallet.balance >= walletQuote);
 
   useEffect(() => {
     if (selectedPlanId && plans.some((plan) => plan.id === selectedPlanId)) return;
@@ -122,6 +163,59 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
       setCopied(key);
       window.setTimeout(() => setCopied((current) => current === key ? "" : current), 1600);
     } catch { setSubmitError("Clipboard access is unavailable in this browser. Please copy the address manually."); }
+  }
+
+  async function submitWalletPurchase() {
+    if (!selectedPlan || !data) return;
+    setSubmitError("");
+    setSubmitMessage("");
+    const quotedCredits = walletPurchaseQuote(selectedPlan, data);
+    if (data.wallet.status !== "ACTIVE") { setSubmitError("Your wallet is suspended. Contact support before using wallet checkout."); return; }
+    if (quotedCredits === null) { setSubmitError(`Your wallet is ${data.wallet.currencyCode}, but this plan uses ${selectedPlan.currency}. Ask Admin to configure the USD/INR conversion rate.`); return; }
+    if (data.wallet.balance < quotedCredits) { setSubmitError(`Insufficient wallet balance. This plan requires ${quotedCredits.toLocaleString("en-IN")} credits; your balance is ${data.wallet.balance.toLocaleString("en-IN")} credits.`); return; }
+    const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `wallet-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    setWalletPurchasing(true);
+    try {
+      const response = await api.post<Envelope<{ debitCredits: number; planRewardCredits: number; walletBalance: number }>>("/user/subscriptions/wallet-purchase", { planId: selectedPlan.id, idempotencyKey }, { timeout: 30000 });
+      setSubmitMessage(response.data?.message || `Subscription activated. ${response.data?.data?.debitCredits ?? quotedCredits} wallet credits used.`);
+      setSelectedPlanId("");
+      await load();
+      // Refresh entitlement-dependent menus and features after immediate wallet activation.
+      window.setTimeout(() => window.location.reload(), 900);
+    } catch (requestError) {
+      setSubmitError(requestError instanceof Error ? requestError.message : "Wallet purchase could not be completed.");
+    } finally { setWalletPurchasing(false); }
+  }
+
+  async function submitWalletCreditPurchase(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!creditTopup?.enabled || creditSubmitting) return;
+    if (hasPendingCreditRequest) { setCreditSubmitError("You already have a wallet-credit request waiting for Admin review."); return; }
+    if (creditPaymentReference.trim().length < 3) { setCreditSubmitError("Enter the payment transaction reference or UTR."); return; }
+    if (!creditPaymentProof) { setCreditSubmitError("Attach your payment receipt before submitting."); return; }
+    setCreditSubmitError("");
+    setCreditSubmitMessage("");
+    setCreditSubmitting(true);
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `tb-plan-center-credit-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      await submitManualWalletCreditTopup({
+        packCount: creditPackCount, paymentMethod: creditPaymentMethod,
+        paymentReference: creditPaymentReference.trim(), notes: creditPaymentNotes.trim(),
+        idempotencyKey, proof: creditPaymentProof,
+      });
+      setCreditSubmitMessage("Wallet-credit purchase submitted. Credits will be added after Admin verifies your payment.");
+      setCreditPaymentReference("");
+      setCreditPaymentNotes("");
+      setCreditPaymentProof(null);
+      setCreditCheckoutOpen(false);
+      await load();
+    } catch (requestError) {
+      setCreditSubmitError(requestError instanceof Error ? requestError.message : "Unable to submit the wallet-credit purchase request.");
+    } finally {
+      setCreditSubmitting(false);
+    }
   }
 
   async function submitPurchase(event: FormEvent<HTMLFormElement>) {
@@ -232,7 +326,7 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
                     {plan.highlightText && <p className={styles.highlight}>{plan.highlightText}</p>}
                     <ul className={styles.featureList}>
                       {features.map((feature) => <li key={feature}><Check size={14} /> {feature}</li>)}
-                      {plan.credits > 0 && <li><Check size={14} /> {plan.credits.toLocaleString()} plan credits</li>}
+                      {plan.credits > 0 && <li><Check size={14} /> {plan.credits.toLocaleString()} wallet credits on activation</li>}
                       <li><Check size={14} /> {plan.aiAnalysesPerDay != null ? `${plan.aiAnalysesPerDay.toLocaleString()} AI analyses per day` : "Global daily AI request limit applies"}</li>
                       <li><Check size={14} /> {plan.aiTokensPerDay != null ? `${plan.aiTokensPerDay.toLocaleString()} AI tokens per day` : "Global daily token limit applies"}</li>
                       <li><Check size={14} /> {plan.aiTokensPerMonth != null ? `${plan.aiTokensPerMonth.toLocaleString()} AI tokens per month` : "Global monthly token limit applies"}</li>
@@ -247,6 +341,104 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
                   </article>
                 );
               })}
+            </div>
+          )}
+
+          <section className={styles.creditPurchaseSection} id="wallet-credit-purchase">
+            <div className={styles.sectionHeading}>
+              <div><span>WALLET TOP-UP</span><h3>Buy wallet credits</h3></div>
+              <small>Manual payment · Admin approval</small>
+            </div>
+            {creditTopup?.enabled ? (
+              <div className={styles.creditPurchaseGrid}>
+                <article className={styles.planCard}>
+                  <span className={styles.creditPackBadge}>WALLET CREDIT PACK</span>
+                  <div className={styles.planTier}>PAY-AS-YOU-GO AI BALANCE</div>
+                  <h4>Wallet Credits</h4>
+                  <p className={styles.planDescription}>Add credits to your existing Trader Bridge wallet. They can also fund additional AI usage after your subscription allowance is exhausted.</p>
+                  <div className={styles.priceLine}><strong>{formatPrice(creditTopup.priceInr, "INR")}</strong><span>/ pack</span></div>
+                  <ul className={styles.featureList}>
+                    <li><Check size={14} /> {creditTopup.creditsPerPack.toLocaleString("en-IN")} wallet credits per pack</li>
+                    <li><Check size={14} /> Current wallet balance: {(creditWallet?.balance ?? data?.wallet.balance ?? 0).toLocaleString("en-IN")} credits</li>
+                    {creditTopup.autoTokenConversionEnabled
+                      ? <li><Check size={14} /> {creditTopup.aiTokensPerCredit.toLocaleString("en-IN")} AI tokens per credit after plan limits</li>
+                      : <li><Check size={14} /> Wallet-to-token conversion is currently disabled</li>}
+                    <li><Check size={14} /> Manual payment verification before credits are allocated</li>
+                  </ul>
+                  <button type="button" className={styles.chooseButton} onClick={() => { setCreditSubmitError(""); setCreditSubmitMessage(""); setCreditCheckoutOpen(true); }}>
+                    Buy wallet credits <ArrowRight size={15} />
+                  </button>
+                </article>
+                <aside className={styles.creditWalletSummary}>
+                  <span>YOUR WALLET</span>
+                  <strong>{(creditWallet?.balance ?? data?.wallet.balance ?? 0).toLocaleString("en-IN")}</strong>
+                  <small>{creditWallet?.currencyCode ?? data?.wallet.currencyCode ?? "INR"} credits available</small>
+                  <div className={styles.creditSummaryDivider}/>
+                  <span>AI TOKEN CONVERSION</span>
+                  <strong className={styles.creditConversionValue}>{creditTopup.autoTokenConversionEnabled ? `1 : ${creditTopup.aiTokensPerCredit.toLocaleString("en-IN")}` : "OFF"}</strong>
+                  <small>{creditTopup.autoTokenConversionEnabled ? "1 wallet credit converts to this many AI tokens after plan limits are consumed." : "Ask your administrator to enable automatic conversion."}</small>
+                  {creditTopup.autoTokenConversionEnabled && <small className={styles.creditPackEstimate}>One pack = {(creditTopup.creditsPerPack * creditTopup.aiTokensPerCredit).toLocaleString("en-IN")} AI tokens at the configured rate.</small>}
+                </aside>
+              </div>
+            ) : (
+              <div className={styles.creditDisabledNotice}>Wallet-credit purchases are not currently enabled. Contact the Trader Bridge administrator for assistance.</div>
+            )}
+            {creditSubmitMessage && <div className={styles.successNotice} role="status"><Check size={16}/>{creditSubmitMessage}</div>}
+            {creditTopup?.requests?.length ? (
+              <div className={styles.creditRequestHistory}>
+                <div className={styles.sectionHeading}><div><span>WALLET PAYMENT ACTIVITY</span><h3>Your credit purchase requests</h3></div><small>{creditTopup.requests.length} recent</small></div>
+                <div className={styles.requestList}>
+                  {creditTopup.requests.map((request) => (
+                    <article className={styles.requestRow} key={request.id}>
+                      <div className={styles.requestIcon}><WalletCards size={16}/></div>
+                      <div className={styles.requestInfo}><strong>{request.credits.toLocaleString("en-IN")} wallet credits · {formatPrice(request.amount, request.currency || "INR")}</strong><small>{request.paymentMethod} · Ref {request.paymentReference} · {new Date(request.submittedAt).toLocaleString()}</small></div>
+                      <span className={`${styles.statusBadge} ${statusTone(request.status)}`}>{prettyStatus(request.status)}</span>
+                      {request.reviewNotes && <small className={styles.expiry}>Admin note: {request.reviewNotes}</small>}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+
+          {creditCheckoutOpen && creditTopup?.enabled && (
+            <div className={styles.checkoutOverlay} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !creditSubmitting) setCreditCheckoutOpen(false); }}>
+              <section className={styles.checkout} role="dialog" aria-modal="true" aria-labelledby="wallet-credit-checkout-title">
+                <header className={styles.checkoutHeader}>
+                  <div className={styles.checkoutHeaderCopy}><span><WalletCards size={13}/> WALLET CREDIT CHECKOUT</span><small>Choose your credit pack and submit manual payment details</small></div>
+                  <button type="button" className={styles.closeCheckout} onClick={() => setCreditCheckoutOpen(false)} disabled={creditSubmitting} aria-label="Close wallet checkout"><X size={18}/></button>
+                </header>
+                <div className={styles.checkoutBody}>
+                  <aside className={styles.planSummary}>
+                    <div className={styles.summaryEyebrow}>YOUR SELECTED CREDIT PACK</div>
+                    <div className={styles.summaryPlanType}>WALLET TOP-UP</div>
+                    <h3 id="wallet-credit-checkout-title">Wallet Credits</h3>
+                    <p className={styles.summaryDescription}>These credits are added to your wallet only after the Admin team verifies your payment.</p>
+                    <div className={styles.summaryPriceBlock}>
+                      <div className={styles.summaryPrice}>{formatPrice(creditPackPrice, "INR")}</div>
+                      <span>{creditPackCredits.toLocaleString("en-IN")} wallet credits · {creditPackCount} pack{creditPackCount === 1 ? "" : "s"}</span>
+                    </div>
+                    <div className={styles.summaryFeaturesHeading}>HOW YOUR CREDITS WORK</div>
+                    <ul className={styles.summaryFeatures}>
+                      <li><Check size={14}/><span>Credits stay in your wallet until used.</span></li>
+                      <li><Check size={14}/><span>Subscription daily and monthly quotas remain separate.</span></li>
+                      <li><Check size={14}/><span>{creditTopup.autoTokenConversionEnabled ? `After plan limits, 1 credit converts to ${creditTopup.aiTokensPerCredit.toLocaleString("en-IN")} AI tokens.` : "Automatic AI token conversion is currently disabled."}</span></li>
+                    </ul>
+                  </aside>
+                  <form className={styles.checkoutForm} onSubmit={submitWalletCreditPurchase}>
+                    <div className={styles.formHeading}><div><span>MANUAL PAYMENT DETAILS</span><h4>Submit wallet-credit purchase</h4></div><div className={styles.formAmount}><strong>{formatPrice(creditPackPrice, "INR")}</strong><small>total</small></div></div>
+                    <label className={styles.fieldLabel}>Credit pack quantity<select value={creditPackCount} onChange={(event) => setCreditPackCount(Math.max(1, Math.min(100, Number(event.target.value) || 1)))} disabled={creditSubmitting}>{[1, 2, 5, 10, 20, 50, 100].map((count) => <option key={count} value={count}>{count} pack{count === 1 ? "" : "s"} · {(creditTopup.creditsPerPack * count).toLocaleString("en-IN")} credits</option>)}</select></label>
+                    <div className={styles.paymentInstructions}><div className={styles.instructionsTitle}><CircleHelp size={16}/><strong>Admin payment instructions</strong></div><p className={styles.noticeText} style={{ whiteSpace: "pre-wrap" }}>{creditTopup.instructions || "Payment instructions have not been configured. Contact support."}</p></div>
+                    <label className={styles.fieldLabel}>Payment method<select value={creditPaymentMethod} onChange={(event) => setCreditPaymentMethod(event.target.value as "CRYPTO" | "UPI" | "BANK" | "OTHER")} disabled={creditSubmitting}><option value="UPI">UPI transfer</option><option value="BANK">Bank transfer</option><option value="CRYPTO">Crypto transfer</option><option value="OTHER">Other manual payment</option></select></label>
+                    <label className={styles.fieldLabel}>Transaction reference / UTR<input value={creditPaymentReference} onChange={(event) => setCreditPaymentReference(event.target.value)} minLength={3} maxLength={300} required disabled={creditSubmitting} placeholder="Enter UTR, transaction ID or payment reference"/></label>
+                    <label className={styles.fieldLabel}>Payment receipt <span className={styles.optional}>(required · PNG, JPG or PDF up to 5 MB)</span><span className={styles.fileInput}><UploadCloud size={17}/><span>{creditPaymentProof?.name || "Choose payment proof"}</span><input type="file" accept="image/png,image/jpeg,application/pdf" required disabled={creditSubmitting} onChange={(event) => setCreditPaymentProof(event.target.files?.[0] ?? null)}/></span></label>
+                    <label className={styles.fieldLabel}>Additional details <span className={styles.optional}>(optional)</span><textarea rows={3} maxLength={3000} value={creditPaymentNotes} onChange={(event) => setCreditPaymentNotes(event.target.value)} disabled={creditSubmitting} placeholder="Sender name, payment time or other notes"/></label>
+                    {hasPendingCreditRequest && <div className={styles.noticeText}>You already have a wallet-credit request awaiting Admin review. Wait for the decision before submitting another request.</div>}
+                    {creditSubmitError && <div className={styles.errorNotice} role="alert">{creditSubmitError}</div>}
+                    <div className={styles.checkoutFooter}><p><Clock3 size={14}/> Credits are added only after manual payment verification and Admin approval.</p><button type="submit" className={styles.submitButton} disabled={creditSubmitting || hasPendingCreditRequest || !creditPaymentReference.trim() || !creditPaymentProof}>{creditSubmitting ? "Submitting request…" : hasPendingCreditRequest ? "Awaiting Admin review" : "Submit credit purchase request"}<ArrowRight size={16}/></button></div>
+                  </form>
+                </div>
+              </section>
             </div>
           )}
 
@@ -291,7 +483,7 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
                       {[...new Set([...(selectedPlan.features ?? []), ...(selectedPlan.userModules ?? []).map(humanize)])].map((feature) => (
                         <li key={feature}><Check size={14} /> <span>{feature}</span></li>
                       ))}
-                      {selectedPlan.credits > 0 && <li><Check size={14} /><span>{selectedPlan.credits.toLocaleString()} plan credits</span></li>}
+                      {selectedPlan.credits > 0 && <li><Check size={14} /><span>{selectedPlan.credits.toLocaleString()} wallet credits on activation</span></li>}
                       <li><Check size={14} /><span>{selectedPlan.aiAnalysesPerDay != null ? `${selectedPlan.aiAnalysesPerDay.toLocaleString()} AI analyses per day` : "Global daily AI request limit applies"}</span></li>
                       <li><Check size={14} /><span>{selectedPlan.aiTokensPerDay != null ? `${selectedPlan.aiTokensPerDay.toLocaleString()} AI tokens per day` : "Global daily token limit applies"}</span></li>
                       <li><Check size={14} /><span>{selectedPlan.aiTokensPerMonth != null ? `${selectedPlan.aiTokensPerMonth.toLocaleString()} AI tokens per month` : "Global monthly token limit applies"}</span></li>
@@ -317,7 +509,18 @@ export function SubscriptionCenter({ moduleAccess }: { moduleAccess: Subscriptio
                       <div><span>PAYMENT DETAILS</span><h4>Submit your purchase request</h4></div>
                       <div className={styles.formAmount}><strong>{formatPrice(selectedPlan.price, selectedPlan.currency)}</strong><small>/{durationLabel(selectedPlan.durationDays)}</small></div>
                     </div>
-                    <label className={styles.fieldLabel}>Payment method<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}><option value="CRYPTO">Cryptocurrency</option><option value="UPI">UPI transfer</option><option value="BANK">Bank transfer</option><option value="OTHER">Other / support-assisted</option></select></label>
+                    {data.walletCheckoutEnabled && <div className={styles.walletCheckoutOption}>
+                      <div className={styles.walletCheckoutHeader}>
+                        <div><strong><Wallet size={15} /> Pay using Trader Bridge Wallet</strong><small>Balance: {data.wallet.balance.toLocaleString("en-IN")} credits · 1 credit = {data.wallet.currencyPerCredit} {data.wallet.currencyCode}</small></div>
+                        {walletQuote !== null && <span>{walletQuote.toLocaleString("en-IN")} credits required</span>}
+                      </div>
+                      <button type="button" className={styles.walletCheckoutButton} onClick={() => void submitWalletPurchase()} disabled={walletPurchasing || !walletCanPay}>
+                        {walletPurchasing ? "Processing wallet purchase…" : walletQuote === null ? "Wallet conversion unavailable" : data.wallet.status !== "ACTIVE" ? "Wallet suspended" : data.wallet.balance < walletQuote ? "Insufficient wallet credits" : `Pay ${walletQuote.toLocaleString("en-IN")} credits and activate plan`}
+                        <ArrowRight size={15} />
+                      </button>
+                      <small className={styles.walletCheckoutNote}>The plan's included wallet reward credits are added after successful activation. Your wallet denomination is managed by the platform administrator.</small>
+                    </div>}
+                    <label className={styles.fieldLabel}>{data.walletCheckoutEnabled ? "Or choose an external payment method" : "Choose an external payment method"}<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}><option value="CRYPTO">Cryptocurrency</option><option value="UPI">UPI transfer</option><option value="BANK">Bank transfer</option><option value="OTHER">Other / support-assisted</option></select></label>
                     {paymentMethod === "CRYPTO" && (
                       <div className={styles.paymentInstructions}>
                         <div className={styles.instructionsTitle}><Wallet size={16} /><strong>Admin-configured receiving wallets</strong></div>

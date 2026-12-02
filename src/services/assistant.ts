@@ -4,6 +4,11 @@ export type ChatMessage = { role: "user" | "assistant"; text: string };
 export type AiUsageSnapshot = { limit: number | null; used: number; remaining: number | null; resetsAt: string; inputTokens?: number; outputTokens?: number; estimatedCostUsd?: number; latencyMs?: number };
 export type AssistantResult = { answer: string; meta: string; usage?: AiUsageSnapshot };
 
+export class AssistantTokenLimitError extends Error {
+  readonly canBuyWalletCredits: boolean;
+  constructor(message: string, canBuyWalletCredits: boolean) { super(message); this.name = "AssistantTokenLimitError"; this.canBuyWalletCredits = canBuyWalletCredits; }
+}
+
 export class AssistantQuotaError extends Error {
   constructor(message: string) { super(message); this.name = "AssistantQuotaError"; }
 }
@@ -45,6 +50,14 @@ export async function askTraderWorld(messages: ChatMessage[], image: string | nu
     if (e.status === 401) throw new Error("Please sign in again to use the AI assistant.");
     if (e.status === 402 && e.code === "AI_CREDITS_INSUFFICIENT") {
       throw new Error(`${e.message || "Your AI credit balance is too low."} Add credits from Credits & Usage or contact support.`);
+    }
+    if (e.status === 429 && e.code === "AI_TOKEN_LIMIT_REACHED") {
+      const details = e.details && typeof e.details === "object" ? e.details as { walletCreditTopupEnabled?: unknown } : {};
+      const canBuyWalletCredits = details.walletCreditTopupEnabled === true;
+      throw new AssistantTokenLimitError(
+        e.message || "Your included AI token allowance has been reached.",
+        canBuyWalletCredits
+      );
     }
     if (e.status === 429 && (e.code === "AI_DAILY_LIMIT" || e.code === "AI_DAILY_REQUEST_LIMIT")) {
       const details = e.details && typeof e.details === "object" ? e.details as { limit?: unknown; resetsAt?: unknown } : {};

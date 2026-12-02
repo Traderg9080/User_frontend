@@ -47,7 +47,7 @@ import {
   PinOff,
 } from "lucide-react";
 import { insightPrompts, markets } from "@/data";
-import { askTraderWorld, imageAsDataUrl, AssistantQuotaError, type AiUsageSnapshot } from "@/services/assistant";
+import { askTraderWorld, imageAsDataUrl, AssistantQuotaError, AssistantTokenLimitError, type AiUsageSnapshot } from "@/services/assistant";
 import { ToolLibrary } from "@/components/tool-library";
 import { FinanceOverview } from "./finance-overview";
 import { DashboardAmbient } from "./dashboard-ambient";
@@ -426,6 +426,8 @@ export function Workspace({
   const pendingAssistantSubmissionRef = useRef<string | null>(null);
   const [chatError, setChatError] = useState("");
   const [chatQuotaReached, setChatQuotaReached] = useState(false);
+  const [chatTokenTopupRequired, setChatTokenTopupRequired] = useState(false);
+  const [chatCanBuyWalletCredits, setChatCanBuyWalletCredits] = useState(false);
   const [aiUsage, setAiUsage] = useState<AiUsageSnapshot | null>(moduleAccess?.aiUsage ?? null);
   const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
   const [activeChatId, setActiveChatId] = useState("current");
@@ -573,7 +575,7 @@ export function Workspace({
       assistantRisk && `Risk profile: ${assistantRisk}`,
       predictionInstructions,
     ].filter(Boolean);
-    setChatError(""); setChatQuotaReached(false); setAttachmentError(""); setThinking(true);
+    setChatError(""); setChatQuotaReached(false); setChatTokenTopupRequired(false); setChatCanBuyWalletCredits(false); setAttachmentError(""); setThinking(true);
     setMessages(nextMessages); setPrompt("");
     try {
       // Fetch the exact selected pair/timeframe history before sending the prompt.
@@ -588,6 +590,8 @@ export function Workspace({
       setAssistantAttachment(null);
     } catch (error) {
       setChatQuotaReached(error instanceof AssistantQuotaError);
+      setChatTokenTopupRequired(error instanceof AssistantTokenLimitError);
+      setChatCanBuyWalletCredits(error instanceof AssistantTokenLimitError && error.canBuyWalletCredits);
       setChatError(error instanceof Error ? error.message : "AI request failed.");
       // Keep text available to retry without duplicating the user turn.
       setMessages(messages);
@@ -607,6 +611,8 @@ export function Workspace({
     setTypingIndex(-1);
     setChatError("");
     setChatQuotaReached(false);
+    setChatTokenTopupRequired(false);
+    setChatCanBuyWalletCredits(false);
     setAttachmentError("");
     setAssistantAttachment(null);
     setPrompt(requestText);
@@ -888,7 +894,8 @@ export function Workspace({
       return [
         "ACTUAL SELECTED PAIR CHART DATA — use this supplied series when the user asks to analyze the visible chart:",
         `Pair: ${pairLabel} (${base} quoted in ${quote}); chart range: ${range}; y-axis unit: ${quote} per ${base}.`,
-        `Data source: ${source}; valid close-price points returned: ${points.length}; sampled observations supplied: ${sampled.length}.`,
+        `Data source: ${source}; valid close-price points returned: ${points.length}; sampled observations supplied: ${sampled.length}.`,
+
         ...(response.data?.stale ? ["Fresh provider data was temporarily rate-limited; this analysis uses the last successfully retrieved series and must identify it as potentially stale."] : []),
         `Window start: ${new Date(first.time).toISOString()} at ${rate(first.value)} ${quote}.`,
         `Window end: ${new Date(last.time).toISOString()} at ${rate(last.value)} ${quote}.`,
@@ -1170,7 +1177,7 @@ export function Workspace({
         </div>
         <div className="assistant-composer-footer"><span>Enter to send · Shift+Enter for a new line</span><span>{aiMeta || "Admin-configured AI · live prices, news and calendar"}</span></div>
       </form>
-      {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}</p>}
+      {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}{chatTokenTopupRequired && chatCanBuyWalletCredits && <> <a href="/dashboard/credits-usage#wallet-credit-topup" className="font-semibold underline underline-offset-2">Buy wallet credits</a></>}</p>}
       <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
     </div>
   );
