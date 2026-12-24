@@ -41,6 +41,7 @@ export const subscriptionModuleCatalog: SubscriptionMenuCategory[] = [
       { slug: "account-auditor", label: "Account Auditor", group: "ANALYSIS & RISK", description: "Review trading account conditions." },
       { slug: "risk-planner", label: "Risk Planner", group: "ANALYSIS & RISK", description: "Plan and review trading risk." },
       { slug: "pre-trade-checklist", label: "Pre-Trade Checklist", group: "ANALYSIS & RISK", description: "Pre-trade preparation checklist." },
+      { slug: "ai-signal-analysis", label: "AI Signal Analysis", group: "ANALYSIS & RISK", description: "Generate a standalone AI trade signal from selected market evidence." },
     ],
   },
   {
@@ -92,6 +93,7 @@ export const FREE_DEFAULT_MODULES = [
 export const PAID_AI_MODULES = [
   "ai-assistant",
   "chart-strategy-ai",
+  "ai-signal-analysis",
   "account-auditor",
   "trading-news-ai",
   "economic-calendar",

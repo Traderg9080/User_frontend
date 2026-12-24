@@ -1,7 +1,7 @@
 import { api } from "@/services/api-client";
 
 export type ChatMessage = { role: "user" | "assistant"; text: string };
-export type AiUsageSnapshot = { limit: number | null; used: number; remaining: number | null; resetsAt: string; inputTokens?: number; outputTokens?: number; estimatedCostUsd?: number; latencyMs?: number };
+export type AiUsageSnapshot = { totalTokens?:number;tokenSource?:string;costSource?:string; limit: number | null; used: number; remaining: number | null; resetsAt: string; inputTokens?: number; outputTokens?: number; estimatedCostUsd?: number; latencyMs?: number };
 export type AssistantResult = { answer: string; meta: string; usage?: AiUsageSnapshot };
 
 export class AssistantTokenLimitError extends Error {
@@ -14,7 +14,7 @@ export class AssistantQuotaError extends Error {
 }
 
 type ChatApiResponse = {
-  success: boolean; reply: string; model?: string; mode?: string;
+  success: boolean; reply: string; model?: string; mode?: string; module?:string;
   prompt?: { name: string; version: number };
   liveData?: { prices: number; headlines: number; events: number; fetchedAt: string };
   usage?: AiUsageSnapshot;
@@ -24,7 +24,15 @@ type ChatApiResponse = {
  * Sends the conversation to the Trader World backend (POST /user/ai/chat). The backend applies the admin-selected
  * AI model, the admin-managed prompt that matches the task, usage limits, and live prices, news and calendar data.
  */
-export async function askTraderWorld(messages: ChatMessage[], image: string | null, context: string): Promise<AssistantResult> {
+export type AssistantMode = "general" | "chart" | "risk" | "news" | "calendar" | "brief" | "broker" | "journal" | "signal";
+export type SignalSetupInput = {
+  instrumentId: string;
+  timeframe: "1m" | "5m" | "15m" | "30m" | "1H" | "4H" | "1D" | "1W";
+  strategy: "Trend" | "Breakout" | "Pullback" | "Scalping" | "SMC" | "ICT" | "Price Action" | "Supply & Demand";
+  session: "Any" | "Asian" | "London" | "New York";
+};
+
+export async function askTraderWorld(messages: ChatMessage[], image: string | null, context: string, mode?: AssistantMode, signalSetup?: SignalSetupInput, moduleKey?:string): Promise<AssistantResult> {
   const last = messages[messages.length - 1];
   if (!last || last.role !== "user") throw new Error("The latest message must be from you.");
   const history = messages.slice(0, -1).slice(-12).map((m) => ({ role: m.role, content: m.text.slice(0, 4000) })).filter((m) => m.content.trim());
@@ -35,14 +43,20 @@ export async function askTraderWorld(messages: ChatMessage[], image: string | nu
       message: last.text.slice(0, 4000),
       context: context.slice(0, 5000),
       history,
+      ...(moduleKey ? {module:moduleKey}:{}),
+      ...(mode ? { mode } : {}),
+      ...(signalSetup ? { signalSetup } : {}),
       ...(image ? { image } : {}),
     }, { timeout: 90_000 });
     const data = res.data;
     if (!data?.reply) throw new Error("The AI service returned no answer.");
+    const u=data.usage;
     const bits = [
-      data.model && `Model: ${data.model}`,
-      data.prompt && data.prompt.version > 0 && `Prompt: ${data.prompt.name}`,
-      data.liveData && `Live data: ${data.liveData.prices} prices · ${data.liveData.headlines} headlines · ${data.liveData.events} events`,
+      data.module || data.mode, data.model,
+      u && u.inputTokens!=null && u.outputTokens!=null &&
+        `${u.inputTokens} in · ${u.outputTokens} out · ${u.totalTokens??u.inputTokens+u.outputTokens} tokens (${u.tokenSource??"unknown"})`,
+      u && (u.costSource==="unpriced" ? "Price unavailable" :
+        u.estimatedCostUsd!=null ? `${u.costSource==="provider"?"Provider cost":u.costSource==="local"?"Local API cost":"Estimated cost"} $${u.estimatedCostUsd.toFixed(9).replace(/0{1,7}$/,"")}` : "")
     ].filter(Boolean);
     return { answer: data.reply, meta: bits.join(" · "), usage: data.usage };
   } catch (error) {

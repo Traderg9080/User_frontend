@@ -11,6 +11,7 @@ import { CalculatorsPage } from "./CalculatorsPage";
 import { AccountAuditorPage } from "./AccountAuditorPage";
 import { RiskPlannerPage } from "./RiskPlannerPage";
 import { PreTradeChecklistPage } from "./PreTradeChecklistPage";
+import { SignalAnalysisPageFrame } from "./SignalAnalysisPage";
 import { BrokerComparisonPage } from "./BrokerComparisonPage";
 import { PropFirmComparisonPage } from "./PropFirmComparisonPage";
 import { TradingNewsAiPage } from "./TradingNewsAiPage";
@@ -27,7 +28,7 @@ import { HelpResourcesPage } from "./HelpResourcesPage";
 export type DashboardPageKey =
   | "Tool library"
   | "Alerts"
-  | "Overview" | "Trader Passport" | "Watchlist" | "AI assistant" | "Journal" | "Saved analysis" | "Chart & Strategy AI" | "Calculators" | "Account Auditor" | "Risk Planner" | "Pre-Trade Checklist" | "Broker comparison" | "Prop firm comparison" | "Trading News AI" | "Economic Calendar" | "Why Market Moving?" | "Central Bank Intelligence" | "News Impact Analyzer" | "Daily Market Brief" | "Credits & Usage" | "Subscriptions" | "Polls & Voting" | "Help & resources";
+  | "Overview" | "Trader Passport" | "Watchlist" | "AI assistant" | "Journal" | "Saved analysis" | "Chart & Strategy AI" | "Calculators" | "Account Auditor" | "Risk Planner" | "Pre-Trade Checklist" | "AI Signal Analysis" | "Broker comparison" | "Prop firm comparison" | "Trading News AI" | "Economic Calendar" | "Why Market Moving?" | "Central Bank Intelligence" | "News Impact Analyzer" | "Daily Market Brief" | "Credits & Usage" | "Subscriptions" | "Polls & Voting" | "Help & resources";
 
 export function DashboardPageRenderer({
   page,
@@ -50,6 +51,7 @@ export function DashboardPageRenderer({
     case "Account Auditor": return <AccountAuditorPage>{children}</AccountAuditorPage>;
     case "Risk Planner": return <RiskPlannerPage>{children}</RiskPlannerPage>;
     case "Pre-Trade Checklist": return <PreTradeChecklistPage>{children}</PreTradeChecklistPage>;
+    case "AI Signal Analysis": return <SignalAnalysisPageFrame>{children}</SignalAnalysisPageFrame>;
     case "Broker comparison": return <BrokerComparisonPage>{children}</BrokerComparisonPage>;
     case "Prop firm comparison": return <PropFirmComparisonPage>{children}</PropFirmComparisonPage>;
     case "Trading News AI": return <TradingNewsAiPage>{children}</TradingNewsAiPage>;

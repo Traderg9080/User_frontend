@@ -1,4 +1,4 @@
-﻿import axios, { AxiosError, type AxiosRequestConfig } from "axios";
+import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 import type { ApiErrorPayload } from "@/types/api.types";
 
 const baseURL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:9291/api").replace(/\/$/, "");
@@ -9,7 +9,17 @@ export const api = axios.create({ baseURL, withCredentials: true, timeout: 30000
 // Attach the login access token on every API call. Never print the token itself.
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = window.sessionStorage.getItem(TOKEN_KEY);
+    let token: string | null = null;
+    try {
+      token = window.sessionStorage.getItem(TOKEN_KEY) || window.localStorage.getItem(TOKEN_KEY);
+      // Keep the established sessionStorage behavior while supporting an existing
+      // persistent token created by an earlier sign-in implementation.
+      if (token && !window.sessionStorage.getItem(TOKEN_KEY)) {
+        window.sessionStorage.setItem(TOKEN_KEY, token);
+      }
+    } catch {
+      // Continue without a bearer token when browser storage is unavailable.
+    }
     if (token) {
       config.headers.set("Authorization", `Bearer ${token}`);
       console.info("[TWAI auth] Authorization token attached", {

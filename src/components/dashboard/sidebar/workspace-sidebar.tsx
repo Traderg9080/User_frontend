@@ -5,8 +5,8 @@ import {
   BookOpen, BookMarked, LayoutDashboard, UserRound, Star, Sparkles, Bell, PanelLeftClose, PanelLeftOpen,
   ChartNoAxesCombined, Calculator, FileSearch, ShieldCheck, ClipboardCheck,
   Building2, Users, Newspaper, CalendarDays, Landmark, WalletCards,
-  CreditCard, Vote, CircleHelp, ChevronDown, ChevronRight, X,
-  type LucideIcon, Plus, MessageSquare, Trash2,
+  CreditCard, Vote, CircleHelp, ChevronDown, ChevronRight, X, MoreHorizontal,
+  type LucideIcon, Plus, MessageSquare, Trash2, Settings, Home, Compass,
 } from "lucide-react";
 import { Brand } from "../../ui";
 
@@ -24,6 +24,7 @@ export const workspaceNav = [
   { group: "ANALYSIS & RISK", label: "Account Auditor", icon: FileSearch },
   { group: "ANALYSIS & RISK", label: "Risk Planner", icon: ShieldCheck },
   { group: "ANALYSIS & RISK", label: "Pre-Trade Checklist", icon: ClipboardCheck },
+  { group: "ANALYSIS & RISK", label: "AI Signal Analysis", icon: ChartNoAxesCombined },
   { group: "DISCOVERY", label: "Broker comparison", icon: Building2 },
   { group: "DISCOVERY", label: "Prop firm comparison", icon: Users },
   { group: "MARKET INTELLIGENCE", label: "Trading News AI", icon: Newspaper },
@@ -53,6 +54,7 @@ type WorkspaceSidebarProps = {
   collapsed: boolean;
   mobileOpen: boolean;
   activeTab: string;
+  guestMode?: boolean;
   profile: ProfileSummary;
   navRef: RefCallback<HTMLElement>;
   onSelect: (label: string) => void;
@@ -144,12 +146,13 @@ function SidebarProfileSummary({ profile, onOpenPlans }: { profile: ProfileSumma
 }
 
 export function WorkspaceSidebar({
-  collapsed, mobileOpen, activeTab, profile, navRef,
+  collapsed, mobileOpen, activeTab, guestMode = false, profile, navRef,
   onSelect, onCloseMobile, recentChats, activeChatId,
   onNewChat, onOpenChat, onDeleteChat, selectedCategory, onCategoryChange, onOpenPlans,
 }: WorkspaceSidebarProps) {
   // TWAI RECENT CHAT BEHAVIOR V11: collapsed by default and after navigation.
   const [recentOpen, setRecentOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   void navRef; void activeTab; // page links now live in the bar under the top navigation (WorkspaceSubnav)
 
   return (
@@ -194,7 +197,7 @@ export function WorkspaceSidebar({
         </div>
 
         {/* D — saved chat history */}
-        <section className="sidebar-history-section">
+        {!guestMode && <section className="sidebar-history-section">
           <button
             type="button"
             className="sidebar-history-heading"
@@ -235,21 +238,63 @@ export function WorkspaceSidebar({
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
         {/* Compact footer — help/support and existing profile details */}
         <div className="sidebar-bottom">
           <SidebarHelpButton onClick={() => onSelect("Help & resources")} />
-          <button
-            type="button"
-            className="sidebar-subscription-shortcut"
-            onClick={() => onSelect("Subscriptions")}
-            title="Plans and billing"
-            style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 38, marginTop: 7, padding: "0 11px", width: "100%", border: "1px solid rgba(129,140,248,.28)", borderRadius: 11, background: "rgba(99,102,241,.10)", color: "#c7d2fe", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-          >
-            <span aria-hidden="true">▣</span>
-            <span>Subscription plans</span>
-          </button>
+
+          {/* More is deliberately placed below Help & Support, matching the dashboard footer hierarchy. */}
+          <div className="sidebar-more-wrap sidebar-more-wrap-bottom">
+            <button
+              type="button"
+              className={`sidebar-more-button${moreOpen ? " is-open" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={() => { setMoreOpen((open) => !open); setRecentOpen(false); }}
+            >
+              <MoreHorizontal size={17} />
+              <span>More</span>
+              <ChevronDown size={14} className={moreOpen ? "is-open" : ""} />
+            </button>
+            {moreOpen && (
+              <div className="sidebar-more-menu" role="menu" aria-label="More workspace pages">
+                {[
+                  { label: "Home", target: guestMode ? "AI assistant" : "Overview", icon: Home },
+                  { label: "Learn", target: "Tool library", icon: BookOpen },
+                  { label: "Tools", target: "Tool library", icon: Compass },
+                  { label: "Markets", target: "Overview", icon: ChartNoAxesCombined },
+                  { label: "Watchlist", target: "Watchlist", icon: Star },
+                  { label: "News", target: "Trading News AI", icon: Newspaper },
+                  { label: "Settings", target: "Trader Passport", icon: Settings },
+                ].map(({ label, target, icon: Icon }) => (
+                  <button key={label} type="button" role="menuitem" onClick={() => { setMoreOpen(false); onSelect(target); }}>
+                    <Icon size={15} /><span>{label}</span>
+                  </button>
+                ))}
+                <div className="sidebar-more-divider" />
+                {guestMode ? (
+                  <a role="menuitem" href="/pricing" onClick={() => setMoreOpen(false)}>
+                    <CreditCard size={15} /><span>Subscription plans</span>
+                  </a>
+                ) : (
+                  <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onSelect("Subscriptions"); }}>
+                    <CreditCard size={15} /><span>Subscription plans</span>
+                  </button>
+                )}
+                <a role="menuitem" href="/pricing" onClick={() => setMoreOpen(false)}>
+                  <CreditCard size={15} /><span>Plans &amp; Pricing</span>
+                </a>
+                <a role="menuitem" href="/tools" onClick={() => setMoreOpen(false)}>
+                  <Compass size={15} /><span>Explore tools</span>
+                </a>
+                <a role="menuitem" href="/contact" onClick={() => setMoreOpen(false)}>
+                  <CircleHelp size={15} /><span>Contact &amp; Support</span>
+                </a>
+              </div>
+            )}
+          </div>
+
           <SidebarProfileSummary profile={profile} onOpenPlans={onOpenPlans} />
         </div>
       </aside>

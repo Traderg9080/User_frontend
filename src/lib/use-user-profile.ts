@@ -2,12 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { getUserProfile, type UserProfile } from "@/services/profile";
 
-export function useUserProfile() {
+export function useUserProfile(enabled = true) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const refreshProfile = useCallback(async () => {
+    if (!enabled) throw new Error("Sign in to access your profile.");
     setError("");
     try {
       const next = await getUserProfile();
@@ -19,9 +20,15 @@ export function useUserProfile() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
+    if (!enabled) {
+      setProfile(null);
+      setLoading(false);
+      setError("");
+      return;
+    }
     let active = true;
     const load = () => {
       void getUserProfile()
@@ -45,7 +52,7 @@ export function useUserProfile() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [enabled]);
 
   return { profile, loading, error, setProfile, refreshProfile };
 }

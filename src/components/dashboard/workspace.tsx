@@ -1,4 +1,5 @@
-﻿"use client";
+"use client";
+import Link from "next/link";
 import { useState, useEffect, useRef, useCallback, useMemo, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import {
@@ -69,6 +70,7 @@ import { SubscriptionCenter } from "@/components/dashboard/subscriptions/subscri
 import { SupportCenter } from "@/components/dashboard/support/SupportCenter";
 
 import { DashboardPageRenderer } from "./pages/dashboard-page-renderer";
+import { SignalAnalysisPage } from "./signal-analysis-page";
 import BrokerComparisonLive from "./broker-comparison/broker-comparison-live";
 import PropFirmComparisonLive from "./prop-firm-comparison/prop-firm-comparison-live";
 import { DashboardModuleCard } from "./navigation/dashboard-module-card";
@@ -90,7 +92,31 @@ import { FREE_DEFAULT_MODULES, FREE_DAILY_AI_ANALYSES, subscriptionMenuSlug } fr
 
 type Entry = { id: string; text: string; date: string };
 type Alert = { id: string; symbol: string; price: number; currency?: string; name?: string; direction?: "above" | "below" };
-type Message = { role: "user" | "assistant"; text: string };
+const researchModules: Record<string,string> = {
+  "Overview":"overview","Watchlist":"watchlist","Trading News AI":"news","Economic Calendar":"calendar",
+  "Chart & Strategy AI":"chart","Calculators":"calculator","Account Auditor":"journal","Risk Planner":"risk",
+  "Pre-Trade Checklist":"checklist","Why Market Moving?":"moving","Central Bank Intelligence":"central",
+  "News Impact Analyzer":"impact","Daily Market Brief":"brief","Brokers & prop firms":"broker",
+  "Price prediction":"prediction","General chat":"general"
+};
+type Message = { meta?:string; moduleKey?:string; role: "user" | "assistant"; text: string };
+type GuestAiQuota = { limit: number; used: number; remaining: number; resetAt?: string; storage?: string };
+const GUEST_AI_LIMIT = 2;
+const GUEST_AI_QUOTA_KEY = "tb_guest_ai_usage_v1";
+function guestUtcDay() { return new Date().toISOString().slice(0, 10); }
+function readGuestAiQuota(): GuestAiQuota {
+  if (typeof window === "undefined") return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT };
+  try {
+    const raw = window.localStorage.getItem(GUEST_AI_QUOTA_KEY);
+    if (!raw) return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT };
+    const parsed = JSON.parse(raw) as { day?: string; used?: number };
+    const used = parsed.day === guestUtcDay() && Number.isFinite(parsed.used) ? Math.min(GUEST_AI_LIMIT, Math.max(0, Number(parsed.used))) : 0;
+    return { limit: GUEST_AI_LIMIT, used, remaining: Math.max(0, GUEST_AI_LIMIT - used) };
+  } catch { return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT }; }
+}
+function saveGuestAiQuota(quota: GuestAiQuota) {
+  try { window.localStorage.setItem(GUEST_AI_QUOTA_KEY, JSON.stringify({ day: guestUtcDay(), used: Math.min(GUEST_AI_LIMIT, Math.max(0, quota.used)) })); } catch { /* Server quota remains authoritative. */ }
+}
 type ChatThread = { id: string; title: string; messages: Message[]; updatedAt: string };
 type DisplayCurrency = "USD" | "INR" | "EUR" | "GBP" | "AED" | "JPY" | "CAD" | "AUD" | "CHF" | "CNY";
 const displayCurrencies: DisplayCurrency[] = ["USD", "INR", "EUR", "GBP", "AED", "JPY", "CAD", "AUD", "CHF", "CNY"];
@@ -128,17 +154,20 @@ export function Workspace({
   onClose,
   initialTab = "Overview",
   moduleAccess = null,
+  guestMode = false,
 }: {
   preview?: boolean;
   onClose?: () => void;
   initialTab?: string;
   moduleAccess?: SubscriptionAccess | null;
+  guestMode?: boolean;
 }) {
   const activeTab = useDashboardNavigationStore((state) => state.activeTab);
   const setActiveTab = useDashboardNavigationStore((state) => state.setActiveTab);
   const [lockedModuleLabel, setLockedModuleLabel] = useState<string | null>(null);
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const isModuleAccessible = (label: string) => {
+    if (guestMode) return label === "AI assistant";
     if (!moduleAccess) return true; // compatibility with API servers not yet exposing entitlements
     if (["Subscriptions", "Help & resources", "Help"].includes(label)) return true;
     const slug = subscriptionMenuSlug(label);
@@ -149,17 +178,27 @@ export function Workspace({
   };
   // Plan selection is user-initiated only. Do not auto-open it on refresh,
   // module navigation, or when entering the AI Assistant. Explicit plan actions remain active.
+  const initialTabApplied = useRef(false);
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab, setActiveTab]);
   useEffect(() => {
+    if (!initialTabApplied.current) {
+      initialTabApplied.current = true;
+      return;
+    }
+    if (guestMode && activeTab !== "AI assistant") {
+      setLockedModuleLabel(activeTab);
+      setActiveTab("AI assistant");
+      return;
+    }
     if (!isModuleAccessible(activeTab)) {
       setLockedModuleLabel(activeTab);
       setActiveTab("Subscriptions");
     }
   // The API entitlement object is stable for the lifetime of this dashboard session.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, moduleAccess, setActiveTab]);
+  }, [activeTab, moduleAccess, guestMode, setActiveTab]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [menuCategory, setMenuCategory] = useState<SidebarCategory>("workspace");
   const [floatingAiOpen, setFloatingAiOpen] = useState(false);
@@ -187,7 +226,7 @@ export function Workspace({
   }, []);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview || guestMode) return;
     void refreshNotifications(true);
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshNotifications(true);
@@ -198,7 +237,7 @@ export function Workspace({
       window.clearInterval(interval);
       window.removeEventListener("focus", refreshOnFocus);
     };
-  }, [preview, refreshNotifications]);
+  }, [preview, guestMode, refreshNotifications]);
 
   async function handleMarkAllNotificationsRead() {
     if (markingAllNotificationsRead || unreadNotificationCount === 0) return;
@@ -290,10 +329,10 @@ export function Workspace({
   const [category, setCategory] = useState("All markets");
   const [query, setQuery] = useState("");
   const { data, update, storageError } = useWorkspace();
-  const { profile, setProfile, refreshProfile } = useUserProfile();
+  const { profile, setProfile, refreshProfile } = useUserProfile(!guestMode);
   const [userProfileOpen, setUserProfileOpen] = useState(false);
   useEffect(() => {
-    if (!profile) return;
+    if (guestMode || !profile) return;
     const complete = Boolean(
       profile.name?.trim() &&
       profile.phone?.trim() &&
@@ -377,6 +416,7 @@ export function Workspace({
     update("entries", v);
   // TWAI_JOURNAL_API_LOAD: hydrate this user's journal from the authenticated backend.
   useEffect(() => {
+    if (guestMode) return;
     let active = true;
     void apiRequest<{ success: boolean; data: Entry[] }>("/user/journal")
       .then((response) => {
@@ -387,7 +427,7 @@ export function Workspace({
       });
     return () => { active = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [guestMode]);
 
   // TWAI_PRICE_ALERTS_API: price targets are loaded from the authenticated backend account.
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -396,6 +436,7 @@ export function Workspace({
   const [alertsLoaded, setAlertsLoaded] = useState(false);
   const [alertsError, setAlertsError] = useState("");
   useEffect(() => {
+    if (guestMode) return;
     let active = true;
     apiRequest<{ success: boolean; data: Alert[] }>("/user/alerts")
       .then((result) => {
@@ -408,7 +449,7 @@ export function Workspace({
         if (active) setAlertsLoaded(true);
       });
     return () => { active = false; };
-  }, []);
+  }, [guestMode]);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertSymbol, setAlertSymbol] = useState("");
   const live = useLiveMarkets(displayCurrency, activeTab === "Alerts" || activeTab === "Watchlist" || activeTab === "AI assistant" || alertOpen);
@@ -439,6 +480,7 @@ export function Workspace({
   const [chatQuotaReached, setChatQuotaReached] = useState(false);
   const [chatTokenTopupRequired, setChatTokenTopupRequired] = useState(false);
   const [chatCanBuyWalletCredits, setChatCanBuyWalletCredits] = useState(false);
+  const [guestAiQuota, setGuestAiQuota] = useState<GuestAiQuota>({ limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT });
   const [aiUsage, setAiUsage] = useState<AiUsageSnapshot | null>(moduleAccess?.aiUsage ?? null);
   const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
   const [activeChatId, setActiveChatId] = useState("current");
@@ -462,6 +504,7 @@ export function Workspace({
   const passportTried = useRef(false);
   const [assistantFlowStep, setAssistantFlowStep] = useState(5);
   const [assistantAttachment, setAssistantAttachment] = useState<File | null>(null);
+  useEffect(() => { if (guestMode) setGuestAiQuota(readGuestAiQuota()); }, [guestMode]);
   const assistantReady = assistantFlowStep === 5;
 /* V20 FIX: assistant transcript auto-scroll after messages initialization */
   useEffect(() => {
@@ -471,6 +514,14 @@ export function Workspace({
   }, [activeTab, messages.length, thinking, assistantFlowStep]);
   // Restore previous research, and transfer the public landing page's draft.
   useEffect(() => {
+    if (guestMode) {
+      setActiveChatId(`guest-${crypto.randomUUID()}`);
+      setChatThreads([]);
+      setMessages([]); setAssistantModule("");
+      setPrompt("");
+      setChatHydrated(true);
+      return;
+    }
     try {
       const storedThreads = JSON.parse(localStorage.getItem("twai-chat-threads") || "[]") as ChatThread[];
       if (Array.isArray(storedThreads) && storedThreads.length > 0) {
@@ -478,7 +529,7 @@ export function Workspace({
           .slice(0, 12).map((thread) => ({ ...thread, messages: thread.messages.filter((m) =>
             m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string"
           ).slice(-36) }));
-        if (clean.length) { setChatThreads(clean); setActiveChatId(clean[0].id); setMessages(clean[0].messages); }
+        if (clean.length) { setChatThreads(clean); setActiveChatId(clean[0].id); setMessages(clean[0].messages); setAssistantModule(clean[0].messages.at(-1)?.moduleKey||""); }
       } else {
         const legacy = JSON.parse(localStorage.getItem("twai-assistant-messages") || "[]") as Message[];
         if (Array.isArray(legacy)) setMessages(legacy.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.text === "string").slice(-36));
@@ -493,9 +544,9 @@ export function Workspace({
       }).catch(() => { /* IndexedDB may not be available in private mode. */ });
     } catch { /* storage is optional */ }
     setChatHydrated(true);
-  }, []);
+  }, [guestMode]);
   useEffect(() => {
-    if (!chatHydrated) return;
+    if (guestMode || !chatHydrated) return;
     setChatThreads((current) => {
       const entry: ChatThread = {
         id: activeChatId,
@@ -508,7 +559,7 @@ export function Workspace({
       catch { /* storage may be disabled */ }
       return next;
     });
-  }, [chatHydrated, messages, activeChatId]);
+  }, [guestMode, chatHydrated, messages, activeChatId]);
   /* Prefill the research context from the Trader Passport (only fields the user has not set yet). */
   function applyPassportContext(force = false) {
     void getMyPassport().then(({ passport }) => {
@@ -545,19 +596,20 @@ export function Workspace({
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 140) el.scrollTop = el.scrollHeight;
   }
   useEffect(() => {
-    if (activeTab !== "AI assistant" || passportTried.current) return;
+    if (guestMode || activeTab !== "AI assistant" || passportTried.current) return;
     passportTried.current = true;
     applyPassportContext(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
-  useEffect(() => { setTypingIndex(-1); }, [activeChatId]);
+  }, [activeTab, guestMode]);
+  useEffect(() => { setTypingIndex(-1); setAiMeta(""); }, [activeChatId]);
 
   function openConversation(id: string) {
     if (thinking || id === activeChatId) return;
     const thread = chatThreads.find((t) => t.id === id);
     if (!thread) return;
-    setActiveChatId(id); setMessages(thread.messages); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
+    setActiveChatId(id); setMessages(thread.messages); setAssistantModule(thread.messages.at(-1)?.moduleKey||""); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
   }
+  const [assistantModule,setAssistantModule]=useState("");
   const [aiMeta, setAiMeta] = useState("");
   useEffect(() => {
     if (moduleAccess?.aiUsage) setAiUsage(moduleAccess.aiUsage);
@@ -568,14 +620,17 @@ export function Workspace({
     const parsed = z.string().trim().min(3).max(3900).safeParse(text);
     if (!parsed.success || thinking) return;
     const nextMessages: Message[] = [...messages, { role: "user", text: parsed.data }];
-    const predictionMode = /prediction/i.test(assistantTopic) || /\b(predict|prediction|forecast|price target|where (?:will|could) .* (?:go|trade))\b/i.test(parsed.data);
+    const predictionMode = assistantModule==="prediction" || (!assistantModule && (/prediction/i.test(assistantTopic) || /\b(predict|prediction|forecast|price target|where (?:will|could) .* (?:go|trade))\b/i.test(parsed.data)));
     const predictionInstructions = predictionMode ? [
       "AI PRICE PREDICTION MODE Ã¢â‚¬â€ provide a conditional, evidence-based forecast, not a guarantee or trading signal.",
       `Forecast horizon: use the selected trading style timeframe${assistantTimeframe ? ` (${assistantTimeframe})` : " if set"}; otherwise clearly state and justify a short-term horizon rather than silently assuming one.`,
       "Structure the answer as: (1) current observed price and data timestamp, (2) directional bias: bullish, bearish or neutral, (3) base/upside/downside scenarios, (4) expected range or levels only when they can be derived from supplied data with assumptions stated, (5) confidence: low/moderate/high with reasons, (6) catalysts and confirmation triggers, (7) invalidation conditions and key risks.",
       "Use the selected pair's supplied chart observations and live quote when available. Clearly separate observed facts from forecast assumptions. Do not invent prices, probabilities, OHLC candles, trading volume, RSI, moving averages, news or indicator readings. If data is missing or insufficient, say so and give a qualitative scenario or ask for the required instrument/data. Never present a forecast as certain or as personalized financial advice.",
     ].join("\n") : "";
-    const contextParts = [
+    const moduleKey = assistantModule || (predictionMode?"prediction":undefined);
+    const chartRequest=moduleKey ? ["watchlist","chart","prediction"].includes(moduleKey) :
+      Boolean(assistantAttachment || /\b(chart|pair|support|resistance|price|trend|strategy|rsi|candles?|breakout|technical|timeframe)\b/i.test(parsed.data));
+    const contextParts = (moduleKey && !chartRequest && moduleKey!=="general" ? [] : [
       assistantMarketType && `Market: ${assistantMarketType}`,
       assistantInstrument && `Instrument: ${assistantInstrument}`,
       assistantTopic && `Focus: ${assistantTopic}`,
@@ -585,22 +640,50 @@ export function Workspace({
       assistantCapital && `Capital: ${assistantCapital}`,
       assistantRisk && `Risk profile: ${assistantRisk}`,
       predictionInstructions,
-    ].filter(Boolean);
+    ]).filter(Boolean);
     setChatError(""); setChatQuotaReached(false); setChatTokenTopupRequired(false); setChatCanBuyWalletCredits(false); setAttachmentError(""); setThinking(true);
     setMessages(nextMessages); setPrompt("");
+    let guestQuotaRejected = false;
     try {
+      if (guestMode) {
+        if (guestAiQuota.remaining <= 0) {
+          guestQuotaRejected = true;
+          throw new Error("Your two free AI questions for today have been used. Sign in or create an account to continue.");
+        }
+        const image = assistantAttachment ? await imageAsDataUrl(assistantAttachment) : null;
+        const response = await fetch("/api/assistant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({
+            messages: nextMessages.slice(-3).map(({ role, text }) => ({ role, text })),
+            image,
+            context: contextParts.join(" | ").slice(0, 600),
+          }),
+        });
+        const payload = await response.json() as { answer?: string; error?: string; guestQuota?: GuestAiQuota };
+        if (payload.guestQuota) { setGuestAiQuota(payload.guestQuota); saveGuestAiQuota(payload.guestQuota); }
+        if (!response.ok) {
+          guestQuotaRejected = response.status === 429;
+          throw new Error(payload.error || "Guest AI request failed. Please try again.");
+        }
+        setMessages((current) => { setTypingIndex(current.length); return [...current, { role: "assistant", text: payload.answer || "The AI returned an empty response." }]; });
+        setAiMeta(`Guest AI · ${payload.guestQuota?.remaining ?? Math.max(0, guestAiQuota.remaining - 1)} of ${GUEST_AI_LIMIT} questions left today`);
+        setAssistantAttachment(null);
+        return;
+      }
       // Fetch the exact selected pair/timeframe history before sending the prompt.
       // This also covers auto-submitted Ask AI requests arriving from other modules.
-      const pairChartContext = await buildAssistantPairChartContext(assistantPairForChart, assistantChartRange);
+      const pairChartContext = chartRequest ? await buildAssistantPairChartContext(assistantPairForChart, assistantChartRange) : "";
       if (pairChartContext) contextParts.push(pairChartContext);
       const image = assistantAttachment ? await imageAsDataUrl(assistantAttachment) : null;
-      const result = await askTraderWorld(nextMessages, image, contextParts.join(" | "));
-      setMessages((current) => { setTypingIndex(current.length); return [...current, { role: "assistant", text: result.answer }]; });
+      const result = await askTraderWorld(nextMessages, image, contextParts.join(" | "),undefined,undefined,moduleKey);
+      setMessages((current) => { setTypingIndex(current.length); return [...current, { role: "assistant", text: result.answer, meta:result.meta, moduleKey:assistantModule }]; });
       setAiMeta(result.meta);
       if (result.usage) setAiUsage(result.usage);
       setAssistantAttachment(null);
     } catch (error) {
-      setChatQuotaReached(error instanceof AssistantQuotaError);
+      setChatQuotaReached(guestQuotaRejected || error instanceof AssistantQuotaError);
       setChatTokenTopupRequired(error instanceof AssistantTokenLimitError);
       setChatCanBuyWalletCredits(error instanceof AssistantTokenLimitError && error.canBuyWalletCredits);
       setChatError(error instanceof Error ? error.message : "AI request failed.");
@@ -618,7 +701,7 @@ export function Workspace({
 
     pendingAssistantSubmissionRef.current = requestText;
     setActiveChatId(crypto.randomUUID());
-    setMessages([]);
+    setMessages([]); setAssistantModule(researchModules[activeTab]||"");
     setTypingIndex(-1);
     setChatError("");
     setChatQuotaReached(false);
@@ -655,7 +738,7 @@ export function Workspace({
 
   function newConversation() {
     if (thinking) return;
-    setActiveChatId(crypto.randomUUID()); setMessages([]); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
+    setActiveChatId(crypto.randomUUID()); setMessages([]); setAssistantModule(""); setPrompt(""); setChatError(""); setAssistantAttachment(null); setAssistantPairSelection(null);
   }
   function toggleWatch(symbol: string) {
     setWatchlist((w) =>
@@ -763,7 +846,7 @@ export function Workspace({
     const target = remembered && labels.includes(remembered) ? remembered : labels[0];
     if (target) { setActiveTab(target); setError(""); }
   }
-  const builtTabs = ["Overview", "Tool library", "Trader Passport", "Watchlist", "AI assistant", "Alerts", "Journal", "Saved analysis", "Subscriptions", "Polls & Voting", "Help", "Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "Broker comparison", "Prop firm comparison"];
+  const builtTabs = ["Overview", "Tool library", "Trader Passport", "Watchlist", "AI assistant", "Alerts", "Journal", "Saved analysis", "Subscriptions", "Polls & Voting", "Help", "Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "AI Signal Analysis", "Broker comparison", "Prop firm comparison"];
 
   const marketTable = (
     <div className="market-table">
@@ -1098,7 +1181,7 @@ export function Workspace({
               <span className="ai-welcome-eyebrow"><span className="ai-welcome-status" /> YOUR AI TRADING RESEARCH DESK <span className="ai-welcome-eyebrow-divider">/</span> TRADER WORLD AI</span>
               <span className="ai-chat-welcome-icon"><Sparkles size={28} strokeWidth={1.5}/></span>
               <h2>Clarity for every <em>market decision.</em></h2>
-              <p>Ask questions, explore charts, compare trading providers and plan your risk â€” all in one intelligent workspace.</p>
+              <p>{guestMode ? "Ask Trader Bridge AI about markets, trading concepts and finance. Your guest chat starts fresh on each visit." : "Ask questions, explore charts, compare trading providers and plan your risk â€” all in one intelligent workspace."}</p>
               <div className="assistant-starters" aria-label="Suggested ways to begin">
                 {[
                   { label: "Analyze a chart", prompt: "Help me analyze the market structure of my chart", icon: ChartNoAxesCombined },
@@ -1109,11 +1192,12 @@ export function Workspace({
                   <button type="button" key={label} onClick={() => setPrompt(starterPrompt)} disabled={thinking}><StarterIcon size={17} strokeWidth={1.65}/><span>{label}</span><ArrowUpRight size={14}/></button>
                 )}
               </div>
-              <div className="assistant-welcome-actions">
+              {!guestMode && <div className="assistant-welcome-actions">
                 <button className="ai-personalize-link" type="button" onClick={() => setAssistantFlowStep(0)}>Personalize my research <ChevronRight size={14}/></button>
                 <span className="assistant-welcome-dot" />
                 <button type="button" className="ai-personalize-link" onClick={() => setActiveTab("Tool library")}>Explore all tools <ArrowUpRight size={14}/></button>
-              </div>
+              </div>}
+              {guestMode && <div className="guest-workspace-welcome-note"><Sparkles size={15}/> Guest access includes two successful AI questions per UTC day. Other modules require sign-in and an eligible plan.</div>}
             </>}
           </div>
         ) : (
@@ -1127,6 +1211,7 @@ export function Workspace({
                       {i === typingIndex
                         ? <TypedMarkdown text={m.text} onTick={scrollTranscriptIfNearBottom} onDone={() => setTypingIndex(-1)} />
                         : <ChatMarkdown text={m.text} />}
+                      {typeof m.meta==="string" && <small style={{display:"block",opacity:0.8,marginTop:8,overflowWrap:"anywhere"}}>{m.meta}</small>}
                       {i !== typingIndex && <div className="chat-msg-actions"><CopyButton text={m.text} /></div>}
                     </div>}
               </div>
@@ -1144,7 +1229,25 @@ export function Workspace({
           <a href="/pricing" className="mt-1 inline-flex text-xs font-semibold underline underline-offset-2">View Plus plans</a>
         </div>
       )}
+      {guestMode && <div className="guest-workspace-quota" aria-live="polite">
+        <span><Sparkles size={14}/> Guest AI access</span>
+        <strong>{guestAiQuota.remaining} of {GUEST_AI_LIMIT} questions left today</strong>
+        {guestAiQuota.remaining <= 0 && <Link href="/register">Create an account to continue</Link>}
+      </div>}
       <form className="assistant-composer" onSubmit={(e) => { e.preventDefault(); void ask(prompt); }}>
+        {!guestMode && <label style={{display:"flex",gap:8,alignItems:"center",fontSize:12,padding:"4px 8px"}}>
+          Module
+          <select style={{maxWidth:"75%",background:"transparent",color:"inherit"}} value={assistantModule}
+            disabled={thinking} onChange={e=>{
+              const next=e.target.value;
+              if(messages.length){setActiveChatId(crypto.randomUUID());setMessages([]);}
+              setAssistantModule(next);setChatError("");setAiMeta("");
+            }}>
+            <option value="">Auto detect</option>
+            {Object.entries(researchModules).map(([label,key])=><option key={key} value={key}>{label}</option>)}
+          </select>
+          {messages.length>0 && <small>Changing starts a new chat</small>}
+        </label>}
         {moduleAccess?.hasActiveSubscription && aiDailyLimit !== null && (
           <div className="assistant-allowance-row">
             <span className="assistant-allowance-pill">
@@ -1154,7 +1257,7 @@ export function Workspace({
           </div>
         )}
         {assistantAttachment && <div className="assistant-attachment-chip"><span>{assistantAttachment.name}</span><button type="button" onClick={() => setAssistantAttachment(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
-        <AssistantContextBar
+        {!guestMode && <AssistantContextBar
           values={{ market: assistantMarketType, instrument: assistantInstrument, topic: assistantTopic, style: assistantStyle, experience: assistantExperience, capital: assistantCapital, risk: assistantRisk }}
           instrumentChoices={assistantInstrumentChoices}
           topics={assistantGoalChoices}
@@ -1164,10 +1267,10 @@ export function Workspace({
           onUsePassport={() => applyPassportContext(true)}
           onClear={clearAssistantContext}
           disabled={thinking}
-        />
+        />}
         <div className="assistant-composer-row">
           <label className="assistant-attach-button" title="Attach a chart screenshot"><Plus size={19}/>
-            <input type="file" accept=".png,.jpg,.jpeg,.webp" onChange={(e) => {
+            <input type="file" accept=".png,.jpg,.jpeg,.webp" disabled={thinking || (guestMode && guestAiQuota.remaining <= 0)} onChange={(e) => {
               const file = e.target.files?.[0] ?? null;
               setAttachmentError("");
               if (file && (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024)) {
@@ -1177,16 +1280,16 @@ export function Workspace({
               setAssistantAttachment(file);
             }}/>
           </label>
-          <textarea aria-label="Ask Trader World AI" placeholder="Ask anything about markets, trading, brokers, or risk..." value={prompt}
+          <textarea aria-label="Ask Trader World AI" placeholder={guestMode && guestAiQuota.remaining <= 0 ? "Today's two free questions have been used" : "Ask anything about markets, trading, brokers, or risk..."} value={prompt}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault(); e.currentTarget.form?.requestSubmit();
               }
             }}
-            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={3900} rows={2} required/>
-          <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3} aria-label="Send message"><Send size={17}/></button>
+            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={guestMode ? 3000 : 3900} rows={2} required disabled={guestMode && guestAiQuota.remaining <= 0}/>
+          <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3 || (guestMode && guestAiQuota.remaining <= 0)} aria-label="Send message"><Send size={17}/></button>
         </div>
-        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{aiMeta || "Admin-configured AI Â· live prices, news and calendar"}</span></div>
+        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{guestMode ? "Guest AI · limited daily access · no saved guest transcript" : (aiMeta || "Admin-configured AI Â· live prices, news and calendar")}</span></div>
       </form>
       {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}{chatTokenTopupRequired && chatCanBuyWalletCredits && <> <a href="/dashboard/credits-usage#wallet-credit-topup" className="font-semibold underline underline-offset-2">Buy wallet credits</a></>}</p>}
       <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
@@ -1194,37 +1297,47 @@ export function Workspace({
   );
   return (
     <div
-      className={`workspace ${preview ? "workspace-preview" : "workspace-full"} ${mobileNavOpen ? "mobile-nav-open" : ""} ${activeTab === "AI assistant" ? "is-ai-assistant" : ""}`}
+      className={`workspace ${preview ? "workspace-preview" : "workspace-full"} ${guestMode ? "workspace-guest-mode" : ""} ${mobileNavOpen ? "mobile-nav-open" : ""} ${activeTab === "AI assistant" ? "is-ai-assistant" : ""}`}
     >
       <WorkspaceSidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileNavOpen}
         activeTab={activeTab}
-        profile={profile ? { name: profile.name, plan: profile.planLabel } : null}
+        guestMode={guestMode}
+        profile={guestMode ? { name: "Guest workspace", plan: "Guest" } : (profile ? { name: profile.name, plan: profile.planLabel } : null)}
         navRef={(node) => { sidebarNavRef.current = node as HTMLElement | null; }}
         onSelect={(label) => {
+          const normalized = label === "Help & resources" ? "Help" : label;
+          if (!isModuleAccessible(normalized)) {
+            setLockedModuleLabel(normalized);
+            if (guestMode) setActiveTab("AI assistant");
+            else if (label === "Subscriptions") setMenuCategory("account");
+            else setActiveTab("Subscriptions");
+            setMobileNavOpen(false);
+            return;
+          }
           if (label === "Subscriptions") setMenuCategory("account");
-          setActiveTab(label === "Help & resources" ? "Help" : label);
+          setActiveTab(normalized);
           setError("");
           setMobileNavOpen(false);
         }}
         onCloseMobile={() => setMobileNavOpen(false)}
         selectedCategory={menuCategory}
         onCategoryChange={openCategory}
-        onOpenPlans={() => setPlanModalOpen(true)}
+        onOpenPlans={() => { if (guestMode) window.location.assign("/pricing"); else setPlanModalOpen(true); }}
         recentChats={chatThreads.filter((thread) => thread.messages.length > 0).map((thread) => ({ id: thread.id, title: thread.title }))}
         activeChatId={activeChatId}
         onNewChat={() => { newConversation(); setActiveTab("AI assistant"); setMobileNavOpen(false); }}
         onOpenChat={(id) => { openConversation(id); setActiveTab("AI assistant"); setMobileNavOpen(false); }}
         onDeleteChat={(id) => {
-          if (thinking) return;
+          if (guestMode || thinking) return;
           const remaining = chatThreads.filter((thread) => thread.id !== id);
           setChatThreads(remaining);
           try { localStorage.setItem("twai-chat-threads", JSON.stringify(remaining)); } catch { /* storage optional */ }
           if (activeChatId === id) {
             const next = remaining[0];
-            if (next) { setActiveChatId(next.id); setMessages(next.messages); }
-            else { setActiveChatId(crypto.randomUUID()); setMessages([]); }
+            if (next) { setActiveChatId(next.id); setMessages(next.messages); setAssistantModule(next.messages.at(-1)?.moduleKey||""); }
+            else { setActiveChatId(crypto.randomUUID()); setMessages([]); setAssistantModule(""); }
           }
         }}
       />
@@ -1249,8 +1362,8 @@ export function Workspace({
             </span>
           </div>
           <div className="workspace-topbar-actions">
-            <button type="button" className="topbar-new-research" onClick={() => { newConversation(); setActiveTab("AI assistant"); }}><Plus size={16}/> <span>New research</span></button>
-            <label className="sr-only" htmlFor="topbar-display-currency">Display currency</label>
+            <button type="button" className="topbar-new-research" onClick={() => { newConversation(); setActiveTab("AI assistant"); }}><Plus size={16}/> <span>{guestMode ? "New chat" : "New research"}</span></button>
+            {!guestMode && <><label className="sr-only" htmlFor="topbar-display-currency">Display currency</label>
             <select
               id="topbar-display-currency"
               className="topbar-currency-select"
@@ -1349,6 +1462,8 @@ export function Workspace({
                 </div>
               </>
             )}
+            </>}
+            {guestMode && <div className="guest-topbar-auth"><Link href="/login">Sign in</Link><Link href="/register">Sign up</Link></div>}
             {onClose && (
               <button className="icon-button" onClick={onClose} aria-label="Close workspace"><X size={20} /></button>
             )}
@@ -1369,10 +1484,10 @@ export function Workspace({
           category={menuCategory}
           activeTab={activeTab}
           onCategoryChange={openCategory}
-          isLocked={(label) => Boolean(moduleAccess) && !isModuleAccessible(label)}
-          onLockedSelect={(label) => setLockedModuleLabel(label)}
+          isLocked={(label) => (guestMode || Boolean(moduleAccess)) && !isModuleAccessible(label)}
+          onLockedSelect={(label) => { setLockedModuleLabel(label); if (guestMode) setActiveTab("AI assistant"); }}
           onSelect={(label) => {
-            if (!isModuleAccessible(label)) { setLockedModuleLabel(label); return; }
+            if (!isModuleAccessible(label)) { setLockedModuleLabel(label); if (guestMode) setActiveTab("AI assistant"); return; }
             setActiveTab(label === "Help & resources" ? "Help" : label);
             setError("");
             setMobileNavOpen(false);
@@ -1388,7 +1503,7 @@ export function Workspace({
               onAsk={startAssistantResearch}
               selectedCurrency={displayCurrency}
             />
-          ) : ["Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "Help"].includes(activeTab) ? null : (
+          ) : ["Trading News AI", "Economic Calendar", "Why Market Moving?", "Central Bank Intelligence", "News Impact Analyzer", "Daily Market Brief", "Chart & Strategy AI", "Calculators", "Account Auditor", "Risk Planner", "Pre-Trade Checklist", "AI Signal Analysis", "Help"].includes(activeTab) ? null : (
             <div className="workspace-title">
               <div>
                 <p className="workspace-greeting">TRADER WORLD AI / WORKSPACE</p>
@@ -1438,6 +1553,7 @@ export function Workspace({
             />
           )}
           {activeTab === "Chart & Strategy AI" && <ChartAndStrategyAi selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
+          {activeTab === "AI Signal Analysis" && <SignalAnalysisPage selectedCurrency={displayCurrency} />}
           {activeTab === "Calculators" && <Calculators selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
           {activeTab === "Account Auditor" && <AccountAuditor selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
           {activeTab === "Risk Planner" && <RiskPlanner selectedCurrency={displayCurrency} onNavigate={setActiveTab} onAsk={startAssistantResearch} />}
@@ -1622,16 +1738,15 @@ export function Workspace({
             <span className="subscription-lock-icon"><LockKeyhole size={22} /></span>
             <p className="subscription-lock-eyebrow">PACKAGE ACCESS</p>
             <h2 id="subscription-lock-title">{lockedModuleLabel} is locked</h2>
-            <p>This menu item is not included in your current package. Choose a package that includes this module to unlock it.</p>
-            {moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` Â· expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
+            <p>{guestMode ? "This workspace module is available after sign-in. Create an account and choose a package that includes this feature." : "This menu item is not included in your current package. Choose a package that includes this module to unlock it."}</p>
+            {!guestMode && moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` Â· expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
             <div className="subscription-lock-actions">
-              <button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button>
-              <button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button>
+              {guestMode ? <><Link className="button button-primary" href="/login">Sign in</Link><Link className="button button-secondary" href="/register">Sign up</Link><Link className="button button-secondary" href="/pricing">View plans</Link></> : <><button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button><button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button></>}
             </div>
           </section>
         </div>
       )}
-      {!preview && (!moduleAccess || isModuleAccessible("AI assistant")) && (
+      {!guestMode && !preview && (!moduleAccess || isModuleAccessible("AI assistant")) && (
         <div className="floating-ai-root">
           {floatingAiOpen && (
             <section className="floating-ai-window panel" aria-label="Ask Trader World AI">

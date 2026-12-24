@@ -317,7 +317,39 @@ export function ChartAndStrategyAi({ selectedCurrency, onAsk, onNavigate }: Prop
   };
   const ask = () => an && item && onAsk(`Build a clear trading strategy outline for ${item.name} (${item.symbol}) from this live technical snapshot (research only, not financial advice).\nTimeframe window: ${range}. Price ${fmt(an.last)} ${unit}, change ${an.chg.toFixed(2)}%.\nTrend: ${trendLabel} (SMA20 ${fmt(an.a20)}, SMA50 ${ok(an.a50) ? fmt(an.a50) : "n/a"}). RSI14 ${ok(an.rs) ? an.rs.toFixed(0) : "n/a"}. ATR14 ${fmt(an.at)} (${an.atrPct.toFixed(2)}% of price).\nNearest support ${fmt(an.sup)}, resistance ${fmt(an.resi)}. Range ${fmt(an.lo)}–${fmt(an.hi)}.\nGive: bias, an entry idea, stop logic, targets, invalidation and risks. Mention what could change the view.`);
 
-  return <Shell title="Chart &" accent="Strategy AI" subtitle="A live chart with trend, momentum, volatility and support/resistance computed from real candles, plus rule-based trade scenarios you can send straight to the calculators." live={updatedAt}
+  const signalChartContext = useMemo(() => {
+    if (!item) return "";
+    const candleRows = pts.slice(-32).map((c) => `${c.time} O:${c.open} H:${c.high} L:${c.low} C:${c.close}`).join(" | ");
+    const pairRows = isPair ? legs.map((leg) => `${leg.role} ${leg.asset}: price=${leg.price ?? "n/a"} ${leg.unit}; source=${leg.source}; samples=${leg.points.slice(-12).join(",") || "none"}`).join("\n") : "Not a pair instrument.";
+    const technical = an ? `Computed snapshot: trend=${trendLabel}; RSI14=${ok(an.rs) ? an.rs.toFixed(2) : "n/a"}; ATR14=${ok(an.at) ? an.at : "n/a"}; support=${an.sup}; resistance=${an.resi}; latest=${an.last} ${unit}.` : "Technical indicators are not available; fewer than 20 usable candles or missing values.";
+    return [
+      `Instrument=${item.name} (${item.symbol}); market=${item.market}; instrumentKind=${item.kind}.`,
+      `Existing chart range=${range}; OHLC rows returned=${pts.length}. Candle interval must be inferred from timestamp cadence and must match the selected signal timeframe before drawing timeframe-specific conclusions.`,
+      `Recent OHLC rows: ${candleRows || "none available"}.`,
+      technical,
+      `Existing pair-leg chart context:\n${pairRows}`
+    ].join("\n").slice(0, 3400);
+  }, [item, pts, isPair, legs, an, trendLabel, range, unit]);
+  const signalChartLabel = item
+    ? `${item.symbol} · ${range.toUpperCase()} live chart · ${pts.length} OHLC rows${isPair ? ` · ${legs.length} pair legs` : ""}`
+    : "Select an instrument to connect its existing chart";
+
+  // Keep the latest chart snapshot available to the dedicated Signal Analysis page.
+  // It stays in this browser tab and is never written into the AI chat transcript.
+  useEffect(() => {
+    if (!item || !signalChartContext) return;
+    try {
+      sessionStorage.setItem("twai-latest-signal-chart-context", JSON.stringify({
+        symbolId: id,
+        chartContext: signalChartContext,
+        chartContextLabel: signalChartLabel,
+        savedAt: new Date().toISOString(),
+      }));
+    } catch { /* session storage is optional */ }
+  }, [id, item, signalChartContext, signalChartLabel]);
+
+  return <>
+  <Shell title="Chart &" accent="Strategy AI" subtitle="A live chart with trend, momentum, volatility and support/resistance computed from real candles, plus rule-based trade scenarios you can send straight to the calculators." live={updatedAt}
     onRefresh={() => void load(true)} actions={<button type="button" className="finance-outline-button" onClick={ask} disabled={!an}><Sparkles size={14}/> AI strategy</button>}>
     <div className="news-toolbar">
       <div style={{ minWidth: 260 }}><InstrumentSelect items={ticker} value={item?.id ?? ""} onChange={setInst}/></div>
@@ -374,5 +406,5 @@ export function ChartAndStrategyAi({ selectedCurrency, onAsk, onNavigate }: Prop
         </Panel>
       </aside>
     </div>
-  </Shell>;
+  </Shell></>;
 }

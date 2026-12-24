@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 import "./ai-first.css";
 import "./obsidian-glass.css";
@@ -62,3 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 
 
+
+import "./trader-bridge-reference-layout.css";
+
+import "./guest-dashboard-entry.css";
