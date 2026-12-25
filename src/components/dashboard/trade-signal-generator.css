@@ -90,3 +90,26 @@
 .trade-signal-page .trade-signal-modal-close{display:none}
 .trade-signal-page .trade-signal-heading{padding-right:0}
 @media(max-width:680px){.signal-analysis-page-heading{flex-direction:column}.signal-analysis-live-state{align-self:flex-start}.signal-analysis-context-note{align-items:flex-start;flex-wrap:wrap}.signal-analysis-context-note small{width:100%}.trade-signal-page{padding:15px}}
+
+
+/* Signal analysis status and chart context: monochrome theme contrast. */
+html[data-theme="dark"] body .workspace .signal-analysis-page :is(.signal-analysis-live-state, .signal-analysis-context-note) {
+  background: #0d0d0d !important;
+  border-color: #303030 !important;
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+}
+html[data-theme="dark"] body .workspace .signal-analysis-page :is(.signal-analysis-live-state, .signal-analysis-context-note) :is(span, small, svg) {
+  color: #f5f5f5 !important;
+  -webkit-text-fill-color: #f5f5f5 !important;
+}
+html[data-theme="light"] body .workspace .signal-analysis-page :is(.signal-analysis-live-state, .signal-analysis-context-note) {
+  background: #ffffff !important;
+  border-color: #d4d4d4 !important;
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+}
+html[data-theme="light"] body .workspace .signal-analysis-page :is(.signal-analysis-live-state, .signal-analysis-context-note) :is(span, small, svg) {
+  color: #171717 !important;
+  -webkit-text-fill-color: #171717 !important;
+}

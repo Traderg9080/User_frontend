@@ -100,23 +100,6 @@ const researchModules: Record<string,string> = {
   "Price prediction":"prediction","General chat":"general"
 };
 type Message = { meta?:string; moduleKey?:string; role: "user" | "assistant"; text: string };
-type GuestAiQuota = { limit: number; used: number; remaining: number; resetAt?: string; storage?: string };
-const GUEST_AI_LIMIT = 2;
-const GUEST_AI_QUOTA_KEY = "tb_guest_ai_usage_v1";
-function guestUtcDay() { return new Date().toISOString().slice(0, 10); }
-function readGuestAiQuota(): GuestAiQuota {
-  if (typeof window === "undefined") return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT };
-  try {
-    const raw = window.localStorage.getItem(GUEST_AI_QUOTA_KEY);
-    if (!raw) return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT };
-    const parsed = JSON.parse(raw) as { day?: string; used?: number };
-    const used = parsed.day === guestUtcDay() && Number.isFinite(parsed.used) ? Math.min(GUEST_AI_LIMIT, Math.max(0, Number(parsed.used))) : 0;
-    return { limit: GUEST_AI_LIMIT, used, remaining: Math.max(0, GUEST_AI_LIMIT - used) };
-  } catch { return { limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT }; }
-}
-function saveGuestAiQuota(quota: GuestAiQuota) {
-  try { window.localStorage.setItem(GUEST_AI_QUOTA_KEY, JSON.stringify({ day: guestUtcDay(), used: Math.min(GUEST_AI_LIMIT, Math.max(0, quota.used)) })); } catch { /* Server quota remains authoritative. */ }
-}
 type ChatThread = { id: string; title: string; messages: Message[]; updatedAt: string };
 type DisplayCurrency = "USD" | "INR" | "EUR" | "GBP" | "AED" | "JPY" | "CAD" | "AUD" | "CHF" | "CNY";
 const displayCurrencies: DisplayCurrency[] = ["USD", "INR", "EUR", "GBP", "AED", "JPY", "CAD", "AUD", "CHF", "CNY"];
@@ -480,7 +463,6 @@ export function Workspace({
   const [chatQuotaReached, setChatQuotaReached] = useState(false);
   const [chatTokenTopupRequired, setChatTokenTopupRequired] = useState(false);
   const [chatCanBuyWalletCredits, setChatCanBuyWalletCredits] = useState(false);
-  const [guestAiQuota, setGuestAiQuota] = useState<GuestAiQuota>({ limit: GUEST_AI_LIMIT, used: 0, remaining: GUEST_AI_LIMIT });
   const [aiUsage, setAiUsage] = useState<AiUsageSnapshot | null>(moduleAccess?.aiUsage ?? null);
   const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
   const [activeChatId, setActiveChatId] = useState("current");
@@ -504,7 +486,6 @@ export function Workspace({
   const passportTried = useRef(false);
   const [assistantFlowStep, setAssistantFlowStep] = useState(5);
   const [assistantAttachment, setAssistantAttachment] = useState<File | null>(null);
-  useEffect(() => { if (guestMode) setGuestAiQuota(readGuestAiQuota()); }, [guestMode]);
   const assistantReady = assistantFlowStep === 5;
 /* V20 FIX: assistant transcript auto-scroll after messages initialization */
   useEffect(() => {
@@ -536,7 +517,7 @@ export function Workspace({
       }
       const pending = sessionStorage.getItem("twai-pending-prompt");
       if (pending) {
-        setPrompt(pending.slice(0, 2000));
+        setPrompt(pending.slice(0, 3900));
         sessionStorage.removeItem("twai-pending-prompt");
       }
       void consumePendingChart().then((file) => {
@@ -616,9 +597,23 @@ export function Workspace({
   }, [moduleAccess?.aiUsage]);
   const isFreeAccount = Boolean(moduleAccess && (!moduleAccess.hasActiveSubscription || moduleAccess.isDefaultFree));
   const aiDailyLimit = moduleAccess?.aiAnalysesPerDay ?? (isFreeAccount ? FREE_DAILY_AI_ANALYSES : null);
+  function saveGuestDraft() {
+    const draft = prompt.trim();
+    try {
+      if (draft) sessionStorage.setItem("twai-pending-prompt", draft.slice(0, 3900));
+      else sessionStorage.removeItem("twai-pending-prompt");
+    } catch { /* Account navigation still works when session storage is unavailable. */ }
+  }
   async function ask(text: string) {
     const parsed = z.string().trim().min(3).max(3900).safeParse(text);
     if (!parsed.success || thinking) return;
+    // Guests may prepare a question but cannot submit it to any AI provider.
+    if (guestMode) {
+      setPrompt(parsed.data);
+      setChatError("");
+      setLockedModuleLabel("AI assistant");
+      return;
+    }
     const nextMessages: Message[] = [...messages, { role: "user", text: parsed.data }];
     const predictionMode = assistantModule==="prediction" || (!assistantModule && (/prediction/i.test(assistantTopic) || /\b(predict|prediction|forecast|price target|where (?:will|could) .* (?:go|trade))\b/i.test(parsed.data)));
     const predictionInstructions = predictionMode ? [
@@ -643,35 +638,7 @@ export function Workspace({
     ]).filter(Boolean);
     setChatError(""); setChatQuotaReached(false); setChatTokenTopupRequired(false); setChatCanBuyWalletCredits(false); setAttachmentError(""); setThinking(true);
     setMessages(nextMessages); setPrompt("");
-    let guestQuotaRejected = false;
     try {
-      if (guestMode) {
-        if (guestAiQuota.remaining <= 0) {
-          guestQuotaRejected = true;
-          throw new Error("Your two free AI questions for today have been used. Sign in or create an account to continue.");
-        }
-        const image = assistantAttachment ? await imageAsDataUrl(assistantAttachment) : null;
-        const response = await fetch("/api/assistant", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-          body: JSON.stringify({
-            messages: nextMessages.slice(-3).map(({ role, text }) => ({ role, text })),
-            image,
-            context: contextParts.join(" | ").slice(0, 600),
-          }),
-        });
-        const payload = await response.json() as { answer?: string; error?: string; guestQuota?: GuestAiQuota };
-        if (payload.guestQuota) { setGuestAiQuota(payload.guestQuota); saveGuestAiQuota(payload.guestQuota); }
-        if (!response.ok) {
-          guestQuotaRejected = response.status === 429;
-          throw new Error(payload.error || "Guest AI request failed. Please try again.");
-        }
-        setMessages((current) => { setTypingIndex(current.length); return [...current, { role: "assistant", text: payload.answer || "The AI returned an empty response." }]; });
-        setAiMeta(`Guest AI · ${payload.guestQuota?.remaining ?? Math.max(0, guestAiQuota.remaining - 1)} of ${GUEST_AI_LIMIT} questions left today`);
-        setAssistantAttachment(null);
-        return;
-      }
       // Fetch the exact selected pair/timeframe history before sending the prompt.
       // This also covers auto-submitted Ask AI requests arriving from other modules.
       const pairChartContext = chartRequest ? await buildAssistantPairChartContext(assistantPairForChart, assistantChartRange) : "";
@@ -683,7 +650,7 @@ export function Workspace({
       if (result.usage) setAiUsage(result.usage);
       setAssistantAttachment(null);
     } catch (error) {
-      setChatQuotaReached(guestQuotaRejected || error instanceof AssistantQuotaError);
+      setChatQuotaReached(error instanceof AssistantQuotaError);
       setChatTokenTopupRequired(error instanceof AssistantTokenLimitError);
       setChatCanBuyWalletCredits(error instanceof AssistantTokenLimitError && error.canBuyWalletCredits);
       setChatError(error instanceof Error ? error.message : "AI request failed.");
@@ -1181,7 +1148,7 @@ export function Workspace({
               <span className="ai-welcome-eyebrow"><span className="ai-welcome-status" /> YOUR AI TRADING RESEARCH DESK <span className="ai-welcome-eyebrow-divider">/</span> TRADER WORLD AI</span>
               <span className="ai-chat-welcome-icon"><Sparkles size={28} strokeWidth={1.5}/></span>
               <h2>Clarity for every <em>market decision.</em></h2>
-              <p>{guestMode ? "Ask Trader Bridge AI about markets, trading concepts and finance. Your guest chat starts fresh on each visit." : "Ask questions, explore charts, compare trading providers and plan your risk â€” all in one intelligent workspace."}</p>
+              <p>{guestMode ? "Explore the workspace and prepare a question. Sign in or sign up before using AI." : "Ask questions, explore charts, compare trading providers and plan your risk â€” all in one intelligent workspace."}</p>
               <div className="assistant-starters" aria-label="Suggested ways to begin">
                 {[
                   { label: "Analyze a chart", prompt: "Help me analyze the market structure of my chart", icon: ChartNoAxesCombined },
@@ -1197,7 +1164,7 @@ export function Workspace({
                 <span className="assistant-welcome-dot" />
                 <button type="button" className="ai-personalize-link" onClick={() => setActiveTab("Tool library")}>Explore all tools <ArrowUpRight size={14}/></button>
               </div>}
-              {guestMode && <div className="guest-workspace-welcome-note"><Sparkles size={15}/> Guest access includes two successful AI questions per UTC day. Other modules require sign-in and an eligible plan.</div>}
+              {guestMode && <div className="guest-workspace-welcome-note"><Sparkles size={15}/> Please sign in or sign up first to use the AI assistant.</div>}
             </>}
           </div>
         ) : (
@@ -1230,9 +1197,8 @@ export function Workspace({
         </div>
       )}
       {guestMode && <div className="guest-workspace-quota" aria-live="polite">
-        <span><Sparkles size={14}/> Guest AI access</span>
-        <strong>{guestAiQuota.remaining} of {GUEST_AI_LIMIT} questions left today</strong>
-        {guestAiQuota.remaining <= 0 && <Link href="/register">Create an account to continue</Link>}
+        <span><LockKeyhole size={14}/> Sign-in required</span>
+        <div className="guest-ai-auth-links"><Link href="/login?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign in</Link><Link href="/register?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign up</Link></div>
       </div>}
       <form className="assistant-composer" onSubmit={(e) => { e.preventDefault(); void ask(prompt); }}>
         {!guestMode && <label style={{display:"flex",gap:8,alignItems:"center",fontSize:12,padding:"4px 8px"}}>
@@ -1269,8 +1235,8 @@ export function Workspace({
           disabled={thinking}
         />}
         <div className="assistant-composer-row">
-          <label className="assistant-attach-button" title="Attach a chart screenshot"><Plus size={19}/>
-            <input type="file" accept=".png,.jpg,.jpeg,.webp" disabled={thinking || (guestMode && guestAiQuota.remaining <= 0)} onChange={(e) => {
+          {guestMode ? <button type="button" className="assistant-attach-button" aria-label="Sign in to attach a chart" title="Sign in to attach a chart" onClick={() => setLockedModuleLabel("AI assistant")}><Plus size={19}/></button> : <label className="assistant-attach-button" title="Attach a chart screenshot"><Plus size={19}/>
+            <input type="file" accept=".png,.jpg,.jpeg,.webp" disabled={thinking} onChange={(e) => {
               const file = e.target.files?.[0] ?? null;
               setAttachmentError("");
               if (file && (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 4 * 1024 * 1024)) {
@@ -1279,17 +1245,17 @@ export function Workspace({
               }
               setAssistantAttachment(file);
             }}/>
-          </label>
-          <textarea aria-label="Ask Trader World AI" placeholder={guestMode && guestAiQuota.remaining <= 0 ? "Today's two free questions have been used" : "Ask anything about markets, trading, brokers, or risk..."} value={prompt}
+          </label>}
+          <textarea aria-label="Ask Trader World AI" placeholder={guestMode ? "Prepare a question, then sign in to ask AI..." : "Ask anything about markets, trading, brokers, or risk..."} value={prompt}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault(); e.currentTarget.form?.requestSubmit();
               }
             }}
-            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={guestMode ? 3000 : 3900} rows={2} required disabled={guestMode && guestAiQuota.remaining <= 0}/>
-          <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3 || (guestMode && guestAiQuota.remaining <= 0)} aria-label="Send message"><Send size={17}/></button>
+            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={guestMode ? 3000 : 3900} rows={2} required/>
+          <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3} aria-label="Send message"><Send size={17}/></button>
         </div>
-        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{guestMode ? "Guest AI · limited daily access · no saved guest transcript" : (aiMeta || "Admin-configured AI Â· live prices, news and calendar")}</span></div>
+        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{guestMode ? "Sign in or sign up to use AI" : (aiMeta || "Admin-configured AI Â· live prices, news and calendar")}</span></div>
       </form>
       {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}{chatTokenTopupRequired && chatCanBuyWalletCredits && <> <a href="/dashboard/credits-usage#wallet-credit-topup" className="font-semibold underline underline-offset-2">Buy wallet credits</a></>}</p>}
       <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
@@ -1463,7 +1429,7 @@ export function Workspace({
               </>
             )}
             </>}
-            {guestMode && <div className="guest-topbar-auth"><Link href="/login">Sign in</Link><Link href="/register">Sign up</Link></div>}
+            {guestMode && <div className="guest-topbar-auth"><Link href="/login?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign in</Link><Link href="/register?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign up</Link></div>}
             {onClose && (
               <button className="icon-button" onClick={onClose} aria-label="Close workspace"><X size={20} /></button>
             )}
@@ -1736,12 +1702,12 @@ export function Workspace({
           <section className="subscription-lock-dialog" role="dialog" aria-modal="true" aria-labelledby="subscription-lock-title">
             <button type="button" className="subscription-lock-close" aria-label="Close" onClick={() => setLockedModuleLabel(null)}><X size={18} /></button>
             <span className="subscription-lock-icon"><LockKeyhole size={22} /></span>
-            <p className="subscription-lock-eyebrow">PACKAGE ACCESS</p>
-            <h2 id="subscription-lock-title">{lockedModuleLabel} is locked</h2>
-            <p>{guestMode ? "This workspace module is available after sign-in. Create an account and choose a package that includes this feature." : "This menu item is not included in your current package. Choose a package that includes this module to unlock it."}</p>
+            <p className="subscription-lock-eyebrow">{guestMode ? "ACCOUNT ACCESS" : "PACKAGE ACCESS"}</p>
+            <h2 id="subscription-lock-title">{guestMode && lockedModuleLabel === "AI assistant" ? "Please sign in or sign up first" : `${lockedModuleLabel} is locked`}</h2>
+            <p>{guestMode ? lockedModuleLabel === "AI assistant" ? "Sign in to your account or create an account to use the AI assistant. Your typed question will be kept as a draft." : "This workspace module is available after sign-in. Create an account and choose a package that includes this feature." : "This menu item is not included in your current package. Choose a package that includes this module to unlock it."}</p>
             {!guestMode && moduleAccess?.planName && <small>Current package: {moduleAccess.planName}{moduleAccess.expiresAt ? ` Â· expires ${new Date(moduleAccess.expiresAt).toLocaleDateString()}` : ""}</small>}
             <div className="subscription-lock-actions">
-              {guestMode ? <><Link className="button button-primary" href="/login">Sign in</Link><Link className="button button-secondary" href="/register">Sign up</Link><Link className="button button-secondary" href="/pricing">View plans</Link></> : <><button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button><button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button></>}
+              {guestMode ? <><Link className="button button-primary" href={lockedModuleLabel === "AI assistant" ? "/login?next=%2Fdashboard%2Fai" : "/login"} onClick={saveGuestDraft}>Sign in</Link><Link className="button button-secondary" href={lockedModuleLabel === "AI assistant" ? "/register?next=%2Fdashboard%2Fai" : "/register"} onClick={saveGuestDraft}>Sign up</Link>{lockedModuleLabel !== "AI assistant" && <Link className="button button-secondary" href="/pricing">View plans</Link>}</> : <><button type="button" className="button button-primary" onClick={() => { setLockedModuleLabel(null); setActiveTab("Subscriptions"); }}>View subscription options</button><button type="button" className="button button-secondary" onClick={() => setLockedModuleLabel(null)}>Not now</button></>}
             </div>
           </section>
         </div>
