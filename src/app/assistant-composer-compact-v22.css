@@ -1,0 +1,175 @@
+/* Compact research composer: retain all filters and usage controls without stacking them. */
+html[data-theme] body .workspace.workspace-full .assistant-composer.assistant-composer--compact {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 8px 10px !important;
+  overflow: visible !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px 10px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 2px 4px !important;
+  border-bottom: 1px solid var(--finance-border, #303030);
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-module-control {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 1 auto !important;
+  flex-wrap: wrap;
+  gap: 4px 6px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  font-size: 11px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-module-control select {
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 174px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 8px !important;
+  border: 1px solid var(--finance-border, #303030) !important;
+  border-radius: 10px !important;
+  background: var(--finance-card, #141414) !important;
+  color: var(--finance-text, #f5f5f5) !important;
+  -webkit-text-fill-color: var(--finance-text, #f5f5f5) !important;
+  font-size: 11px !important;
+  box-shadow: none !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-module-warning {
+  color: var(--finance-muted, #a1a1a1);
+  font-size: 9px;
+  white-space: nowrap;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar > .ctx-bar {
+  display: flex !important;
+  flex: 1 1 160px !important;
+  width: auto !important;
+  min-width: 140px !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar .ctx-trigger {
+  flex: 0 0 auto !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  white-space: nowrap !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar .ctx-chips {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  max-height: 34px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .ctx-chip {
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .ctx-empty {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar > .assistant-allowance-row {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-allowance-pill {
+  padding: 4px 8px !important;
+  line-height: 1.25 !important;
+  font-size: 10px !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-attachment-chip {
+  align-self: flex-start;
+  margin: 0 0 0 2px !important;
+  padding-block: 4px !important;
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer--compact .assistant-composer-row {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-top: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-row textarea {
+  flex: 1 1 0 !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  width: auto !important;
+  min-height: 42px !important;
+  height: auto !important;
+  max-height: min(126px, 20dvh) !important;
+  margin: 0 !important;
+  padding: 10px 4px !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  line-height: 1.4 !important;
+  overflow-y: auto !important;
+  resize: vertical;
+}
+/* Grow with multiline text on supporting browsers; older browsers retain scrolling/resizing. */
+@supports (field-sizing: content) {
+  html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer--compact .assistant-composer-row textarea,
+  html[data-theme] body .workspace.workspace-full .floating-ai-window .assistant-composer--compact .assistant-composer-row textarea {
+    field-sizing: content;
+    resize: none !important;
+  }
+}
+html[data-theme] body .workspace.workspace-full.is-ai-assistant .assistant-chat-shell > .assistant-composer--compact :is(.assistant-attach-button, .assistant-send-button) {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  margin: 0 !important;
+}
+html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-footer {
+  margin: 0 3px !important;
+  line-height: 1.2 !important;
+  font-size: 10px !important;
+}
+@media (max-width: 760px) {
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar {
+    gap: 4px 6px !important;
+  }
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-module-control select {
+    max-width: 132px !important;
+  }
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar > .ctx-bar {
+    flex: 1 1 130px !important;
+    min-width: 130px !important;
+  }
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .ctx-empty { display: none; }
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-module-warning {
+    display: none;
+  }
+  html[data-theme] body .workspace.workspace-full .assistant-composer--compact .assistant-composer-toolbar > .assistant-allowance-row {
+    margin-left: auto !important;
+  }
+}

@@ -66,3 +66,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 import "./trader-bridge-reference-layout.css";
 
 import "./guest-dashboard-entry.css";
+
+import "./assistant-composer-compact-v22.css";

@@ -1200,10 +1200,11 @@ export function Workspace({
         <span><LockKeyhole size={14}/> Sign-in required</span>
         <div className="guest-ai-auth-links"><Link href="/login?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign in</Link><Link href="/register?next=%2Fdashboard%2Fai" onClick={saveGuestDraft}>Sign up</Link></div>
       </div>}
-      <form className="assistant-composer" onSubmit={(e) => { e.preventDefault(); void ask(prompt); }}>
-        {!guestMode && <label style={{display:"flex",gap:8,alignItems:"center",fontSize:12,padding:"4px 8px"}}>
+      <form className="assistant-composer assistant-composer--compact" onSubmit={(e) => { e.preventDefault(); void ask(prompt); }}>
+        {!guestMode && <div className="assistant-composer-toolbar">
+        <label className="assistant-module-control">
           Module
-          <select style={{maxWidth:"75%",background:"transparent",color:"inherit"}} value={assistantModule}
+          <select aria-label="AI research module" title={messages.length ? "Changing the module starts a new chat" : "Choose an AI research module"} value={assistantModule}
             disabled={thinking} onChange={e=>{
               const next=e.target.value;
               if(messages.length){setActiveChatId(crypto.randomUUID());setMessages([]);}
@@ -1212,18 +1213,9 @@ export function Workspace({
             <option value="">Auto detect</option>
             {Object.entries(researchModules).map(([label,key])=><option key={key} value={key}>{label}</option>)}
           </select>
-          {messages.length>0 && <small>Changing starts a new chat</small>}
-        </label>}
-        {moduleAccess?.hasActiveSubscription && aiDailyLimit !== null && (
-          <div className="assistant-allowance-row">
-            <span className="assistant-allowance-pill">
-              <span className="assistant-allowance-dot" aria-hidden="true" />
-              AI allowance <strong>{aiUsage?.used ?? 0} / {aiDailyLimit}</strong> today
-            </span>
-          </div>
-        )}
-        {assistantAttachment && <div className="assistant-attachment-chip"><span>{assistantAttachment.name}</span><button type="button" onClick={() => setAssistantAttachment(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
-        {!guestMode && <AssistantContextBar
+          {messages.length>0 && <small className="assistant-module-warning">New chat on change</small>}
+        </label>
+        <AssistantContextBar
           values={{ market: assistantMarketType, instrument: assistantInstrument, topic: assistantTopic, style: assistantStyle, experience: assistantExperience, capital: assistantCapital, risk: assistantRisk }}
           instrumentChoices={assistantInstrumentChoices}
           topics={assistantGoalChoices}
@@ -1233,7 +1225,17 @@ export function Workspace({
           onUsePassport={() => applyPassportContext(true)}
           onClear={clearAssistantContext}
           disabled={thinking}
-        />}
+        />
+        {moduleAccess?.hasActiveSubscription && aiDailyLimit !== null && (
+          <div className="assistant-allowance-row">
+            <span className="assistant-allowance-pill">
+              <span className="assistant-allowance-dot" aria-hidden="true" />
+              AI allowance <strong>{aiUsage?.used ?? 0} / {aiDailyLimit}</strong> today
+            </span>
+          </div>
+        )}
+        </div>}
+        {assistantAttachment && <div className="assistant-attachment-chip"><span>{assistantAttachment.name}</span><button type="button" onClick={() => setAssistantAttachment(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
         <div className="assistant-composer-row">
           {guestMode ? <button type="button" className="assistant-attach-button" aria-label="Sign in to attach a chart" title="Sign in to attach a chart" onClick={() => setLockedModuleLabel("AI assistant")}><Plus size={19}/></button> : <label className="assistant-attach-button" title="Attach a chart screenshot"><Plus size={19}/>
             <input type="file" accept=".png,.jpg,.jpeg,.webp" disabled={thinking} onChange={(e) => {
@@ -1252,10 +1254,10 @@ export function Workspace({
                 e.preventDefault(); e.currentTarget.form?.requestSubmit();
               }
             }}
-            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={guestMode ? 3000 : 3900} rows={2} required/>
+            onChange={(e) => setPrompt(e.target.value)} minLength={3} maxLength={guestMode ? 3000 : 3900} rows={1} required/>
           <button className="assistant-send-button" type="submit" disabled={thinking || prompt.trim().length < 3} aria-label="Send message"><Send size={17}/></button>
         </div>
-        <div className="assistant-composer-footer"><span>Enter to send Â· Shift+Enter for a new line</span><span>{guestMode ? "Sign in or sign up to use AI" : (aiMeta || "Admin-configured AI Â· live prices, news and calendar")}</span></div>
+        <div className="assistant-composer-footer"><span>Enter to send · Shift+Enter for a new line</span><span>{guestMode ? "Sign in or sign up to use AI" : (aiMeta || "Admin-configured AI Â· live prices, news and calendar")}</span></div>
       </form>
       {(chatError || attachmentError) && <p role="alert" className="ai-chat-error">{chatError || attachmentError}{chatQuotaReached && <> <a href="/pricing" className="font-semibold underline underline-offset-2">Upgrade to Plus</a></>}{chatTokenTopupRequired && chatCanBuyWalletCredits && <> <a href="/dashboard/credits-usage#wallet-credit-topup" className="font-semibold underline underline-offset-2">Buy wallet credits</a></>}</p>}
       <p className="assistant-disclaimer">For education and research. The AI receives live prices, headlines and calendar events with timestamps; always verify before trading.</p>
