@@ -7,6 +7,10 @@ const GUEST_DAILY_LIMIT = 2;
 type GuestCounter = { count: number; day: string };
 type QuotaReservation = { key: string; used: number; resetAt: string; storage: "upstash" | "instance-memory" };
 
+type GuestQuotaResult =
+  | { allowed: true; reservation: QuotaReservation; used: number; resetAt: string; storage: QuotaReservation["storage"] }
+  | { allowed: false; used: number; resetAt: string; storage: QuotaReservation["storage"] };
+
 // Local-development fallback. For a Vercel/serverless deployment, configure
 // UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN for a durable shared quota.
 const memoryUsage = new Map<string, GuestCounter>();
@@ -29,7 +33,7 @@ function requestIp(request: NextRequest) {
   return forwarded.split(",")[0].trim().slice(0, 100) || "unknown";
 }
 
-async function reserveGuestQuestion(ip: string): Promise<{ allowed: boolean; reservation?: QuotaReservation; used: number; resetAt: string; storage: "upstash" | "instance-memory" }> {
+async function reserveGuestQuestion(ip: string): Promise<GuestQuotaResult> {
   const day = utcDay();
   const resetAt = nextUtcMidnight();
   const fingerprint = createHash("sha256").update(ip).digest("hex").slice(0, 24);
