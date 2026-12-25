@@ -68,3 +68,5 @@ import "./trader-bridge-reference-layout.css";
 import "./guest-dashboard-entry.css";
 
 import "./assistant-composer-compact-v22.css";
+
+import "./assistant-pinned-chart-dock-v23.css";

@@ -1122,7 +1122,7 @@ export function Workspace({
   );
 
   const assistant = (
-    <div className={`assistant-chat-shell ai-refined-chat ${messages.length > 0 ? "has-conversation" : "is-empty-conversation"}`}>
+    <div className={`assistant-chat-shell ai-refined-chat ${messages.length > 0 ? "has-conversation" : "is-empty-conversation"}${assistantPairForChart && assistantChartPinned ? " has-pinned-chart" : ""}`}>
       {assistantPairForChart && assistantChartPinned && <div className="assistant-pair-chart-block assistant-pair-chart-block-pinned">
         <div className="assistant-pair-chart-pinbar">
           <span className="assistant-pair-chart-pin-status"><Pin size={13} /> Chart pinned</span>
@@ -1130,13 +1130,13 @@ export function Workspace({
             <PinOff size={14} /> Unpin chart
           </button>
         </div>
-        <FxPairExchangeRateChart instrument={assistantPairForChart} range={assistantChartRange} onRangeChange={setAssistantChartRange} showRangeControls />
+        <FxPairExchangeRateChart instrument={assistantPairForChart} range={assistantChartRange} onRangeChange={setAssistantChartRange} showRangeControls compact />
       </div>}
       <div className="assistant-chat-transcript" aria-live="polite" aria-label="Conversation">
         {assistantPairForChart && !assistantChartPinned && <div className="assistant-pair-chart-block assistant-pair-chart-block-unpinned">
           <div className="assistant-pair-chart-pinbar">
             <span className="assistant-pair-chart-pin-status"><PinOff size={13} /> Normal chat flow</span>
-            <button type="button" className="assistant-pair-chart-pin-toggle" onClick={() => setAssistantChartPinned(true)} aria-pressed="false" title="Pin chart above the conversation while messages scroll">
+            <button type="button" className="assistant-pair-chart-pin-toggle" onClick={() => setAssistantChartPinned(true)} aria-pressed="false" title="Pin chart in the compact chart panel while messages scroll">
               <Pin size={14} /> Pin chart
             </button>
           </div>

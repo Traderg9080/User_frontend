@@ -34,6 +34,7 @@ type Props = {
   range?: PairChartRange;
   onRangeChange?: (range: PairChartRange) => void;
   showRangeControls?: boolean;
+  compact?: boolean;
 };
 
 type CachedPairChart = { at: number; data: ChartResponse };
@@ -118,7 +119,7 @@ function formatAxisTime(value: string, range: PairChartRange) {
     : date.toLocaleDateString([], { month: "short", day: "numeric" });
 }
 
-export function FxPairExchangeRateChart({ instrument, range, onRangeChange, showRangeControls = true }: Props) {
+export function FxPairExchangeRateChart({ instrument, range, onRangeChange, showRangeControls = true, compact = false }: Props) {
   const [internalRange, setInternalRange] = useState<PairChartRange>("24h");
   const activeRange = range ?? internalRange;
   const setRange = onRangeChange ?? setInternalRange;
@@ -181,12 +182,13 @@ export function FxPairExchangeRateChart({ instrument, range, onRangeChange, show
 
   const chart = useMemo(() => {
     if (!chartPoints.length) return null;
-    const width = 820;
-    const height = 330;
-    const left = 88;
-    const right = 20;
-    const top = 20;
-    const bottom = 36;
+    // Compact charts use their own viewBox rather than squeezing the wide chart.
+    const width = compact ? 320 : 820;
+    const height = compact ? 154 : 330;
+    const left = compact ? 64 : 88;
+    const right = compact ? 10 : 20;
+    const top = compact ? 10 : 20;
+    const bottom = compact ? 25 : 36;
     const values = chartPoints.map((point) => point.value);
     const low = Math.min(...values);
     const high = Math.max(...values);
@@ -196,7 +198,8 @@ export function FxPairExchangeRateChart({ instrument, range, onRangeChange, show
     const spread = max - min || 1;
     const x = (index: number) => left + index * (width - left - right) / Math.max(1, chartPoints.length - 1);
     const y = (value: number) => top + (max - value) / spread * (height - top - bottom);
-    const ticks = Array.from({ length: 5 }, (_, index) => max - (spread * index) / 4);
+    const tickCount = compact ? 3 : 5;
+    const ticks = Array.from({ length: tickCount }, (_, index) => max - (spread * index) / (tickCount - 1));
     const segments = chartPoints.slice(1).map((point, index) => ({
       key: `${index}-${point.time}`,
       d: `M ${x(index).toFixed(2)} ${y(chartPoints[index].value).toFixed(2)} L ${x(index + 1).toFixed(2)} ${y(point.value).toFixed(2)}`,
@@ -204,19 +207,19 @@ export function FxPairExchangeRateChart({ instrument, range, onRangeChange, show
     }));
     const labelIndexes = [...new Set([0, Math.floor((chartPoints.length - 1) / 2), chartPoints.length - 1])];
     return { width, height, left, right, top, bottom, min, max, x, y, ticks, segments, labelIndexes };
-  }, [chartPoints]);
+  }, [chartPoints, compact]);
 
   const hovered = hoverIndex == null ? null : chartPoints[Math.min(chartPoints.length - 1, Math.max(0, hoverIndex))];
   const yAxisLabel = `${quote} per ${base}${quote === "INR" ? " (₹)" : quote === "USD" ? " ($)" : ""}`;
   const latest = chartPoints.length ? chartPoints[chartPoints.length - 1].value : instrument.lastPrice ?? null;
   const change = chartPoints.length > 1 && chartPoints[0].value > 0 ? ((chartPoints[chartPoints.length - 1].value - chartPoints[0].value) / chartPoints[0].value) * 100 : null;
 
-  return <section className="fx-pair-rate-card" aria-label={`${symbol} exchange rate chart`}>
+  return <section className={`fx-pair-rate-card${compact ? " fx-pair-rate-card--compact" : ""}`} aria-label={`${symbol} exchange rate chart`}>
     <div className="fx-pair-rate-header">
       <div>
-        <span className="fx-pair-rate-kicker">PAIR EXCHANGE RATE</span>
-        <h3>{symbol} <span>· {base} to {quote}</span></h3>
-        <p>X-axis: Date / Time <i /> Y-axis: {yAxisLabel}</p>
+        {!compact && <span className="fx-pair-rate-kicker">PAIR EXCHANGE RATE</span>}
+        <h3>{symbol}{!compact && <span> · {base} to {quote}</span>}</h3>
+        {compact ? <p>{yAxisLabel}</p> : <p>X-axis: Date / Time <i /> Y-axis: {yAxisLabel}</p>}
       </div>
       <div className="fx-pair-rate-headline">
         <strong>{latest == null ? "—" : formatRate(latest, currency || quote)}</strong>
@@ -230,32 +233,32 @@ export function FxPairExchangeRateChart({ instrument, range, onRangeChange, show
     {loading ? <div className="fx-pair-rate-empty">Loading {symbol} historical rates…</div> : chartPoints.length < 2 || !chart ? (
       <div className="fx-pair-rate-empty">Historical exchange-rate data is not available for this pair and period.{providerError ? ` ${providerError}` : ""}</div>
     ) : <div className="fx-pair-rate-plot-wrap">
-      <div className="fx-pair-rate-y-title">{yAxisLabel}</div>
+      {!compact && <div className="fx-pair-rate-y-title">{yAxisLabel}</div>}
       <div className="fx-pair-rate-plot-area">
         <svg className="fx-pair-rate-svg" viewBox={`0 0 ${chart.width} ${chart.height}`} preserveAspectRatio="none" role="img" aria-label={`${symbol} exchange rate over time, quoted as ${yAxisLabel}`} onPointerMove={(event) => {
           const box = event.currentTarget.getBoundingClientRect();
           const relative = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
-          const plotX = chart.left + relative * (chart.width - chart.left - chart.right);
+          const plotX = relative * chart.width;
           const nearest = Math.round((plotX - chart.left) / (chart.width - chart.left - chart.right) * (chartPoints.length - 1));
           setHoverIndex(Math.max(0, Math.min(chartPoints.length - 1, nearest)));
         }} onPointerLeave={() => setHoverIndex(null)}>
           {chart.ticks.map((tick, index) => <g key={index}>
             <line x1={chart.left} x2={chart.width - chart.right} y1={chart.y(tick)} y2={chart.y(tick)} className="fx-pair-rate-grid" />
-            <text x={chart.left - 12} y={chart.y(tick) + 4} className="fx-pair-rate-y-label" textAnchor="end">{formatNumber(tick)}</text>
+            <text x={chart.left - (compact ? 6 : 12)} y={chart.y(tick) + 4} className="fx-pair-rate-y-label" textAnchor="end">{formatNumber(tick)}</text>
           </g>)}
           {chart.segments.map((segment) => <path key={segment.key} d={segment.d} className={segment.rising ? "is-rising" : "is-falling"} />)}
           {hovered && <g>
             <line x1={chart.x(hoverIndex ?? 0)} x2={chart.x(hoverIndex ?? 0)} y1={chart.top} y2={chart.height - chart.bottom} className="fx-pair-rate-crosshair" />
-            <circle cx={chart.x(hoverIndex ?? 0)} cy={chart.y(hovered.value)} r="5" className="fx-pair-rate-point" />
+            <circle cx={chart.x(hoverIndex ?? 0)} cy={chart.y(hovered.value)} r={compact ? 3.5 : 5} className="fx-pair-rate-point" />
           </g>}
           {chart.labelIndexes.map((index) => <text key={index} x={chart.x(index)} y={chart.height - 9} className="fx-pair-rate-x-label" textAnchor={index === 0 ? "start" : index === chartPoints.length - 1 ? "end" : "middle"}>{formatAxisTime(chartPoints[index].time, activeRange)}</text>)}
         </svg>
-        {hovered && <div className="fx-pair-rate-tooltip" style={{ left: `${((chart.x(hoverIndex ?? 0) - chart.left) / (chart.width - chart.left - chart.right)) * 100}%` }}>
+        {hovered && <div className="fx-pair-rate-tooltip" style={{ left: `clamp(76px, ${(chart.x(hoverIndex ?? 0) / chart.width) * 100}%, calc(100% - 76px))` }}>
           <strong>{formatRate(hovered.value, currency || quote)}</strong>
           <span>{new Date(hovered.time).toLocaleString()}</span>
         </div>}
       </div>
-      <div className="fx-pair-rate-legend"><span><i /> {symbol} · {quote} per {base}</span><span>{source || "Historical market data"}</span></div>
+      <div className="fx-pair-rate-legend">{!compact && <span><i /> {symbol} · {quote} per {base}</span>}<span>{source || "Historical market data"}</span></div>
     </div>}
   </section>;
 }
