@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, type RefCallback } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefCallback } from "react";
+import { createPortal } from "react-dom";
+import { getMoreMenuPosition, type MoreMenuPosition } from "./sidebar-more-position";
+import "./sidebar-more-popup.css";
 import {
   BookOpen, BookMarked, LayoutDashboard, UserRound, Star, Sparkles, Bell, PanelLeftClose, PanelLeftOpen,
   ChartNoAxesCombined, Calculator, FileSearch, ShieldCheck, ClipboardCheck,
@@ -153,7 +156,62 @@ export function WorkspaceSidebar({
   // TWAI RECENT CHAT BEHAVIOR V11: collapsed by default and after navigation.
   const [recentOpen, setRecentOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  void navRef; void activeTab; // page links now live in the bar under the top navigation (WorkspaceSubnav)
+  const [morePosition, setMorePosition] = useState<MoreMenuPosition | null>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuId = useId();
+  const compactRail = collapsed && !mobileOpen;
+  void navRef; // page links now live in the bar under the top navigation (WorkspaceSubnav)
+
+  // Close stale popups when the sidebar changes mode or navigation changes.
+  useEffect(() => { setMoreOpen(false); }, [collapsed, mobileOpen, activeTab]);
+
+  // A body portal avoids being clipped by the collapsed sidebar's scroll container.
+  useLayoutEffect(() => {
+    if (!moreOpen) { setMorePosition(null); return; }
+    function updatePosition() {
+      const trigger = moreTriggerRef.current;
+      if (!trigger) return;
+      const bounds = trigger.getBoundingClientRect();
+      const railRight = trigger.closest("aside")?.getBoundingClientRect().right ?? bounds.right;
+      setMorePosition(getMoreMenuPosition(bounds, railRight, window.innerWidth, window.innerHeight, compactRail && window.innerWidth > 760));
+    }
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+      viewport?.removeEventListener("resize", updatePosition);
+    };
+  }, [moreOpen, compactRail]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !moreMenuRef.current?.contains(target) && !moreTriggerRef.current?.contains(target)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMoreOpen(false);
+        moreTriggerRef.current?.focus();
+      }
+    };
+    const focusFrame = window.requestAnimationFrame(() => moreMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus());
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
 
   return (
     <>
@@ -248,8 +306,12 @@ export function WorkspaceSidebar({
           <div className="sidebar-more-wrap sidebar-more-wrap-bottom">
             <button
               type="button"
+              ref={moreTriggerRef}
               className={`sidebar-more-button${moreOpen ? " is-open" : ""}`}
+              title="More workspace pages"
+              aria-label="More workspace pages"
               aria-haspopup="menu"
+              aria-controls={moreOpen ? moreMenuId : undefined}
               aria-expanded={moreOpen}
               onClick={() => { setMoreOpen((open) => !open); setRecentOpen(false); }}
             >
@@ -257,8 +319,23 @@ export function WorkspaceSidebar({
               <span>More</span>
               <ChevronDown size={14} className={moreOpen ? "is-open" : ""} />
             </button>
-            {moreOpen && (
-              <div className="sidebar-more-menu" role="menu" aria-label="More workspace pages">
+            {moreOpen && morePosition && createPortal(
+              <div className="sidebar-more-popup" id={moreMenuId} ref={moreMenuRef} style={morePosition} role="menu" aria-label="More workspace pages"
+                onKeyDown={(event) => {
+                  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+                  if (!items.length) return;
+                  const current = items.indexOf(document.activeElement as HTMLElement);
+                  let next: number;
+                  if (event.key === "ArrowDown") next = (current + 1) % items.length;
+                  else if (event.key === "ArrowUp") next = current <= 0 ? items.length - 1 : current - 1;
+                  else if (event.key === "Home") next = 0;
+                  else if (event.key === "End") next = items.length - 1;
+                  else if (event.key === "Tab") { setMoreOpen(false); return; }
+                  else return;
+                  event.preventDefault();
+                  items[next]?.focus();
+                }}>
+
                 {[
                   { label: "Home", target: guestMode ? "AI assistant" : "Overview", icon: Home },
                   { label: "Learn", target: "Tool library", icon: BookOpen },
@@ -291,7 +368,7 @@ export function WorkspaceSidebar({
                 <a role="menuitem" href="/contact" onClick={() => setMoreOpen(false)}>
                   <CircleHelp size={15} /><span>Contact &amp; Support</span>
                 </a>
-              </div>
+              </div>, document.body
             )}
           </div>
 
